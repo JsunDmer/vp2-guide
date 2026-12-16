@@ -159,14 +159,47 @@ all_src = "\n".join(sources.values())
 
 
 def strip_code(s):
-    s = re.sub(r"//.*", "", s)
-    s = re.sub(r"/\*.*?\*/", "", s, flags=re.S)
-    s = re.sub(r'"[^"\n]*"', '""', s)
-    return s
+    """按 Kotlin 词法去掉注释和字符串字面量，返回 (代码, 未闭合块注释的行号)。
+
+    块注释可以嵌套：注释文字里再出现 /* 会多开一层，要再有一个 */ 才闭合。
+    早先用正则删注释不认这条规则，漏掉了注释里写 assets/data/*.json 的写法，
+    结果首次编译在 CI 上才报 Unclosed comment。
+    """
+    out, i, n, bad = [], 0, len(s), 0
+    while i < n and not bad:
+        if s.startswith("/*", i):                       # 块注释（可嵌套）
+            start, depth, i = i, 1, i + 2
+            while depth and i < n:
+                if s.startswith("/*", i):
+                    depth += 1
+                elif s.startswith("*/", i):
+                    depth -= 1
+                i += 2 if s[i:i + 2] in ("/*", "*/") else 1
+            # 注释没闭合时，后面的代码在编译器眼里全被吞掉。
+            # 报告最外层注释的起始行，方便直接定位到要改的那一行。
+            bad = s.count("\n", 0, start) + 1 if depth else 0
+            out.append(" ")
+        elif s.startswith("//", i):                     # 行注释
+            i = s.find("\n", i)
+            i = n if i == -1 else i
+        elif s[i] in "\"'":                             # 字符串 / 字符字面量
+            q = '"""' if s.startswith('"""', i) else s[i]
+            raw = len(q) == 3
+            i += len(q)
+            while i < n and not s.startswith(q, i) and (raw or s[i] != "\n"):
+                i += 2 if s[i] == "\\" and not raw else 1
+            i += len(q)
+            out.append(q + q)                           # 换成空字面量
+        else:
+            out.append(s[i])
+            i += 1
+    return "".join(out), bad
 
 
 for rel, s in sources.items():
-    code = strip_code(s)
+    code, unclosed = strip_code(s)
+    if unclosed:
+        err(f"[Kotlin] {rel} 第 {unclosed} 行的块注释未闭合（注释文字里的 /* 会多开一层）")
     # 括号平衡
     for ch_open, ch_close, label in (("{", "}", "花括号"), ("(", ")", "圆括号")):
         d = code.count(ch_open) - code.count(ch_close)

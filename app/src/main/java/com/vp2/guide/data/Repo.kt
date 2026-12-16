@@ -5,7 +5,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * 离线数据仓库：首次读取时解析 assets/data/*.json，之后内存缓存。
+ * 离线数据仓库：首次读取时解析 assets/data 下的 JSON，之后内存缓存。
  * 没有网络权限，完全离线可用。
  */
 object Repo {
