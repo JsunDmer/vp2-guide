@@ -37,7 +37,26 @@ jobs:
       - name: Preflight checks (JSON + Kotlin static)
         run: python3 tools/preflight.py
 
+      # 固定签名：装了旧版的手机才能直接覆盖升级。没有配置 KEYSTORE_BASE64 时退回 debug 签名。
+      - name: Decode release keystore
+        id: keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::未配置 KEYSTORE_BASE64，release 包将使用 debug 签名，无法覆盖升级"
+            exit 0
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/vp2-release.jks"
+          echo "configured=true" >> "$GITHUB_OUTPUT"
+
       - name: Build (debug + release)
+        env:
+          KEYSTORE_FILE: ${{ steps.keystore.outputs.configured == 'true' && format('{0}/vp2-release.jks', runner.temp) || '' }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: gradle :app:assembleDebug :app:assembleRelease --no-daemon --stacktrace
 
       - name: Upload APK artifacts
