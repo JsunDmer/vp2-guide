@@ -52,7 +52,7 @@ MainActivity.kt（Tab 容器 + 详情页状态）
 | `Reward` | 离队奖励 | `char, whenText, lv, item, spec` |
 | `EquipItem` / `EquipCat` / `EquipDoc` | 装备图鉴 | `EquipItem`：`cat, jp, cn, rune, stats, eff, get`；`EquipCat`：`key, name, sub, note, rune` |
 | `Skill` / `SkillType` / `SkillDoc` | 技能 | `Skill`：`type(St/At/De/Cr/Re), jp, cn, cp, ch, color, runes, eff, tip`；`SkillDoc` 另带 `cp`（CP 上限表）与 `system`（系统说明）两组 k/v |
-| `Dungeon` / `DungeonDoc` | 迷宫 | `Dungeon`：`jp, cn, ch, kind(town/dg/sg), shop, verified, boss, chests[], enemies[], tips[], stones[], einherjar[]`（`verified=false` 表示该迷宫的敌人表/宝箱清单尚未核对，UI 只渲染已证信息并显示「待核」说明）；`enemies` 是 `DungeonEnemy(name, nameCn, hp, weak, la, laCn, drop, dropCn, exp, oth)`（la＝部位破坏/最后一击掉落；`*Cn` 为空时 UI 自动回退到日文原名），`stones`/`einherjar` 是精简投影（只留展示需要的字段，详情仍去对应 Tab 看） |
+| `Dungeon` / `DungeonDoc` | 迷宫 | `Dungeon`：`jp, cn, ch, kind(town/dg/sg), shop, verified, boss, chests[], chestsCn[], enemies[], tips[], stones[], einherjar[]`（`verified=false` 表示该迷宫的敌人表/宝箱清单尚未核对，UI 只渲染已证信息并显示「待核」说明）；`enemies` 是 `DungeonEnemy(name, nameCn, hp, weak, la, laCn, drop, dropCn, exp, oth)`（la＝部位破坏/最后一击掉落；`*Cn` 为空时 UI 自动回退到日文原名），`stones`/`einherjar` 是精简投影（只留展示需要的字段，详情仍去对应 Tab 看） |
 | `Enemy` / `EnemyDoc` | 敌人图鉴 | `Enemy`：`name, nameCn, hp, weak, la, laCn, drop, dropCn, exp, oth, dungeons[], chapters[]`（`*Cn` 由 `tools/enemy_cn.py` 在导出时算好，装备类复用 `equipment.json` 汉化译名，敌名/素材为直译）——由 `dungeons.json` 聚合去重而来（同一敌人在多个迷宫出现只算一条，`dungeons` 记出没地） |
 | `SealStone` / `StoneDoc` | 封印石 | `SealStone`：`jp, cn, cost, origin, tag, eff, tip`；`StoneDoc` 另带 `origins`（14 个迷宫，做筛选）与 `system`（机制 k/v） |
 | `Section` + `Block` | 指南章节 | `key, group("combat"/"system"), title, sub, blocks` |

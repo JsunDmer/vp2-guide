@@ -380,6 +380,27 @@ if os.path.exists(_enemy_json):
         if _inline:
             err(f"[敌人] dungeons.json 内联敌人有 {_inline} 条没带中文名（重新跑 export_app_data.py）")
 
+    # 宝箱清单的中文版：条数必须与日文原文逐条对应，物品名不能有漏翻
+    # （「…」开头的走法说明没有对照译文，按设计保留日文，不算漏翻）
+    try:
+        import chest_cn as _ccn
+    except Exception as _ex:
+        _ccn = None
+        err(f"[宝箱] tools/chest_cn.py 无法导入：{_ex}")
+    _miss = []
+    _uneven = []
+    for _d in _dd.get("dungeons", []):
+        _src, _cn = _d.get("chests", []), _d.get("chestsCn", [])
+        if len(_src) != len(_cn):
+            _uneven.append(_d.get("cn"))
+        for _c in _src:
+            if not _c.strip().startswith("…") and _ccn is not None and _ccn.chest_cn(_c)[1]:
+                _miss.append(_ccn.chest_cn(_c)[1][0])
+    if _uneven:
+        err(f"[宝箱] chestsCn 与 chests 条数不一致：{'、'.join(_uneven)}（重新跑 export_app_data.py）")
+    if _miss:
+        err(f"[宝箱] {len(_miss)} 条宝箱有未翻译的物品名：{'、'.join(sorted(set(_miss))[:6])}")
+
 # ── 4. 构建配置 ──────────────────────────────────────────
 app_gradle = open(os.path.join(ROOT, "app/build.gradle.kts"), encoding="utf-8").read()
 for key in ("namespace", "compileSdk", "minSdk", "targetSdk", "applicationId"):

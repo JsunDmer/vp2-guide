@@ -349,6 +349,7 @@ for _e in einherjar:
         {"cn": _e["cn"], "en": _e["en"], "cls": _e["cls"], "relic": _e["relic"]})
 
 import enemy_cn as _ecn   # 敌人名 / 掉落物的中文直译参考
+import chest_cn as _ccn   # 关键宝箱清单的中文化
 
 from dungeon_tables import DUNGEON_TABLES
 from dungeon_data import SITE_MAP
@@ -397,6 +398,8 @@ for _jp, _cn, _ch, _kind, _shop, _boss, _chests, _ens, _tips, _al in DUNGEONS:
         "verified": bool(_spec.get("primary")) and (bool(_enemies) or _kind == "town"),
         "boss": " / ".join(_bosses) if _bosses else _boss,
         "chests": _items if _items else _chests,
+        # 宝箱的中文版：物品名有译名就换，没有译名的片段保留日文；「…」开头的走法说明不翻
+        "chestsCn": [_ccn.chest_cn(_c)[0] for _c in (_items if _items else _chests)],
         "enemies": [{"name": e["name"], "cn": _ecn.enemy_cn(e["name"]),
                      "hp": str(e["hp"]), "weak": e["weak"],
                      "la": e.get("la", ""), "laCn": _ecn.drop_cn(e.get("la", ""))[0],

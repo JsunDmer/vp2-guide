@@ -381,6 +381,8 @@ data class Dungeon(
     val verified: Boolean = false,    // 敌人表 / 宝箱清单是否已逐条核对
     val boss: String = "",
     val chests: List<String> = emptyList(),
+    // 宝箱的中文版，与 chests 逐条对应；旧数据没有这个字段时为空，界面退回显示日文
+    val chestsCn: List<String> = emptyList(),
     val enemies: List<DungeonEnemy> = emptyList(),
     val tips: List<String> = emptyList(),
     val stones: List<DungeonStone> = emptyList(),
@@ -396,6 +398,7 @@ data class Dungeon(
             verified = o.optBoolean("verified"),
             boss = o.optString("boss"),
             chests = DataParser.stringList(o.optJSONArray("chests")),
+            chestsCn = DataParser.stringList(o.optJSONArray("chestsCn")),
             enemies = DataParser.dungeonEnemies(o.optJSONArray("enemies")),
             tips = DataParser.stringList(o.optJSONArray("tips")),
             stones = DataParser.dungeonStones(o.optJSONArray("stones")),

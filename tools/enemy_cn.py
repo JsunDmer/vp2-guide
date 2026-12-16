@@ -405,6 +405,37 @@ ITEM_CN = {
     "魚鱗": "鱼鳞",
 }
 
+# ── 宝箱专属道具（敌人掉落里不出现，只出现在攻略站的宝箱清单里）────────
+# 全部是直译参考；英文名对照取自 Valkyrie Profile Wiki（valkyrieprofile.fandom.com）。
+# 其中「〇〇の知識」五种是永久提升单项属性的书，「識者の経験」是完成委托后获得的奖励，
+# 「デッドエンド」「サンダーブレイク」是炽天使之门宝箱里的招式书（习得同名招式），
+# 「ホーリークリスタル」与掉落里的 ホーリィクリスタル（圣之水晶）是同一物品的站点异写。
+CHEST_ITEM_CN = {
+    "識者の経験": "贤者的经验",             # Expert's Experience
+    "アンブロシア": "神馔果",             # Ambrosia：世界树之果，永久提升 DME
+    "精霊の秘薬": "精灵秘药",               # Spirit Tincture（与「精霊の霊薬」同一物品的异写）
+    "小人の聖薬": "矮人圣药",               # Dwarf Tincture（与「小人の霊薬」同一物品的异写）
+    "剣士の知識": "剑士的心得",             # Fencer's Familiarity：提升 STR
+    "弓闘士の知識": "弓斗士的心得",         # Archer's Aptitude：提升 DEX
+    "魔道師の知識": "魔术师的心得",         # Sorcerer's Savvy：提升 INT
+    "盗賊の知識": "盗贼的心得",             # Thief's Thoughts：提升 AGL
+    "重戦士の知識": "重战士的心得",         # Warrior's Wits：提升 CON
+    "鉱山の鍵": "矿山钥匙",                 # Key to the Mines
+    "お守り": "护身符",                     # Charm：交给卡尔斯塔德入口的青年
+    "ホーリークリスタル": "圣之水晶",       # Holy Crystal（同 ホーリィクリスタル）
+    "デッドエンド": "穷途末路（招式书）",   # Dead End：亚琉哲的招式
+    "サンダーブレイク": "雷霆破坏（招式书）",  # Thunder Break：鲁法斯的招式
+    # 奉龙殿的传送石：嵌进女性像传送到同名区域
+    "日食の石": "日食之石",                 # Eclipse Stone
+    "陽光の石": "阳光之石",                 # Sunlight Stone
+    "輪光の石": "轮光之石",                 # Halo Stone
+    "彩雲の石": "彩云之石",                 # Painted Cloud Stone
+    "裏月の石": "背月之石",                 # Dark Moon Stone
+    "紅炎の石": "红炎之石",                 # Crimson Flame Stone
+    "陽月の石": "日月之石",                 # Sun and Moon Stone
+    "やわらかな石": "软石",                 # Soft Stone
+}
+
 # 装备表里已有中文名的，加载后直接复用（武器 / 防具 / 饰品）
 _EQUIP = None
 
@@ -442,8 +473,8 @@ def enemy_cn(jp):
 def item_cn(jp):
     if not jp:
         return ""
-    if jp in ITEM_CN:
-        return ITEM_CN[jp]
+    if jp in ITEM_CN or jp in CHEST_ITEM_CN:
+        return ITEM_CN.get(jp) or CHEST_ITEM_CN[jp]
     eq = _equip_map()
     if jp in eq:
         return eq[jp]

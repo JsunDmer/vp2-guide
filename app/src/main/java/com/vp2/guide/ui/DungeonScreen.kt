@@ -63,6 +63,8 @@ fun DungeonScreen(doc: DungeonDoc) {
                 d.cn.contains(query) || d.jp.contains(query) ||
                 d.boss.contains(query) ||
                 d.chests.any { it.contains(query) } ||
+                // 宝箱的中文也要能搜到（如「护身符」「贤者的经验」）
+                d.chestsCn.any { it.contains(query) } ||
                 d.enemies.any {
                     it.name.contains(query) || it.nameCn.contains(query) ||
                         it.drop.contains(query) || it.dropCn.contains(query) ||
@@ -203,7 +205,10 @@ private fun DungeonCard(d: Dungeon, expanded: Boolean, onToggle: () -> Unit) {
 
                     if (d.chests.isNotEmpty()) {
                         SectionTitle("关键宝箱 / 道具", "ITEMS")
-                        for (c in d.chests) BulletLine(c, accent)
+                        // 有中文版就显示中文（与日文原文逐条对应），没有对应下标时退回日文
+                        for (i in d.chests.indices) {
+                            BulletLine(d.chestsCn.getOrNull(i)?.takeIf { it.isNotBlank() } ?: d.chests[i], accent)
+                        }
                     }
 
                     if (d.enemies.isNotEmpty()) {
