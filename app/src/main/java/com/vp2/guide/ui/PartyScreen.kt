@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vp2.guide.data.Move
@@ -68,10 +69,22 @@ fun PartyListScreen(
                         Text(m.en, color = InkFaint, fontSize = 10.5.sp)
                     }
                     Spacer(Modifier.width(10.dp))
-                    Column(horizontalAlignment = Alignment.End, modifier = Modifier.weight(0.62f)) {
-                        // 右列顶部对齐：说明文字可以多行，卡片高度随内容增长
-                        Text(m.leave, color = InkDim, fontSize = 10.sp, lineHeight = 14.sp)
+                    // 右列比左列窄：最长的离队说明约 21 个字，这样分行后两行放得下。
+                    // 顶部留 3dp，让两列第一行文字的中心对齐。
+                    Column(
+                        horizontalAlignment = Alignment.End,
+                        modifier = Modifier.weight(0.7f).padding(top = 3.dp)
+                    ) {
+                        // 说明会折成多行，右对齐才能和下面的奖励文字保持同一条右边线
+                        Text(
+                            text = m.leave,
+                            color = InkDim,
+                            fontSize = 10.sp,
+                            lineHeight = 14.sp,
+                            textAlign = TextAlign.End
+                        )
                         if (m.rewards.isNotEmpty()) {
+                            Spacer(Modifier.height(3.dp))
                             Text(
                                 "Lv" + m.rewards.first().lv.filter { it.isDigit() } + " 奖励",
                                 color = Gold.copy(alpha = 0.85f),
