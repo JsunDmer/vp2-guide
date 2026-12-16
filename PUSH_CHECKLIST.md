@@ -31,7 +31,7 @@ CI 里也加了同一步，数据改坏了会在编译前就报错。
 ```bash
 git init -b main
 git add .
-git commit -m "feat: VP2 攻略 App v1.8.0（英灵/主角/装备/技能/封印石/迷宫/指南）"
+git commit -m "feat: VP2 攻略 App v1.9.0（敌人中文化）"
 git remote add origin https://github.com/<你的用户名>/vp2-guide.git
 git push -u origin main
 ```
@@ -46,8 +46,8 @@ git push -u origin main
 ## 第 3 步：发正式版本（可选）
 
 ```bash
-git tag v1.8.0
-git push origin v1.8.0
+git tag v1.9.0
+git push origin v1.9.0
 ```
 
 CI 会自动创建 Release 并把 APK 挂到附件，别人点一下就能装。

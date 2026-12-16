@@ -20,6 +20,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+/** 敌人表的 OTH 列被站点塞了「数值 / ※说明文字」，UI 只显示数值部分 */
+fun othNum(s: String): String = s.substringBefore("/").trim()
+
 @Composable
 fun ScreenHeader(title: String, sub: String, right: String = "") {
     Row(

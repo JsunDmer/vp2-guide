@@ -63,7 +63,11 @@ fun DungeonScreen(doc: DungeonDoc) {
                 d.cn.contains(query) || d.jp.contains(query) ||
                 d.boss.contains(query) ||
                 d.chests.any { it.contains(query) } ||
-                d.enemies.any { it.name.contains(query) || it.drop.contains(query) } ||
+                d.enemies.any {
+                    it.name.contains(query) || it.nameCn.contains(query) ||
+                        it.drop.contains(query) || it.dropCn.contains(query) ||
+                        it.la.contains(query) || it.laCn.contains(query)
+                } ||
                 d.stones.any { it.cn.contains(query) } ||
                 d.einherjar.any { it.cn.contains(query) } ||
                 d.tips.any { it.contains(query) }
@@ -300,12 +304,21 @@ private fun EnemyHeader() {
 private fun EnemyRow(e: DungeonEnemy, accent: Color) {
     Column(modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = e.name,
-                color = if (e.la.isNotBlank()) Gold else InkSub,
-                fontSize = 12.sp,
-                modifier = Modifier.weight(1f)
-            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = e.nameCn.ifBlank { e.name },
+                    color = if (e.la.isNotBlank()) Gold else InkSub,
+                    fontSize = 12.sp
+                )
+                if (e.nameCn.isNotBlank()) {
+                    Text(
+                        text = e.name,
+                        color = InkFaint.copy(alpha = 0.85f),
+                        fontSize = 8.5.sp,
+                        lineHeight = 11.sp
+                    )
+                }
+            }
             Text(e.hp, color = InkDim, fontSize = 11.sp, modifier = Modifier.width(54.dp))
             Text(
                 text = e.weak,
@@ -316,24 +329,40 @@ private fun EnemyRow(e: DungeonEnemy, accent: Color) {
         }
         if (e.la.isNotBlank()) {
             Text(
-                text = "LA " + e.la,
+                text = "LA " + e.laCn.ifBlank { e.la },
                 color = Gold.copy(alpha = 0.9f),
                 fontSize = 10.5.sp,
                 lineHeight = 15.sp,
                 modifier = Modifier.padding(top = 1.dp)
             )
+            if (e.laCn.isNotBlank()) {
+                Text(
+                    text = "　　" + e.la,
+                    color = InkFaint.copy(alpha = 0.8f),
+                    fontSize = 8.5.sp,
+                    lineHeight = 12.sp
+                )
+            }
         }
         if (e.drop.isNotBlank()) {
             Text(
-                text = "掉落 " + e.drop,
+                text = "掉落 " + e.dropCn.ifBlank { e.drop },
                 color = InkFaint,
                 fontSize = 10.5.sp,
                 lineHeight = 15.sp
             )
+            if (e.dropCn.isNotBlank()) {
+                Text(
+                    text = "　　 " + e.drop,
+                    color = InkFaint.copy(alpha = 0.7f),
+                    fontSize = 8.5.sp,
+                    lineHeight = 12.sp
+                )
+            }
         }
         if (e.exp.isNotBlank() || e.oth.isNotBlank()) {
             Text(
-                text = "EXP " + e.exp + "　OTH " + e.oth,
+                text = "EXP " + e.exp + "　OTH " + othNum(e.oth),
                 color = InkFaint.copy(alpha = 0.75f),
                 fontSize = 9.5.sp
             )

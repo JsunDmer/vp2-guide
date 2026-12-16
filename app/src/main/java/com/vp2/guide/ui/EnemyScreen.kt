@@ -51,8 +51,11 @@ fun EnemyScreen(doc: EnemyDoc) {
             (!laOnly || e.la.isNotBlank()) && (
             query.isBlank() ||
                 e.name.contains(query) ||
+                e.nameCn.contains(query) ||
                 e.la.contains(query) ||
+                e.laCn.contains(query) ||
                 e.drop.contains(query) ||
+                e.dropCn.contains(query) ||
                 e.dungeons.any { it.contains(query) }
             )
     }
@@ -79,7 +82,7 @@ fun EnemyScreen(doc: EnemyDoc) {
                 value = query,
                 onValueChange = { query = it },
                 singleLine = true,
-                placeholder = { Text("搜敌人 / LA 掉落 / 普通掉落 / 迷宫（如 屠龙剑）", fontSize = 12.5.sp) },
+                placeholder = { Text("搜敌人 / LA / 掉落 / 迷宫（中日文都可，如 巴哈姆特、屠龙剑）", fontSize = 12.5.sp) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 6.dp)
@@ -88,7 +91,7 @@ fun EnemyScreen(doc: EnemyDoc) {
 
         item {
             Text(
-                text = "${shown.size} 只 · 黄色名字＝该敌人有 LA（部位破坏/最后一击）掉落",
+                text = "${shown.size} 只 · 黄色名字＝有 LA 掉落 · 中文名为直译参考，日文原名并列",
                 color = InkFaint,
                 fontSize = 11.sp,
                 modifier = Modifier.padding(start = 16.dp, bottom = 6.dp)
@@ -96,6 +99,17 @@ fun EnemyScreen(doc: EnemyDoc) {
         }
 
         items(shown, key = { it.name }) { e -> EnemyCard(e) }
+
+        item {
+            Text(
+                text = "※ 稀有标记敌人（【○○型シンボルレア】）只在指定标记处战斗时低概率出现；" +
+                    "出现率在切换地图那一刻就定了，跑了十几次都没出就换张图再回来。",
+                color = InkFaint.copy(alpha = 0.85f),
+                fontSize = 10.sp,
+                lineHeight = 15.sp,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)
+            )
+        }
         item { Spacer(modifier = Modifier.height(24.dp)) }
     }
 }
@@ -105,13 +119,22 @@ private fun EnemyCard(e: Enemy) {
     Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 3.dp)) {
         Panel(accent = if (e.la.isNotBlank()) Gold.copy(alpha = 0.45f) else Line) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = e.name,
-                    color = if (e.la.isNotBlank()) Gold else InkMain,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                Spacer(modifier = Modifier.weight(1f))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = e.nameCn.ifBlank { e.name },
+                        color = if (e.la.isNotBlank()) Gold else InkMain,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    if (e.nameCn.isNotBlank()) {
+                        Text(
+                            text = e.name,
+                            color = InkFaint.copy(alpha = 0.85f),
+                            fontSize = 9.5.sp,
+                            lineHeight = 13.sp
+                        )
+                    }
+                }
                 Text("HP ", color = InkFaint, fontSize = 10.sp)
                 Text(e.hp, color = InkDim, fontSize = 11.5.sp)
             }
@@ -129,27 +152,45 @@ private fun EnemyCard(e: Enemy) {
                 }
                 if (e.oth.isNotBlank()) {
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("OTH ${e.oth}", color = InkFaint, fontSize = 10.sp)
+                    Text("OTH ${othNum(e.oth)}", color = InkFaint, fontSize = 10.sp)
                 }
             }
 
             if (e.la.isNotBlank()) {
-                Text(
-                    text = "LA " + e.la,
-                    color = Gold.copy(alpha = 0.92f),
-                    fontSize = 11.5.sp,
-                    lineHeight = 16.sp,
-                    modifier = Modifier.padding(top = 4.dp)
-                )
+                Column(modifier = Modifier.padding(top = 4.dp)) {
+                    Text(
+                        text = "LA " + e.laCn.ifBlank { e.la },
+                        color = Gold.copy(alpha = 0.92f),
+                        fontSize = 11.5.sp,
+                        lineHeight = 16.sp
+                    )
+                    if (e.laCn.isNotBlank()) {
+                        Text(
+                            text = "　　" + e.la,
+                            color = InkFaint.copy(alpha = 0.8f),
+                            fontSize = 9.sp,
+                            lineHeight = 12.sp
+                        )
+                    }
+                }
             }
             if (e.drop.isNotBlank()) {
-                Text(
-                    text = "掉落 " + e.drop,
-                    color = InkFaint,
-                    fontSize = 10.5.sp,
-                    lineHeight = 15.sp,
-                    modifier = Modifier.padding(top = 2.dp)
-                )
+                Column(modifier = Modifier.padding(top = 2.dp)) {
+                    Text(
+                        text = "掉落 " + e.dropCn.ifBlank { e.drop },
+                        color = InkFaint,
+                        fontSize = 10.5.sp,
+                        lineHeight = 15.sp
+                    )
+                    if (e.dropCn.isNotBlank()) {
+                        Text(
+                            text = "　　 " + e.drop,
+                            color = InkFaint.copy(alpha = 0.7f),
+                            fontSize = 9.sp,
+                            lineHeight = 12.sp
+                        )
+                    }
+                }
             }
             if (e.dungeons.isNotEmpty()) {
                 Text(

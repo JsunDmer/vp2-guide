@@ -311,20 +311,26 @@ data class StoneDoc(
 /** 迷宫里的敌人（LA＝部位破坏/最后一击掉落，常是唯一来源，单独成列） */
 data class DungeonEnemy(
     val name: String = "",
+    val nameCn: String = "",
     val hp: String = "",
     val weak: String = "",
     val la: String = "",
+    val laCn: String = "",
     val drop: String = "",
+    val dropCn: String = "",
     val exp: String = "",
     val oth: String = ""
 ) {
     companion object {
         fun from(o: JSONObject): DungeonEnemy = DungeonEnemy(
             name = o.optString("name"),
+            nameCn = o.optString("cn"),
             hp = o.optString("hp"),
             weak = o.optString("weak"),
             la = o.optString("la"),
+            laCn = o.optString("laCn"),
             drop = o.optString("drop"),
+            dropCn = o.optString("dropCn"),
             exp = o.optString("exp"),
             oth = o.optString("oth")
         )
@@ -406,10 +412,13 @@ data class DungeonDoc(
 /** 敌人图鉴里的一条（可能横跨多个迷宫） */
 data class Enemy(
     val name: String = "",
+    val nameCn: String = "",
     val hp: String = "",
     val weak: String = "",
     val la: String = "",
+    val laCn: String = "",
     val drop: String = "",
+    val dropCn: String = "",
     val exp: String = "",
     val oth: String = "",
     val dungeons: List<String> = emptyList(),
@@ -418,10 +427,13 @@ data class Enemy(
     companion object {
         fun from(o: JSONObject): Enemy = Enemy(
             name = o.optString("name"),
+            nameCn = o.optString("cn"),
             hp = o.optString("hp"),
             weak = o.optString("weak"),
             la = o.optString("la"),
+            laCn = o.optString("laCn"),
             drop = o.optString("drop"),
+            dropCn = o.optString("dropCn"),
             exp = o.optString("exp"),
             oth = o.optString("oth"),
             dungeons = DataParser.stringList(o.optJSONArray("dungeons")),

@@ -348,6 +348,8 @@ for _e in einherjar:
     _ein_by_dun.setdefault(_d, []).append(
         {"cn": _e["cn"], "en": _e["en"], "cls": _e["cls"], "relic": _e["relic"]})
 
+import enemy_cn as _ecn   # 敌人名 / 掉落物的中文直译参考
+
 from dungeon_tables import DUNGEON_TABLES
 from dungeon_data import SITE_MAP
 
@@ -395,8 +397,10 @@ for _jp, _cn, _ch, _kind, _shop, _boss, _chests, _ens, _tips, _al in DUNGEONS:
         "verified": bool(_spec.get("primary")) and (bool(_enemies) or _kind == "town"),
         "boss": " / ".join(_bosses) if _bosses else _boss,
         "chests": _items if _items else _chests,
-        "enemies": [{"name": e["name"], "hp": str(e["hp"]), "weak": e["weak"],
-                     "la": e.get("la", ""), "drop": e.get("drop", ""),
+        "enemies": [{"name": e["name"], "cn": _ecn.enemy_cn(e["name"]),
+                     "hp": str(e["hp"]), "weak": e["weak"],
+                     "la": e.get("la", ""), "laCn": _ecn.drop_cn(e.get("la", ""))[0],
+                     "drop": e.get("drop", ""), "dropCn": _ecn.drop_cn(e.get("drop", ""))[0],
                      "exp": e.get("exp", ""), "oth": e.get("oth", "")} for e in _enemies],
         "tips": _tips_out,
         "stones": _stones_by_origin.get(_cn, []),
@@ -425,8 +429,9 @@ enemy_dex = sorted(_dex.values(), key=lambda e: (-_hp_key(e), e["name"]))
 _weak_elems = ["炎", "氷", "雷", "土", "聖", "闇"]
 dump("enemies.json", {
     "elements": _weak_elems,
-    "enemies": [{"name": e["name"], "hp": e["hp"], "weak": e["weak"], "la": e["la"],
-                 "drop": e["drop"], "exp": e["exp"], "oth": e["oth"],
+    "enemies": [{"name": e["name"], "cn": e["cn"], "hp": e["hp"], "weak": e["weak"],
+                 "la": e["la"], "laCn": e["laCn"], "drop": e["drop"], "dropCn": e["dropCn"],
+                 "exp": e["exp"], "oth": e["oth"],
                  "dungeons": e["dungeons"], "chapters": sorted(set(e["chapters"]))}
                 for e in enemy_dex],
 })

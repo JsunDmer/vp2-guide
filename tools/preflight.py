@@ -342,6 +342,44 @@ for f in ["EquipScreen.kt", "SkillScreen.kt", "StoneScreen.kt", "GuideScreen.kt"
         if v not in theme_vals:
             err(f"[对齐] {f} 用了未定义的颜色 {v}")
 
+# ── 3.5 敌人中文化覆盖率 ─────────────────────────────────
+_enemy_json = os.path.join(ROOT, "app/src/main/assets/data/enemies.json")
+if os.path.exists(_enemy_json):
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    try:
+        import enemy_cn as _ecn
+    except Exception as _ex:                      # 译名表坏了也要能报出来
+        _ecn = None
+        err(f"[敌人] tools/enemy_cn.py 无法导入：{_ex}")
+    _ed = json.load(open(_enemy_json, encoding="utf-8"))
+    _elist = _ed.get("enemies", [])
+    _no_cn = [e["name"] for e in _elist if not e.get("cn")]
+    if _no_cn:
+        err(f"[敌人] {len(_no_cn)} 只没有中文名：{'、'.join(_no_cn[:6])}")
+    _miss = []
+    for _e in _elist:
+        for _f in ("la", "drop"):
+            if _e.get(_f) and not _e.get(_f + "Cn"):
+                _miss.append(_e["name"] + "/" + _f)
+    if _miss:
+        err(f"[敌人] {len(_miss)} 条 LA/掉落没有中文：" + "、".join(_miss[:6]))
+    if _ecn is not None:
+        _frag = set()
+        for _e in _elist:
+            for _f in ("la", "drop"):
+                _cn, _m = _ecn.drop_cn(_e.get(_f, ""))
+                _frag.update(_m)
+        if _frag:
+            err("[敌人] 掉落串有未翻译片段：" + "、".join(sorted(_frag)[:8]))
+    # 迷宫内联的敌人表也必须同步（否则迷宫 Tab 会掉回日文）
+    _dg = os.path.join(ROOT, "app/src/main/assets/data/dungeons.json")
+    if os.path.exists(_dg):
+        _dd = json.load(open(_dg, encoding="utf-8"))
+        _inline = sum(1 for d in _dd.get("dungeons", []) for e in d.get("enemies", [])
+                      if not e.get("cn"))
+        if _inline:
+            err(f"[敌人] dungeons.json 内联敌人有 {_inline} 条没带中文名（重新跑 export_app_data.py）")
+
 # ── 4. 构建配置 ──────────────────────────────────────────
 app_gradle = open(os.path.join(ROOT, "app/build.gradle.kts"), encoding="utf-8").read()
 for key in ("namespace", "compileSdk", "minSdk", "targetSdk", "applicationId"):
