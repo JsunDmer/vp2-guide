@@ -50,7 +50,7 @@ fun PartyListScreen(
                     .padding(horizontal = 16.dp, vertical = 4.dp)
                     .clickable { onSelect(m) }
             ) {
-                Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.Top) {
                     Box(
                         modifier = Modifier
                             .width(3.dp)
@@ -58,17 +58,19 @@ fun PartyListScreen(
                             .background(c, RoundedCornerShape(2.dp))
                     )
                     Spacer(Modifier.width(11.dp))
+                    // 左列放名字、职业标签和英文名；右列是整句的离队说明。
+                    // 两列按固定比例分宽度，名字不再和右列抢空间，也就不会被挤成两三行。
                     Column(modifier = Modifier.weight(1f)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(m.cn, color = InkMain, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                            Spacer(Modifier.width(7.dp))
-                            Pill(m.cls, c)
-                        }
-                        Spacer(Modifier.height(2.dp))
+                        Text(m.cn, color = InkMain, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.height(4.dp))
+                        Pill(m.cls, c)
+                        Spacer(Modifier.height(3.dp))
                         Text(m.en, color = InkFaint, fontSize = 10.5.sp)
                     }
-                    Column(horizontalAlignment = Alignment.End) {
-                        Text(m.leave, color = InkDim, fontSize = 10.sp)
+                    Spacer(Modifier.width(10.dp))
+                    Column(horizontalAlignment = Alignment.End, modifier = Modifier.weight(0.62f)) {
+                        // 右列顶部对齐：说明文字可以多行，卡片高度随内容增长
+                        Text(m.leave, color = InkDim, fontSize = 10.sp, lineHeight = 14.sp)
                         if (m.rewards.isNotEmpty()) {
                             Text(
                                 "Lv" + m.rewards.first().lv.filter { it.isDigit() } + " 奖励",
