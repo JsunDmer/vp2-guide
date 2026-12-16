@@ -31,23 +31,23 @@ CI 里也加了同一步，数据改坏了会在编译前就报错。
 ```bash
 git init -b main
 git add .
-git commit -m "feat: VP2 攻略 App v1.3.0（英灵/主角/装备/技能/封印石/迷宫/指南）"
+git commit -m "feat: VP2 攻略 App v1.8.0（英灵/主角/装备/技能/封印石/迷宫/指南）"
 git remote add origin https://github.com/<你的用户名>/vp2-guide.git
 git push -u origin main
 ```
 
 ## 第 2 步：看 Actions
 
-`Actions → Build APK` 会依次跑：JDK 17 → Android SDK 34 → Gradle 8.7 → **预检** → `assembleDebug` + `assembleRelease` → 上传 artifact。
+`Actions → Build APK` 会依次跑：JDK 17 → Android SDK 34 → Gradle 8.7 → **预检** → 还原正式签名 → `assembleDebug` + `assembleRelease` → 上传 artifact。
 
-- 成功：该次运行页面底部 **Artifacts** 下载 `vp2-guide-apk.zip`，里面 `app-debug.apk` 与 `app-release.apk` 都能直接装（未配正式签名时 release 复用 debug 签名）。
+- 成功：该次运行页面底部 **Artifacts** 下载 `vp2-guide-apk.zip`，里面 `app-release.apk` 用正式签名，手机上装这一个即可（之后可以直接覆盖升级）。`app-debug.apk` 是 debug 签名，不能覆盖 release 包。仓库没有配置签名 Secret 时，release 包退回 debug 签名，CI 会给出警告。
 - 失败：点开红色步骤看第一条 `e: ` 开头的报错，整段贴回来即可。
 
 ## 第 3 步：发正式版本（可选）
 
 ```bash
-git tag v1.3.0
-git push origin v1.3.0
+git tag v1.8.0
+git push origin v1.8.0
 ```
 
 CI 会自动创建 Release 并把 APK 挂到附件，别人点一下就能装。

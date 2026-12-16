@@ -1080,7 +1080,7 @@ HTML = f"""<!DOCTYPE html>
 </html>
 """
 
-# HTML/CSV 是给人看的派生资料，不是 App 的数据来源（App 只读 assets/data/*.json）。
+# HTML/CSV 是给人看的派生资料，不是 App 的数据来源（App 只读 assets/data 下的 JSON）。
 # 早期写死为沙箱路径 /home/user，换机器即 FileNotFoundError，故改为相对脚本定位，
 # 并允许用环境变量 VP2_DATA_DIR 改写到别处。
 OUT_DIR = os.environ.get("VP2_DATA_DIR") or os.path.join(

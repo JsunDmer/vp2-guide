@@ -41,13 +41,13 @@ private fun typeColor(type: String): Color = when (type) {
 }
 
 @Composable
-fun SkillScreen(doc: SkillDoc) {
+fun SkillScreen(doc: SkillDoc, embedded: Boolean = false) {
     var type by remember { mutableStateOf("all") }
     val shown = doc.skills.filter { type == "all" || it.type == type }
     val typeName = doc.types.associate { it.key to it.name }
 
     LazyColumn(modifier = Modifier.fillMaxSize()) {
-        item { ScreenHeader("技能", "SKILLS · ${doc.skills.size}") }
+        if (!embedded) item { ScreenHeader("技能", "SKILLS · ${doc.skills.size}") }
 
         // ── 系统说明 ──────────────────────────────────
         item {

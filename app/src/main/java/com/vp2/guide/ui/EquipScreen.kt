@@ -43,7 +43,7 @@ fun runeColor(rune: String): Color = when {
 }
 
 @Composable
-fun EquipScreen(doc: EquipDoc) {
+fun EquipScreen(doc: EquipDoc, embedded: Boolean = false) {
     var query by remember { mutableStateOf("") }
     var cat by remember { mutableStateOf("all") }
 
@@ -59,7 +59,7 @@ fun EquipScreen(doc: EquipDoc) {
     val cur = doc.cats.firstOrNull { it.key == cat }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        ScreenHeader("装备图鉴", "EQUIPMENT · ${shown.size} / ${doc.items.size}")
+        if (!embedded) ScreenHeader("装备图鉴", "EQUIPMENT · ${shown.size} / ${doc.items.size}")
 
         OutlinedTextField(
             value = query,
@@ -94,6 +94,16 @@ fun EquipScreen(doc: EquipDoc) {
                 fontSize = 10.5.sp,
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 6.dp)
             )
+        }
+
+        if (embedded) {
+            Row(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, top = 4.dp)) {
+                androidx.compose.material3.Text(
+                    "${shown.size} / ${doc.items.size} 件",
+                    color = InkFaint,
+                    fontSize = 10.5.sp
+                )
+            }
         }
 
         LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth()) {

@@ -27,14 +27,13 @@ import com.vp2.guide.data.Repo
 import com.vp2.guide.ui.Bg
 import com.vp2.guide.ui.EinherjarDetailScreen
 import com.vp2.guide.ui.DungeonScreen
-import com.vp2.guide.ui.EquipScreen
-import com.vp2.guide.ui.EinherjarListScreen
+import com.vp2.guide.ui.EnemyScreen
+import com.vp2.guide.ui.GearScreen
+import com.vp2.guide.ui.RoleScreen
 import com.vp2.guide.ui.GuideScreen
 import com.vp2.guide.ui.PanelBg
 import com.vp2.guide.ui.PartyDetailScreen
-import com.vp2.guide.ui.SkillScreen
 import com.vp2.guide.ui.StoneScreen
-import com.vp2.guide.ui.PartyListScreen
 import com.vp2.guide.ui.Vp2Theme
 
 class MainActivity : ComponentActivity() {
@@ -48,8 +47,8 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private val TAB_LABELS = listOf("英灵", "主角团", "装备", "技能", "封印石", "迷宫", "指南")
-private val TAB_BADGES = listOf("英", "主", "装", "技", "石", "迷", "指")
+private val TAB_LABELS = listOf("角色", "装备", "封印石", "迷宫", "敌人", "指南")
+private val TAB_BADGES = listOf("角", "装", "石", "迷", "敌", "指")
 
 @Composable
 private fun AppRoot() {
@@ -58,16 +57,18 @@ private fun AppRoot() {
     var einDetail by remember { mutableStateOf<Einherjar?>(null) }
     var partyDetail by remember { mutableStateOf<PartyMember?>(null) }
     var guideTab by remember { mutableStateOf(0) }   // 0 战斗与连段 / 1 系统机制
+    var roleTab by remember { mutableStateOf(0) }    // 0 英灵 / 1 主角团 / 2 招式
+    var gearTab by remember { mutableStateOf(0) }    // 0 装备 / 1 技能
 
     val einherjar = remember { Repo.einherjar(ctx) }
     val party = remember { Repo.party(ctx) }
-    val rewards = remember { Repo.rewards(ctx) }
     val combat = remember { Repo.sections(ctx, "combat") }
     val system = remember { Repo.sections(ctx, "system") }
     val equipment = remember { Repo.equipment(ctx) }
     val skillDoc = remember { Repo.skills(ctx) }
     val stoneDoc = remember { Repo.sealstones(ctx) }
     val dungeonDoc = remember { Repo.dungeons(ctx) }
+    val enemyDoc = remember { Repo.enemyDex(ctx) }
 
     BackHandler(enabled = einDetail != null || partyDetail != null) {
         einDetail = null
@@ -93,7 +94,7 @@ private fun AppRoot() {
                                 fontWeight = FontWeight.Bold
                             )
                         },
-                        label = { Text(TAB_LABELS[i], fontSize = 9.5.sp) }
+                        label = { Text(TAB_LABELS[i], fontSize = 10.sp, maxLines = 1) }
                     )
                 }
             }
@@ -105,12 +106,18 @@ private fun AppRoot() {
             when {
                 ed != null -> EinherjarDetailScreen(ed) { einDetail = null }
                 pd != null -> PartyDetailScreen(pd) { partyDetail = null }
-                tab == 0 -> EinherjarListScreen(einherjar) { einDetail = it }
-                tab == 1 -> PartyListScreen(party, rewards) { partyDetail = it }
-                tab == 2 -> EquipScreen(equipment)
-                tab == 3 -> SkillScreen(skillDoc)
-                tab == 4 -> StoneScreen(stoneDoc)
-                tab == 5 -> DungeonScreen(dungeonDoc)
+                tab == 0 -> RoleScreen(
+                    tab = roleTab,
+                    onTab = { roleTab = it },
+                    einherjar = einherjar,
+                    party = party,
+                    onSelectEin = { einDetail = it },
+                    onSelectParty = { partyDetail = it }
+                )
+                tab == 1 -> GearScreen(equipment, skillDoc, gearTab) { gearTab = it }
+                tab == 2 -> StoneScreen(stoneDoc)
+                tab == 3 -> DungeonScreen(dungeonDoc)
+                tab == 4 -> EnemyScreen(enemyDoc)
                 else -> GuideScreen(
                     title = if (guideTab == 0) "战斗与连段" else "系统机制",
                     sub = if (guideTab == 0) "COMBAT & COMBO" else "SYSTEM",

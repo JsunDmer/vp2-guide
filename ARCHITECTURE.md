@@ -52,7 +52,8 @@ MainActivity.kt（Tab 容器 + 详情页状态）
 | `Reward` | 离队奖励 | `char, whenText, lv, item, spec` |
 | `EquipItem` / `EquipCat` / `EquipDoc` | 装备图鉴 | `EquipItem`：`cat, jp, cn, rune, stats, eff, get`；`EquipCat`：`key, name, sub, note, rune` |
 | `Skill` / `SkillType` / `SkillDoc` | 技能 | `Skill`：`type(St/At/De/Cr/Re), jp, cn, cp, ch, color, runes, eff, tip`；`SkillDoc` 另带 `cp`（CP 上限表）与 `system`（系统说明）两组 k/v |
-| `Dungeon` / `DungeonDoc` | 迷宫 | `Dungeon`：`jp, cn, ch, kind(town/dg/sg), shop, verified, boss, chests[], enemies[], tips[], stones[], einherjar[]`（`verified=false` 表示该迷宫的敌人表/宝箱清单尚未核对，UI 只渲染已证信息并显示「待核」说明）；`enemies` 是 `DungeonEnemy(name, hp, weak, drop)`，`stones`/`einherjar` 是精简投影（只留展示需要的字段，详情仍去对应 Tab 看） |
+| `Dungeon` / `DungeonDoc` | 迷宫 | `Dungeon`：`jp, cn, ch, kind(town/dg/sg), shop, verified, boss, chests[], enemies[], tips[], stones[], einherjar[]`（`verified=false` 表示该迷宫的敌人表/宝箱清单尚未核对，UI 只渲染已证信息并显示「待核」说明）；`enemies` 是 `DungeonEnemy(name, hp, weak, la, drop, exp, oth)`（la＝部位破坏/最后一击掉落），`stones`/`einherjar` 是精简投影（只留展示需要的字段，详情仍去对应 Tab 看） |
+| `Enemy` / `EnemyDoc` | 敌人图鉴 | `Enemy`：`name, hp, weak, la, drop, exp, oth, dungeons[], chapters[]`——由 `dungeons.json` 聚合去重而来（同一敌人在多个迷宫出现只算一条，`dungeons` 记出没地） |
 | `SealStone` / `StoneDoc` | 封印石 | `SealStone`：`jp, cn, cost, origin, tag, eff, tip`；`StoneDoc` 另带 `origins`（14 个迷宫，做筛选）与 `system`（机制 k/v） |
 | `Section` + `Block` | 指南章节 | `key, group("combat"/"system"), title, sub, blocks` |
 
@@ -80,6 +81,7 @@ fun rewards(ctx: Context): List<Reward>                 // party.json → reward
 fun sections(ctx: Context, group: String): List<Section> // guide.json 按 group 过滤
 fun equipment(ctx: Context): EquipDoc                   // equipment.json 整包（cats + items）
 fun skills(ctx: Context): SkillDoc                      // skills.json 整包（types + cp + system + skills）
+fun enemyDex(ctx: Context): EnemyDoc                     // enemies.json 整包
 fun dungeons(ctx: Context): DungeonDoc                   // dungeons.json 整包（chapters + dungeons）
 fun sealstones(ctx: Context): StoneDoc                  // sealstones.json 整包（origins + system + stones）
 ```
@@ -113,10 +115,13 @@ Line #2A3550   InkMain #E8EEF8  InkSub #C6D2E6  InkDim #93A1BD   InkFaint #6E7C9
 
 **三个 Screen 文件** — 都是「接收数据 → 渲染」，不自己取数据：
 
-- `EinherjarScreen.kt`：`EinherjarListScreen(list, onSelect)` 里用 `remember` 保存 `query` 与 `cls`，本地过滤（中/英/日/迷宫四路匹配 + 职业精确匹配）；`EinherjarDetailScreen(e, onBack)` 三段：基本资料 / 解放回馈 / 点评。
-- `PartyScreen.kt`：`PartyListScreen(members, rewards, onSelect)` 一个 LazyColumn 里混排成员卡和离队奖励卡；`PartyDetailScreen(m, onBack)` 渲染档案 + 招式卡列表。
+- `RoleScreen.kt`：`RoleScreen(tab, onTab, einherjar, party, onSelectEin, onSelectParty)` — 「角色」Tab 的外壳：自己画页头 + 三个内部分栏（英灵 / 主角团 / 招式），子列表用 `embedded = true` 关掉各自的页头。`MoveLibraryScreen(party, einherjar)` 是招式表，内部再分两套：**主角团**（按角色分段，每人专属 Soul Crush）与**英灵通常技**（职业 Chip → 角色 Chip 两级筛选，「全部」时用 `LinkedHashMap` 按招式名聚合出该职业总表，`lrnSummary()` 把「习得者 N / Lv 区间 / SG 人数」压成一行）。`AtkMoveRow` 渲染单招（英文名 + 属性 Pill + AP + 段数，次行日文原名／中文直译／习得 Lv）。
+- `GearScreen.kt`：`GearScreen(equip, skills, tab, onTab)` — 「装备」Tab 外壳，Chip 切换 `EquipScreen` / `SkillScreen`（两者都支持 `embedded` 以复用同一份实现）。
+- `EinherjarScreen.kt`：`EinherjarListScreen(list, onSelect, embedded)` 里用 `remember` 保存 `query` 与 `cls`，本地过滤（中/英/日/迷宫四路匹配 + 职业精确匹配）；`EinherjarDetailScreen(e, onBack)` 四段：基本资料 / 通常技（按 `lv` 升序，含 AP・段数・属性，末尾一行说明「按职业通用」）/ 解放回馈 / 点评。
+- `PartyScreen.kt`：`PartyListScreen(members, onSelect, embedded)`（离队奖励已并进 `PartyMember.rewards`，列表只显示一个 Lv 标记，详情页单独一段） 一个 LazyColumn 里混排成员卡和离队奖励卡；`PartyDetailScreen(m, onBack)` 渲染档案 + 招式卡列表。
 - `EquipScreen.kt`：`EquipScreen(doc)` — 分类 Chip（12 类，Chip 颜色取自分类的符文色）+ 全文搜索（名称/效果/入手地点）；卡片显示中文名 + 日文原名 + 符文 Pill + 面板 + 效果 + 入手途径。`runeColor()` 把符文色映射成颜色（赤/青/緑/无色），技能页复用了它。
 - `SkillScreen.kt`：`SkillScreen(doc)` — 顶部系统说明（7 条 k/v）+ CP 上限表 + 类型 Chip 筛选 + 技能卡（CP、可习得章节、符文组合、效果、实战 tip）。
+- `EnemyScreen.kt`：`EnemyScreen(doc)` — 弱点 Chip（6 属性 + 全部）+「只看有 LA 掉落」开关 + 四路搜索（敌人名／LA 掉落／普通掉落／迷宫）；有 LA 的敌人名与边框用金色，属性按元素配色。
 - `DungeonScreen.kt`：`DungeonScreen(doc)` — 章节 Chip（全部 / 第 1~6 章 / 炽天使之门，带数量）+ 全文搜索（地点、Boss、宝箱、敌人名与掉落、封印石、英灵、攻略要点六路匹配）+ 单开手风琴卡片：折叠态只显示一行摘要（Boss / 宝箱 N / 敌人 N / 石 N / 英 N），展开后渲染 Boss 行、攻略要点、关键宝箱、敌人表（HP／弱点／掉落，含「唯一」标记加粗）、本迷宫封印石、可招战魂（职业配色）。章节色 `chapterColor()` 逐章递进，SG 用橙红。
 - `StoneScreen.kt`：`StoneScreen(doc)` — 顶部「图鉴 / 机制」两个 Chip 切换视图；图鉴按 14 个迷宫筛选 + 全文搜索，卡片显示 COST（按档位配色：<1000 绿、<4000 蓝、<20000 金、≥20000 橙）、效果栏短标、原产地、三档效果与实战建议。
 - `GuideScreen.kt`：`GuideScreen(title, sub, sections, tabs, tabIndex, onTab)`——后三个参数可选（默认空），传入时在页头下方渲染一排 Chip 做内部分栏，「指南」Tab 就靠它在「战斗与连段 / 系统机制」之间切换而不再占用底部导航。 + `RenderBlock(b)` 把四种 `Block` 落到四种排版（表格类块渲染成「首列加粗 + 其余为 InfoRow」的卡片式表格，窄屏不横向滚动）。
@@ -144,11 +149,17 @@ var partyDetail by remember { mutableStateOf<PartyMember?>(null) }
 `einherjar.json`（数组，40 项）：
 
 ```json
-{ "id": 1, "cn": "亚莉", "en": "Alicia", "jp": "アリーシャ", "cls": "轻战士",
+{ "id": 1, "cn": "米特拉", "en": "Mithra", "jp": "ミトラ", "cls": "魔术师",
   "dungeon": "…", "relic": "…", "prob": "…", "years": "…", "skill": "…",
   "resist": "…", "gm": "…", "after": "…", "itemA": "…", "itemB": "…", "itemC": "…",
-  "conv": "…", "note": "…" }
+  "conv": "…", "note": "…",
+  "moves": [ { "jp": "クールダンセル", "en": "Frigid Damsel", "cn": "冰刃贵妇",
+               "ap": "16", "elem": "氷", "gauge": "25 Hit（8+7+9）",
+               "desc": "氷属性魔法，一定几率冻结；伤害取术者 Lv。",
+               "note": "", "lv": "1" } ] }
 ```
+
+`moves` 已按习得 Lv 升序排好（SG 在最后）。**通常技按职业通用**：同职业的招式集合完全相同，只有 `lv` 不同——所以 UI 侧不需要按角色去重，直接读各人 `moves` 即可；`einherjar_moves.py` 是唯一数据源（`MOVES` 招式定义 + `LEARN` 逐人习得 Lv 矩阵）。
 
 `party.json`：
 
@@ -213,6 +224,7 @@ var partyDetail by remember { mutableStateOf<PartyMember?>(null) }
 | 加技能 | `tools/skill_data.py` 的 `SKILLS`（一行一个元组） |
 | 加封印石 | `tools/sealstone_data.py` 的 `STONES`（一行一颗；新迷宫自动出现在筛选里，也会自动挂到迷宫 Tab） |
 | 改译名 | `tools/name_map.py` 的 `RENAME`（旧写法 → 汉化版写法）一改全站生效；旧写法自动成为搜索别名。依据见 NAMING.md |
+| 更新迷宫数值 | 重跑 `tools/parse_dungeons.py`（读 `tools/raw/*.html`）→ `export_app_data.py`；站点表→本清单的映射在 `dungeon_data.py` 的 `SITE_MAP` |
 | 加迷宫 / 敌人 | `tools/dungeon_data.py` 的 `DUNGEONS`（一行一处；石与英灵不用写，导出时按原产地/所在地自动挂；旧译名差异写进最后一列 `aliases`） |
 | 新增指南章节 | `tools/build.py` 的 guide 数据 → 同上（自动出现在「招式」或「机制」Tab，看 `group`） |
 | 新增数据字段 | `Models.kt` 加字段（带默认值）+ `from()` 加一行 + 导出脚本加键；UI 按需读取 |
@@ -226,4 +238,5 @@ var partyDetail by remember { mutableStateOf<PartyMember?>(null) }
 
 - Gradle 8.7 / AGP 8.6.1 / Kotlin 2.0.21 / Compose BOM 2024.09.03 / `compileSdk 34`、`minSdk 24`、`targetSdk 34`。
 - `app/build.gradle.kts` 里判断环境变量 `KEYSTORE_FILE`：有则用正式签名，没有则 release 复用 debug 签名，保证 CI 产出的 `app-release.apk` 一定可安装。
-- CI（`.github/workflows/android.yml`）：`push`/`PR`/手动触发 → 构建 debug+release → 上传 artifact；`v*` tag → 自动创建 GitHub Release 并挂 APK。
+- 正式签名的 keystore 存在仓库 Secret 里（`KEYSTORE_BASE64`、`KEYSTORE_PASSWORD`、`KEY_ALIAS`、`KEY_PASSWORD`），CI 构建前还原并注入上面的环境变量，所以 release 包每次都用同一把密钥签名，可以直接覆盖升级。签名一旦启用就不要更换。
+- CI（`.github/workflows/android.yml`）：`push`/`PR`/手动触发 → 预检 → 还原签名 → 构建 debug+release → 上传 artifact；`v*` tag → 自动创建 GitHub Release 并挂 APK。

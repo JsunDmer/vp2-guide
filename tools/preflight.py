@@ -38,6 +38,7 @@ EXPECT = {
     "skills.json": ("dict", None),
     "sealstones.json": ("dict", None),
     "dungeons.json": ("dict", None),
+    "enemies.json": ("dict", None),
 }
 docs = {}
 for name, (kind, count) in EXPECT.items():
@@ -109,8 +110,10 @@ if isinstance(docs.get("dungeons.json"), dict):
                 err(f"[数据] 敌人 HP 非数字: {d['cn']} / {e.get('name')}")
     # 「宁缺勿造」：未核对的迷宫不得带敌人表/宝箱清单，已核对的必须有敌人表
     for d in dn:
-        if d.get("verified") and not d.get("enemies"):
+        if d.get("verified") and not d.get("enemies") and d.get("kind") != "town":
             err(f"[数据] {d['cn']} 标为已核对但没有敌人表")
+        if d.get("verified") and d.get("kind") != "town" and not d.get("chests"):
+            warn(f"[数据] {d['cn']} 已核对但没有宝箱清单（可能该迷宫确实没有）")
         if not d.get("verified") and (d.get("enemies") or d.get("chests")):
             err(f"[数据] {d['cn']} 未核对却带了敌人表/宝箱清单")
     # 译名一致性：英灵所在地 / 封印石原产地 必须正好等于某个迷宫的中文名
@@ -144,6 +147,48 @@ if isinstance(docs.get("dungeons.json"), dict):
     n_ein = len(docs.get("einherjar.json", []))
     if attached_ein != n_ein:
         err(f"[数据] 英灵归属不完整：迷宫内 {attached_ein} 名，总表 {n_ein} 名")
+
+# 敌人图鉴：去重后数量、HP 必须是数字
+if isinstance(docs.get("enemies.json"), dict):
+    _en = docs["enemies.json"].get("enemies", [])
+    _names = [x["name"] for x in _en]
+    if len(set(_names)) != len(_names):
+        err("[数据] enemies.json 有重复的敌人名")
+    for _x in _en:
+        if not str(_x.get("hp", "")).isdigit():
+            err(f"[数据] 敌人图鉴 HP 非数字: {_x.get('name')}")
+        if not _x.get("dungeons"):
+            err(f"[数据] 敌人图鉴缺出没地点: {_x.get('name')}")
+
+# 英灵通常技：40 人全员有招式，字段齐全，习得 Lv 合法
+if isinstance(docs.get("einherjar.json"), list):
+    _eh = docs["einherjar.json"]
+    _lv_all = 0
+    for _e in _eh:
+        _ms = _e.get("moves") or []
+        if not _ms:
+            err(f"[数据] 英灵缺通常技: {_e.get('cn')}")
+            continue
+        _lv_all += len(_ms)
+        for _m in _ms:
+            for _f in ("jp", "en", "cn", "ap", "gauge", "desc", "lv"):
+                if not str(_m.get(_f, "")).strip():
+                    err(f"[数据] 英灵通常技缺字段 {_f}: {_e.get('cn')} / {_m.get('jp')}")
+            if not (_m.get("lv") == "SG" or str(_m.get("lv", "")).isdigit()):
+                err(f"[数据] 英灵通常技习得 Lv 非法: {_e.get('cn')} / {_m.get('jp')} = {_m.get('lv')}")
+    if len(_eh) and _lv_all < 300:
+        err(f"[数据] 英灵通常技条目仅 {_lv_all} 条，疑似没导出")
+    # 同职业招式名必须同一套（除习得 Lv 外完全一致的「职业通用」前提）
+    _cls_map = {}
+    for _e in _eh:
+        _cls_map.setdefault(_e.get("cls"), set()).update(m.get("jp") for m in (_e.get("moves") or []))
+    for _c, _names in _cls_map.items():
+        for _e in _eh:
+            if _e.get("cls") != _c:
+                continue
+            _own = {m.get("jp") for m in (_e.get("moves") or [])}
+            if not _own <= _names:
+                err(f"[数据] {_c} 招式集合异常: {_e.get('cn')}")
 
 # ── 2. Kotlin 静态检查 ───────────────────────────────────
 files = sorted(glob.glob(os.path.join(KT, "**/*.kt"), recursive=True))
@@ -237,8 +282,8 @@ for c in sorted(called - defined):
     err(f"[对齐] 调用了未定义的 Repo.{c}()")
 
 # 容器类与密封子类不直接 from()：前者由 Repo 组装、后者由 DataParser.blocks() 分派
-DOC_ONLY = {"EquipDoc", "SkillDoc", "StoneDoc", "Bullets", "Kv", "Tbl", "P", "DungeonDoc",
-}
+DOC_ONLY = {"EquipDoc", "SkillDoc", "StoneDoc", "DungeonDoc", "EnemyDoc",
+            "Bullets", "Kv", "Tbl", "P"}
 
 # Models 里定义的数据类，是否都在 DataParser/Repo 里用到（缺解析 = 数据进不来）
 models = sources.get(os.path.join("com/vp2/guide/data", "Models.kt"), "")

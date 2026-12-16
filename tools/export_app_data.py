@@ -23,10 +23,22 @@ for i, d in enumerate(B.D, 1):
 
 # ---------- 2. 主角团 ----------
 # ── 译名统一到 VP2 汉化版写法（见 tools/name_map.py）─────────────
-from name_map import RENAME as _NAME_RENAME, fix as _name_fix
+from name_map import RENAME as _NAME_RENAME, fix as _name_fix, CHAR_AKA
 
 for _e in einherjar:
     _e["dungeon"] = _name_fix(_e["dungeon"])
+
+# ── 英灵通常技（按职业通用，逐人习得 Lv 不同）────────────────────
+import einherjar_moves as EM
+
+_missing = []
+for _e in einherjar:
+    _ms = EM.moves_for(_e["cn"])
+    if not _ms:
+        _missing.append(_e["cn"])
+    _e["moves"] = _ms
+if _missing:
+    raise SystemExit("英灵通常技缺数据：" + "、".join(_missing))
 
 def mv(lst):
     return [{"cn": m[0], "en": m[1], "ap": str(m[2]), "spec": m[3],
@@ -234,10 +246,22 @@ def dump(name, obj):
         json.dump(obj, f, ensure_ascii=False, indent=1)
     print("wrote", path, os.path.getsize(path), "bytes")
 
+for _m in members:
+    _m["aka"] = CHAR_AKA.get(_m["cn"], [])
+
+# 离队奖励并进各自的角色卡（原来单列在列表末尾，看不到人和奖励的关系）
+_rew = party["rewards"] if isinstance(party, dict) else []
+for _m in members:
+    _short = _m["cn"].split("／")[0]
+    _m["rewards"] = [r for r in _rew
+                     if r["char"] == _short or _m["cn"].startswith(r["char"])]
+
+_em_kinds, _em_pairs = EM.totals()
 dump("einherjar.json", einherjar)
 dump("party.json", party)
 dump("guide.json", guide)
 print("einherjar:", len(einherjar), "members:", len(members), "sections:", len(guide["sections"]))
+print("einherjar moves:", _em_kinds, "种 /", _em_pairs, "条")
 
 # ─────────────────────────────────────────────────────────────
 # 装备 / 技能：数据来自 tools/gear_weapons.py、gear_armor.py、
@@ -324,18 +348,89 @@ for _e in einherjar:
     _ein_by_dun.setdefault(_d, []).append(
         {"cn": _e["cn"], "en": _e["en"], "cls": _e["cls"], "relic": _e["relic"]})
 
+from dungeon_tables import DUNGEON_TABLES
+from dungeon_data import SITE_MAP
+
 dungeons = []
 for _jp, _cn, _ch, _kind, _shop, _boss, _chests, _ens, _tips, _al in DUNGEONS:
+    _spec = SITE_MAP.get(_cn, {})
+    _enemies, _items, _bosses = [], [], []
+    _seen = set()
+    for _key in _spec.get("primary", []):
+        _t = DUNGEON_TABLES.get(_key)
+        if not _t:
+            continue
+        for _e in _t["enemies"]:
+            if _e["name"] in _seen:
+                continue
+            _seen.add(_e["name"])
+            _enemies.append(_e)
+        for _it in _t["items"]:
+            if _it not in _items:
+                _items.append(_it)
+        if _key.startswith(("SG·", "塔·")) and _t["bosses"]:
+            # 多层迷宫：把 Boss 标到层上（第一层：A、B）
+            _layer = _key.split("·")[1].replace("第", "第").replace("層", "层")
+            _bosses.append(_layer + "：" + "、".join(_t["bosses"]))
+        else:
+            for _b in _t["bosses"]:
+                if _b not in _bosses:
+                    _bosses.append(_b)
+
+    # 复访 / 二周目变体的 Boss：只作提示，不把它的敌人数值混进本页
+    _rev = []
+    for _key in _spec.get("revisit", []):
+        for _b in DUNGEON_TABLES.get(_key, {}).get("bosses", []):
+            if _b not in _rev:
+                _rev.append(_b)
+
+    _tips_out = list(_tips)
+    if _rev:
+        _tips_out.append("复访 / 二周目变体的 Boss：" + "、".join(_rev) +
+                         "（该变体的敌人表与首轮不同，未并入本页数值）")
+
     dungeons.append({
         "jp": _jp, "cn": _cn, "ch": _ch, "kind": _kind, "shop": _shop,
-        "verified": _cn in VERIFIED,
-        "boss": _boss,
-        "chests": _chests,
-        "enemies": [{"name": n, "hp": str(hp), "weak": w, "drop": d} for n, hp, w, d in _ens],
-        "tips": _tips,
+        # 已核＝该地点的敌人表/宝箱清单确实来自站点（城镇本就没有敌人，也算已核）
+        "verified": bool(_spec.get("primary")) and (bool(_enemies) or _kind == "town"),
+        "boss": " / ".join(_bosses) if _bosses else _boss,
+        "chests": _items if _items else _chests,
+        "enemies": [{"name": e["name"], "hp": str(e["hp"]), "weak": e["weak"],
+                     "la": e.get("la", ""), "drop": e.get("drop", ""),
+                     "exp": e.get("exp", ""), "oth": e.get("oth", "")} for e in _enemies],
+        "tips": _tips_out,
         "stones": _stones_by_origin.get(_cn, []),
         "einherjar": _ein_by_dun.get(_cn, []),
     })
+
+# ── 敌人图鉴：把迷宫里的敌人聚合成可搜索、可按弱点/LA 反查的清单 ──
+_dex = {}
+for _d in dungeons:
+    for _e in _d["enemies"]:
+        _k = _e["name"]
+        _row = _dex.get(_k)
+        if _row is None:
+            _row = dict(_e)
+            _row["dungeons"] = []
+            _row["chapters"] = []
+            _dex[_k] = _row
+        if _d["cn"] not in _row["dungeons"]:
+            _row["dungeons"].append(_d["cn"])
+            _row["chapters"].append(_d["ch"])
+
+def _hp_key(e):
+    return int(e["hp"]) if str(e["hp"]).isdigit() else 0
+
+enemy_dex = sorted(_dex.values(), key=lambda e: (-_hp_key(e), e["name"]))
+_weak_elems = ["炎", "氷", "雷", "土", "聖", "闇"]
+dump("enemies.json", {
+    "elements": _weak_elems,
+    "enemies": [{"name": e["name"], "hp": e["hp"], "weak": e["weak"], "la": e["la"],
+                 "drop": e["drop"], "exp": e["exp"], "oth": e["oth"],
+                 "dungeons": e["dungeons"], "chapters": sorted(set(e["chapters"]))}
+                for e in enemy_dex],
+})
+print("enemies.json:", len(enemy_dex), "条（去重后）")
 
 dump("dungeons.json", {"chapters": [{"no": n, "name": nm, "en": en} for n, nm, en in CHAPTERS],
                        "dungeons": dungeons})

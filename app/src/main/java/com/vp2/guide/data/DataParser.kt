@@ -11,6 +11,13 @@ internal object DataParser {
         return list
     }
 
+    fun atkMoves(arr: JSONArray?): List<AtkMove> {
+        if (arr == null) return emptyList()
+        val list = ArrayList<AtkMove>(arr.length())
+        for (i in 0 until arr.length()) list.add(AtkMove.from(arr.getJSONObject(i)))
+        return list
+    }
+
     fun stringList(arr: JSONArray?): List<String> {
         if (arr == null) return emptyList()
         val list = ArrayList<String>(arr.length())
@@ -121,6 +128,27 @@ internal object DataParser {
         if (arr == null) return emptyList()
         val list = ArrayList<Dungeon>(arr.length())
         for (i in 0 until arr.length()) list.add(Dungeon.from(arr.getJSONObject(i)))
+        return list
+    }
+
+    fun intList(arr: JSONArray?): List<Int> {
+        if (arr == null) return emptyList()
+        val list = ArrayList<Int>(arr.length())
+        for (i in 0 until arr.length()) list.add(arr.optInt(i))
+        return list
+    }
+
+    fun enemies(arr: JSONArray?): List<Enemy> {
+        if (arr == null) return emptyList()
+        val list = ArrayList<Enemy>(arr.length())
+        for (i in 0 until arr.length()) list.add(Enemy.from(arr.getJSONObject(i)))
+        return list
+    }
+
+    fun rewards(arr: JSONArray?): List<Reward> {
+        if (arr == null) return emptyList()
+        val list = ArrayList<Reward>(arr.length())
+        for (i in 0 until arr.length()) list.add(Reward.from(arr.getJSONObject(i)))
         return list
     }
 }

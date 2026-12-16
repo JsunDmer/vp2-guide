@@ -37,7 +37,11 @@ import com.vp2.guide.data.Einherjar
 private val CLASS_TABS = listOf("全部", "轻战士", "重战士", "弓战士", "魔术师")
 
 @Composable
-fun EinherjarListScreen(list: List<Einherjar>, onSelect: (Einherjar) -> Unit) {
+fun EinherjarListScreen(
+    list: List<Einherjar>,
+    onSelect: (Einherjar) -> Unit,
+    embedded: Boolean = false
+) {
     var query by remember { mutableStateOf("") }
     var cls by remember { mutableStateOf("\u5168\u90e8") }
 
@@ -52,7 +56,7 @@ fun EinherjarListScreen(list: List<Einherjar>, onSelect: (Einherjar) -> Unit) {
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        ScreenHeader("英灵图鉴", "EINHERJAR · ${shown.size} / ${list.size}")
+        if (!embedded) ScreenHeader("英灵图鉴", "EINHERJAR · ${shown.size} / ${list.size}")
 
         OutlinedTextField(
             value = query,
@@ -95,9 +99,10 @@ private fun EinherjarCard(e: Einherjar, onClick: () -> Unit) {
             .clickable { onClick() }
     ) {
         Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(modifier = Modifier.width(23.dp)) {
+            Box(modifier = Modifier.width(20.dp)) {
                 Text("${e.id}", color = InkFaint, fontSize = 11.sp)
             }
+            Spacer(Modifier.width(10.dp))
             Box(
                 modifier = Modifier
                     .width(3.dp)
@@ -147,6 +152,61 @@ fun EinherjarDetailScreen(e: Einherjar, onBack: () -> Unit) {
                 InfoRow("大魔法", e.gm, 66)
                 InfoRow("解放后所在", e.after, 66)
                 InfoRow("战斗对话", e.conv, 66)
+            }
+
+            if (e.moves.isNotEmpty()) {
+                SectionTitle("通常技", "ATTACK · 按习得 Lv 排序")
+                Panel(accent = c.copy(alpha = 0.25f)) {
+                    for (m in e.moves) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
+                            verticalAlignment = Alignment.Top
+                        ) {
+                            Text(
+                                "Lv " + m.lv,
+                                color = Gold,
+                                fontSize = 10.sp,
+                                modifier = Modifier.width(42.dp).padding(top = 1.dp)
+                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(
+                                        m.en,
+                                        color = InkMain,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Medium
+                                    )
+                                    if (m.elem.isNotBlank()) {
+                                        Spacer(modifier = Modifier.width(5.dp))
+                                        Pill(m.elem, c)
+                                    }
+                                }
+                                Text(
+                                    m.jp + " · 直译 " + m.cn,
+                                    color = InkFaint,
+                                    fontSize = 10.sp,
+                                    lineHeight = 14.sp
+                                )
+                                Text(m.desc, color = InkSub, fontSize = 10.5.sp, lineHeight = 14.sp)
+                                if (m.note.isNotBlank()) {
+                                    Text(m.note, color = InkDim, fontSize = 10.sp, lineHeight = 14.sp)
+                                }
+                            }
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Column(horizontalAlignment = Alignment.End) {
+                                Text("AP " + m.ap, color = Gold.copy(alpha = 0.85f), fontSize = 10.sp)
+                                Text(m.gauge, color = c, fontSize = 10.sp)
+                            }
+                        }
+                    }
+                }
+                Text(
+                    "通常技与决之技按职业通用（本站仅习得 Lv 因人而异）；SG＝红莲迷宫取得同名道具后习得。",
+                    color = InkFaint,
+                    fontSize = 10.sp,
+                    lineHeight = 14.sp,
+                    modifier = Modifier.padding(top = 5.dp)
+                )
             }
 
             SectionTitle("解放回馈", "RELEASE REWARD")

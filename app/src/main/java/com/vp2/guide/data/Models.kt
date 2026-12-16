@@ -21,7 +21,8 @@ data class Einherjar(
     val itemB: String = "",
     val itemC: String = "",
     val conv: String = "",
-    val note: String = ""
+    val note: String = "",
+    val moves: List<AtkMove> = emptyList()
 ) {
     companion object {
         fun from(o: JSONObject): Einherjar = Einherjar(
@@ -42,7 +43,35 @@ data class Einherjar(
             itemB = o.optString("itemB"),
             itemC = o.optString("itemC"),
             conv = o.optString("conv"),
-            note = o.optString("note")
+            note = o.optString("note"),
+            moves = DataParser.atkMoves(o.optJSONArray("moves"))
+        )
+    }
+}
+
+/** 英灵的通常技（按职业通用，逐人习得 Lv 不同） */
+data class AtkMove(
+    val jp: String = "",
+    val en: String = "",
+    val cn: String = "",
+    val ap: String = "",
+    val elem: String = "",
+    val gauge: String = "",
+    val desc: String = "",
+    val note: String = "",
+    val lv: String = ""
+) {
+    companion object {
+        fun from(o: JSONObject): AtkMove = AtkMove(
+            jp = o.optString("jp"),
+            en = o.optString("en"),
+            cn = o.optString("cn"),
+            ap = o.optString("ap"),
+            elem = o.optString("elem"),
+            gauge = o.optString("gauge"),
+            desc = o.optString("desc"),
+            note = o.optString("note"),
+            lv = o.optString("lv")
         )
     }
 }
@@ -82,6 +111,8 @@ data class PartyMember(
     val sc: String = "",
     val note: String = "",
     val quote: String = "",
+    val aka: List<String> = emptyList(),
+    val rewards: List<Reward> = emptyList(),
     val moves: List<Move> = emptyList()
 ) {
     companion object {
@@ -94,6 +125,8 @@ data class PartyMember(
             sc = o.optString("sc"),
             note = o.optString("note"),
             quote = o.optString("quote"),
+            aka = DataParser.stringList(o.optJSONArray("aka")),
+            rewards = DataParser.rewards(o.optJSONArray("rewards")),
             moves = DataParser.moves(o.optJSONArray("moves"))
         )
     }
@@ -275,19 +308,25 @@ data class StoneDoc(
     val stones: List<SealStone> = emptyList()
 )
 
-/** 迷宫里的敌人（含 LA／击破掉落对照） */
+/** 迷宫里的敌人（LA＝部位破坏/最后一击掉落，常是唯一来源，单独成列） */
 data class DungeonEnemy(
     val name: String = "",
     val hp: String = "",
     val weak: String = "",
-    val drop: String = ""
+    val la: String = "",
+    val drop: String = "",
+    val exp: String = "",
+    val oth: String = ""
 ) {
     companion object {
         fun from(o: JSONObject): DungeonEnemy = DungeonEnemy(
             name = o.optString("name"),
             hp = o.optString("hp"),
             weak = o.optString("weak"),
-            drop = o.optString("drop")
+            la = o.optString("la"),
+            drop = o.optString("drop"),
+            exp = o.optString("exp"),
+            oth = o.optString("oth")
         )
     }
 }
@@ -362,4 +401,36 @@ data class Dungeon(
 data class DungeonDoc(
     val chapters: List<Pair<String, String>> = emptyList(),   // 编号 -> 名称（不含 ch=0）
     val dungeons: List<Dungeon> = emptyList()
+)
+
+/** 敌人图鉴里的一条（可能横跨多个迷宫） */
+data class Enemy(
+    val name: String = "",
+    val hp: String = "",
+    val weak: String = "",
+    val la: String = "",
+    val drop: String = "",
+    val exp: String = "",
+    val oth: String = "",
+    val dungeons: List<String> = emptyList(),
+    val chapters: List<Int> = emptyList()
+) {
+    companion object {
+        fun from(o: JSONObject): Enemy = Enemy(
+            name = o.optString("name"),
+            hp = o.optString("hp"),
+            weak = o.optString("weak"),
+            la = o.optString("la"),
+            drop = o.optString("drop"),
+            exp = o.optString("exp"),
+            oth = o.optString("oth"),
+            dungeons = DataParser.stringList(o.optJSONArray("dungeons")),
+            chapters = DataParser.intList(o.optJSONArray("chapters"))
+        )
+    }
+}
+
+data class EnemyDoc(
+    val elements: List<String> = emptyList(),
+    val enemies: List<Enemy> = emptyList()
 )

@@ -31,7 +31,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vp2.guide.data.Dungeon
-import com.vp2.guide.data.DungeonDoc
+import com.vp2.guide.data.DungeonEnemy
+import com.vp2.guide.data.Dungeon
+import com.vp2.guide.data.DungeonEnemyDoc
 
 /** 章节配色：越往后越冷，炽天使之门用红 */
 private fun chapterColor(ch: Int): Color = when (ch) {
@@ -204,7 +206,7 @@ private fun DungeonCard(d: Dungeon, expanded: Boolean, onToggle: () -> Unit) {
                     if (d.enemies.isNotEmpty()) {
                         SectionTitle("主要敌人", "ENEMY")
                         EnemyHeader()
-                        for (e in d.enemies) EnemyRow(e.name, e.hp, e.weak, e.drop, accent)
+                        for (e in d.enemies) EnemyRow(e, accent)
                     }
 
                     if (d.stones.isNotEmpty()) {
@@ -296,26 +298,45 @@ private fun EnemyHeader() {
 }
 
 @Composable
-private fun EnemyRow(name: String, hp: String, weak: String, drop: String, accent: Color) {
+private fun EnemyRow(e: DungeonEnemy, accent: Color) {
     Column(modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = name,
-                color = if (drop.contains("LA") || drop.contains("唯一")) Gold else InkSub,
+                text = e.name,
+                color = if (e.la.isNotBlank()) Gold else InkSub,
                 fontSize = 12.sp,
-                fontWeight = if (drop.contains("唯一")) FontWeight.Bold else FontWeight.Normal,
                 modifier = Modifier.weight(1f)
             )
-            Text(hp, color = InkDim, fontSize = 11.sp, modifier = Modifier.width(54.dp))
-            Text(weak, color = if (weak == "-") InkFaint else accent, fontSize = 11.sp, modifier = Modifier.width(58.dp))
-        }
-        if (drop.isNotBlank()) {
+            Text(e.hp, color = InkDim, fontSize = 11.sp, modifier = Modifier.width(54.dp))
             Text(
-                text = "掉落：" + drop,
-                color = InkFaint,
+                text = e.weak,
+                color = if (e.weak == "-") InkFaint else accent,
+                fontSize = 11.sp,
+                modifier = Modifier.width(58.dp)
+            )
+        }
+        if (e.la.isNotBlank()) {
+            Text(
+                text = "LA " + e.la,
+                color = Gold.copy(alpha = 0.9f),
                 fontSize = 10.5.sp,
                 lineHeight = 15.sp,
-                modifier = Modifier.padding(start = 0.dp, top = 1.dp)
+                modifier = Modifier.padding(top = 1.dp)
+            )
+        }
+        if (e.drop.isNotBlank()) {
+            Text(
+                text = "掉落 " + e.drop,
+                color = InkFaint,
+                fontSize = 10.5.sp,
+                lineHeight = 15.sp
+            )
+        }
+        if (e.exp.isNotBlank() || e.oth.isNotBlank()) {
+            Text(
+                text = "EXP " + e.exp + "　OTH " + e.oth,
+                color = InkFaint.copy(alpha = 0.75f),
+                fontSize = 9.5.sp
             )
         }
     }

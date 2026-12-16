@@ -32,11 +32,11 @@ import com.vp2.guide.data.Reward
 @Composable
 fun PartyListScreen(
     members: List<PartyMember>,
-    rewards: List<Reward>,
-    onSelect: (PartyMember) -> Unit
+    onSelect: (PartyMember) -> Unit,
+    embedded: Boolean = false
 ) {
     LazyColumn(modifier = Modifier.fillMaxSize()) {
-        item {
+        if (!embedded) item {
             ScreenHeader("主角团", "MAIN PARTY · ${members.size} 名")
         }
         items(members) { m ->
@@ -67,35 +67,20 @@ fun PartyListScreen(
                         Spacer(Modifier.height(2.dp))
                         Text(m.en, color = InkFaint, fontSize = 10.5.sp)
                     }
-                    Text(m.leave, color = InkDim, fontSize = 10.sp)
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(m.leave, color = InkDim, fontSize = 10.sp)
+                        if (m.rewards.isNotEmpty()) {
+                            Text(
+                                "Lv" + m.rewards.first().lv.filter { it.isDigit() } + " 奖励",
+                                color = Gold.copy(alpha = 0.85f),
+                                fontSize = 9.5.sp
+                            )
+                        }
+                    }
                 }
             }
         }
 
-        item {
-            Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-                SectionTitle("离队奖励", "LEAVE REWARD")
-                Text(
-                    "按离队时的等级发放，二周目门槛 +5 级",
-                    color = InkFaint,
-                    fontSize = 11.sp,
-                    modifier = Modifier.padding(bottom = 8.dp)
-                )
-            }
-        }
-        items(rewards) { r ->
-            Panel(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(r.char, color = InkMain, fontSize = 13.5.sp, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.width(8.dp))
-                    Pill(r.lv, Gold)
-                    Spacer(Modifier.weight(1f))
-                    Text(r.item, color = InkSub, fontSize = 12.5.sp)
-                }
-                Text(r.spec, color = InkDim, fontSize = 11.5.sp, modifier = Modifier.padding(top = 4.dp))
-                Text(r.whenText, color = InkFaint, fontSize = 10.5.sp)
-            }
-        }
         item { Spacer(Modifier.height(20.dp)) }
     }
 }
@@ -109,6 +94,14 @@ fun PartyDetailScreen(m: PartyMember, onBack: () -> Unit) {
         Column(modifier = Modifier.padding(horizontal = 16.dp)) {
             Text(m.cn, color = InkMain, fontSize = 24.sp, fontWeight = FontWeight.Bold)
             Text(m.en, color = InkFaint, fontSize = 11.5.sp)
+            if (m.aka.isNotEmpty()) {
+                Text(
+                    "又名 " + m.aka.joinToString("／"),
+                    color = InkDim,
+                    fontSize = 11.sp,
+                    modifier = Modifier.padding(top = 2.dp)
+                )
+            }
             Row(modifier = Modifier.padding(top = 8.dp)) {
                 Pill(m.cls, c)
             }
@@ -121,6 +114,37 @@ fun PartyDetailScreen(m: PartyMember, onBack: () -> Unit) {
             }
             Text(m.note, color = InkSub, fontSize = 12.5.sp, lineHeight = 19.sp,
                 modifier = Modifier.padding(top = 12.dp))
+
+            if (m.rewards.isNotEmpty()) {
+                SectionTitle("离队奖励", "LEAVE REWARD · 按离队时等级发放")
+                for (r in m.rewards) {
+                    Panel(
+                        accent = Gold.copy(alpha = 0.35f),
+                        modifier = Modifier.padding(vertical = 3.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Pill(r.lv, Gold)
+                            Spacer(Modifier.width(8.dp))
+                            Text(r.item, color = InkMain, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            Spacer(Modifier.weight(1f))
+                            Text(r.whenText, color = InkFaint, fontSize = 10.5.sp)
+                        }
+                        Text(
+                            r.spec,
+                            color = InkDim,
+                            fontSize = 11.5.sp,
+                            lineHeight = 16.sp,
+                            modifier = Modifier.padding(top = 4.dp)
+                        )
+                    }
+                }
+                Text(
+                    "二周目门槛 +5 级；练到门槛再放走，装备才拿得到。",
+                    color = InkFaint,
+                    fontSize = 10.5.sp,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+            }
             NoteBox(m.quote)
 
             if (m.moves.isNotEmpty()) {
