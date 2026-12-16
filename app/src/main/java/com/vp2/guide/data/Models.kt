@@ -1,0 +1,365 @@
+package com.vp2.guide.data
+
+import org.json.JSONObject
+
+/** 英灵（战魂） */
+data class Einherjar(
+    val id: Int = 0,
+    val cn: String = "",
+    val en: String = "",
+    val jp: String = "",
+    val cls: String = "",
+    val dungeon: String = "",
+    val relic: String = "",
+    val prob: String = "",
+    val years: String = "",
+    val skill: String = "",
+    val resist: String = "",
+    val gm: String = "",
+    val after: String = "",
+    val itemA: String = "",
+    val itemB: String = "",
+    val itemC: String = "",
+    val conv: String = "",
+    val note: String = ""
+) {
+    companion object {
+        fun from(o: JSONObject): Einherjar = Einherjar(
+            id = o.optInt("id"),
+            cn = o.optString("cn"),
+            en = o.optString("en"),
+            jp = o.optString("jp"),
+            cls = o.optString("cls"),
+            dungeon = o.optString("dungeon"),
+            relic = o.optString("relic"),
+            prob = o.optString("prob"),
+            years = o.optString("years"),
+            skill = o.optString("skill"),
+            resist = o.optString("resist"),
+            gm = o.optString("gm"),
+            after = o.optString("after"),
+            itemA = o.optString("itemA"),
+            itemB = o.optString("itemB"),
+            itemC = o.optString("itemC"),
+            conv = o.optString("conv"),
+            note = o.optString("note")
+        )
+    }
+}
+
+/** 招式 */
+data class Move(
+    val cn: String = "",
+    val en: String = "",
+    val ap: String = "",
+    val spec: String = "",
+    val heat: String = "",
+    val eff: String = "",
+    val extra: String = "",
+    val note: String = ""
+) {
+    companion object {
+        fun from(o: JSONObject): Move = Move(
+            cn = o.optString("cn"),
+            en = o.optString("en"),
+            ap = o.optString("ap"),
+            spec = o.optString("spec"),
+            heat = o.optString("heat"),
+            eff = o.optString("eff"),
+            extra = o.optString("extra"),
+            note = o.optString("note")
+        )
+    }
+}
+
+/** 主角团成员 */
+data class PartyMember(
+    val cn: String = "",
+    val en: String = "",
+    val cls: String = "",
+    val join: String = "",
+    val leave: String = "",
+    val sc: String = "",
+    val note: String = "",
+    val quote: String = "",
+    val moves: List<Move> = emptyList()
+) {
+    companion object {
+        fun from(o: JSONObject): PartyMember = PartyMember(
+            cn = o.optString("cn"),
+            en = o.optString("en"),
+            cls = o.optString("cls"),
+            join = o.optString("join"),
+            leave = o.optString("leave"),
+            sc = o.optString("sc"),
+            note = o.optString("note"),
+            quote = o.optString("quote"),
+            moves = DataParser.moves(o.optJSONArray("moves"))
+        )
+    }
+}
+
+/** 离队奖励 */
+data class Reward(
+    val char: String = "",
+    val whenText: String = "",
+    val lv: String = "",
+    val item: String = "",
+    val spec: String = ""
+) {
+    companion object {
+        fun from(o: JSONObject): Reward = Reward(
+            char = o.optString("char"),
+            whenText = o.optString("when"),
+            lv = o.optString("lv"),
+            item = o.optString("item"),
+            spec = o.optString("spec")
+        )
+    }
+}
+
+/** 指南段落 */
+sealed class Block {
+    data class P(val text: String) : Block()
+    data class Bullets(val items: List<String>) : Block()
+    data class Kv(val items: List<Pair<String, String>>) : Block()
+    data class Tbl(val headers: List<String>, val rows: List<List<String>>) : Block()
+}
+
+/** 指南章节 */
+data class Section(
+    val key: String = "",
+    val group: String = "",
+    val title: String = "",
+    val sub: String = "",
+    val blocks: List<Block> = emptyList()
+) {
+    companion object {
+        fun from(o: JSONObject): Section = Section(
+            key = o.optString("key"),
+            group = o.optString("group"),
+            title = o.optString("title"),
+            sub = o.optString("sub"),
+            blocks = DataParser.blocks(o.optJSONArray("blocks"))
+        )
+    }
+}
+
+/** 装备分类 */
+data class EquipCat(
+    val key: String = "",
+    val name: String = "",
+    val sub: String = "",
+    val note: String = "",
+    val rune: String = ""
+) {
+    companion object {
+        fun from(o: JSONObject): EquipCat = EquipCat(
+            key = o.optString("key"),
+            name = o.optString("name"),
+            sub = o.optString("sub"),
+            note = o.optString("note"),
+            rune = o.optString("rune")
+        )
+    }
+}
+
+/** 装备（武器 / 防具 / 饰品） */
+data class EquipItem(
+    val cat: String = "",
+    val jp: String = "",
+    val cn: String = "",
+    val rune: String = "",
+    val stats: String = "",
+    val eff: String = "",
+    val get: String = ""
+) {
+    companion object {
+        fun from(o: JSONObject): EquipItem = EquipItem(
+            cat = o.optString("cat"),
+            jp = o.optString("jp"),
+            cn = o.optString("cn"),
+            rune = o.optString("rune"),
+            stats = o.optString("stats"),
+            eff = o.optString("eff"),
+            get = o.optString("get")
+        )
+    }
+}
+
+/** 装备图鉴整包 */
+data class EquipDoc(
+    val cats: List<EquipCat> = emptyList(),
+    val items: List<EquipItem> = emptyList()
+)
+
+/** 技能 */
+data class Skill(
+    val type: String = "",
+    val jp: String = "",
+    val cn: String = "",
+    val cp: String = "",
+    val ch: String = "",
+    val color: String = "",
+    val runes: String = "",
+    val eff: String = "",
+    val tip: String = ""
+) {
+    companion object {
+        fun from(o: JSONObject): Skill = Skill(
+            type = o.optString("type"),
+            jp = o.optString("jp"),
+            cn = o.optString("cn"),
+            cp = o.optString("cp"),
+            ch = o.optString("ch"),
+            color = o.optString("color"),
+            runes = o.optString("runes"),
+            eff = o.optString("eff"),
+            tip = o.optString("tip")
+        )
+    }
+}
+
+/** 技能类型 */
+data class SkillType(
+    val key: String = "",
+    val name: String = "",
+    val sub: String = "",
+    val note: String = ""
+) {
+    companion object {
+        fun from(o: JSONObject): SkillType = SkillType(
+            key = o.optString("key"),
+            name = o.optString("name"),
+            sub = o.optString("sub"),
+            note = o.optString("note")
+        )
+    }
+}
+
+/** 技能整包（含系统说明与 CP 表） */
+data class SkillDoc(
+    val types: List<SkillType> = emptyList(),
+    val cp: List<Pair<String, String>> = emptyList(),
+    val system: List<Pair<String, String>> = emptyList(),
+    val skills: List<Skill> = emptyList()
+)
+
+/** 封印石 */
+data class SealStone(
+    val jp: String = "",
+    val cn: String = "",
+    val cost: String = "",
+    val origin: String = "",
+    val tag: String = "",
+    val eff: String = "",
+    val tip: String = ""
+) {
+    companion object {
+        fun from(o: JSONObject): SealStone = SealStone(
+            jp = o.optString("jp"),
+            cn = o.optString("cn"),
+            cost = o.optString("cost"),
+            origin = o.optString("origin"),
+            tag = o.optString("tag"),
+            eff = o.optString("eff"),
+            tip = o.optString("tip")
+        )
+    }
+}
+
+/** 封印石整包 */
+data class StoneDoc(
+    val origins: List<String> = emptyList(),
+    val system: List<Pair<String, String>> = emptyList(),
+    val stones: List<SealStone> = emptyList()
+)
+
+/** 迷宫里的敌人（含 LA／击破掉落对照） */
+data class DungeonEnemy(
+    val name: String = "",
+    val hp: String = "",
+    val weak: String = "",
+    val drop: String = ""
+) {
+    companion object {
+        fun from(o: JSONObject): DungeonEnemy = DungeonEnemy(
+            name = o.optString("name"),
+            hp = o.optString("hp"),
+            weak = o.optString("weak"),
+            drop = o.optString("drop")
+        )
+    }
+}
+
+/** 迷宫内可取得的封印石（只带精简字段，详情去封印石 Tab） */
+data class DungeonStone(
+    val jp: String = "",
+    val cn: String = "",
+    val cost: String = "",
+    val tag: String = ""
+) {
+    companion object {
+        fun from(o: JSONObject): DungeonStone = DungeonStone(
+            jp = o.optString("jp"),
+            cn = o.optString("cn"),
+            cost = o.optString("cost"),
+            tag = o.optString("tag")
+        )
+    }
+}
+
+/** 迷宫内可招的战魂（需物质化的遗物） */
+data class DungeonEin(
+    val cn: String = "",
+    val en: String = "",
+    val cls: String = "",
+    val relic: String = ""
+) {
+    companion object {
+        fun from(o: JSONObject): DungeonEin = DungeonEin(
+            cn = o.optString("cn"),
+            en = o.optString("en"),
+            cls = o.optString("cls"),
+            relic = o.optString("relic")
+        )
+    }
+}
+
+/** 迷宫 */
+data class Dungeon(
+    val jp: String = "",
+    val cn: String = "",
+    val ch: Int = 1,
+    val kind: String = "dg",          // town / dg / sg
+    val shop: Boolean = false,
+    val verified: Boolean = false,    // 敌人表 / 宝箱清单是否已逐条核对
+    val boss: String = "",
+    val chests: List<String> = emptyList(),
+    val enemies: List<DungeonEnemy> = emptyList(),
+    val tips: List<String> = emptyList(),
+    val stones: List<DungeonStone> = emptyList(),
+    val einherjar: List<DungeonEin> = emptyList()
+) {
+    companion object {
+        fun from(o: JSONObject): Dungeon = Dungeon(
+            jp = o.optString("jp"),
+            cn = o.optString("cn"),
+            ch = o.optInt("ch", 1),
+            kind = o.optString("kind", "dg"),
+            shop = o.optBoolean("shop"),
+            verified = o.optBoolean("verified"),
+            boss = o.optString("boss"),
+            chests = DataParser.stringList(o.optJSONArray("chests")),
+            enemies = DataParser.dungeonEnemies(o.optJSONArray("enemies")),
+            tips = DataParser.stringList(o.optJSONArray("tips")),
+            stones = DataParser.dungeonStones(o.optJSONArray("stones")),
+            einherjar = DataParser.dungeonEins(o.optJSONArray("einherjar"))
+        )
+    }
+}
+
+data class DungeonDoc(
+    val chapters: List<Pair<String, String>> = emptyList(),   // 编号 -> 名称（不含 ch=0）
+    val dungeons: List<Dungeon> = emptyList()
+)

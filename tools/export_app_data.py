@@ -1,0 +1,347 @@
+# -*- coding: utf-8 -*-
+"""从 build.py 的战魂/主角数据导出 Android App 用的 JSON（单一数据源）"""
+import json, os, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import build as B   # 导入即会重新生成 HTML/CSV（幂等）
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.normpath(os.path.join(HERE, "..", "app", "src", "main", "assets", "data"))
+os.makedirs(OUT, exist_ok=True)
+
+# ---------- 1. 英灵 ----------
+einherjar = []
+for i, d in enumerate(B.D, 1):
+    einherjar.append({
+        "id": i, "cn": d["cn"], "en": d["en"], "jp": d["jp"], "cls": d["cls"],
+        "dungeon": d["dun"], "relic": d["relic"], "prob": d["prob"],
+        "years": d["year"], "skill": d["skill"], "resist": d["resist"],
+        "gm": d["gm"], "after": d["after"],
+        "itemA": d["items"][0], "itemB": d["items"][1], "itemC": d["items"][2],
+        "conv": d["conv"], "note": d["note"],
+    })
+
+# ---------- 2. 主角团 ----------
+# ── 译名统一到 VP2 汉化版写法（见 tools/name_map.py）─────────────
+from name_map import RENAME as _NAME_RENAME, fix as _name_fix
+
+for _e in einherjar:
+    _e["dungeon"] = _name_fix(_e["dungeon"])
+
+def mv(lst):
+    return [{"cn": m[0], "en": m[1], "ap": str(m[2]), "spec": m[3],
+             "heat": str(B.heat_total(m[3])), "eff": m[4], "extra": m[5], "note": m[6]} for m in lst]
+
+members = [
+    {"cn": "阿莉夏／希尔梅利亚", "en": "Alicia / Silmeria", "cls": "轻战士（剑）",
+     "join": "第 1 章开始", "leave": "不离队",
+     "sc": "Nibelung Valesti One（8 段／热量 +52，第 1～4 章）→ Two（8 段／+58，第 5 章中段起）",
+     "note": "输出中等，但功能无可替代：唯一能物质化英灵、唯一会用光子的人。最终形态「真·瓦尔基里」的 Nibelung Valesti Three（9 段／+64）无论排在连锁第几位都能把热量补回 100，是本作最强决之技。",
+     "quote": "探索时把敌人结晶化后交换位置，可以当二段跳用，很多宝箱只能这样拿。",
+     "moves": mv(B.ALICIA_MOVES)},
+    {"cn": "鲁法斯", "en": "Rufus", "cls": "弓战士（弓）",
+     "join": "第 1 章　港町佐鲁迪（Lv1，短弓／皮甲／皮手套，无初始技能）", "leave": "不离队",
+     "sc": "Blinding Blaze One（12 段／+66）→ Two（18 段／+76，第 5 章中段起）",
+     "note": "公认本篇最强弓手。招式习得顺序极顺，18 段决之技＋高热量回复是无限连段的核心；唯一缺点是 Lv1 起步。",
+     "quote": "半精灵，靠米德加德之戒不老不死——奥丁留着他只是为了当备用肉体。",
+     "moves": [
+         {"cn": "Absolute Wave", "en": "Absolute Wave", "ap": "—", "spec": "多段", "heat": "—", "eff": "—", "extra": "—", "note": "主力多段招式"},
+         {"cn": "Thunder Fall", "en": "Thunder Fall", "ap": "8", "spec": "3 段", "heat": "—", "eff": "—", "extra": "雷属性", "note": "命中可回复 AP，是他能打长连段的根本原因"},
+         {"cn": "Thunder Break", "en": "Thunder Break", "ap": "9", "spec": "2 段", "heat": "—", "eff": "—", "extra": "雷属性", "note": "收尾用"},
+     ]},
+    {"cn": "迪兰", "en": "Dylan", "cls": "重战士（大剑）",
+     "join": "第 1 章　王家地下道（物质化）", "leave": "第 5 章　与赫尔之战后",
+     "sc": "Violent Rage（6 段／+28）",
+     "note": "前期会被英灵重战士压过，但高等级后是伤害最高的重战士。红莲迷宫再加入时等级＝离队时等级，提前练高他就是提前拿到最强重战。",
+     "quote": "生前是 150 年前迪潘的重战士，对迪潘的忠诚近乎顽固；体内寄宿不死王布拉姆斯。",
+     "moves": [
+         {"cn": "High End Spark", "en": "High End Spark", "ap": "—", "spec": "—", "heat": "—", "eff": "—", "extra": "破部位时 Break 概率 +40%", "note": "开局破部位、提前进 Break Mode 的关键"},
+         {"cn": "Killing Thorn", "en": "Killing Thorn", "ap": "—", "spec": "极多段", "heat": "—", "eff": "—", "extra": "—", "note": "全游戏伤害倍率最高的招式之一，可配 Tyrfing 再强化"},
+     ]},
+    {"cn": "雷欧娜", "en": "Leone", "cls": "轻战士（剑）",
+     "join": "第 3 章　塞尔德贝鲁克山岳遗迹", "leave": "第 3 章末（奉龙殿之后）",
+     "sc": "Sublime Horn（16 段／+52）",
+     "note": "段数不错、起手很稳，但成长天花板低于塞蕾斯等英灵。真正价值在离队奖励——务必在第 3 章末前拉到 Lv40。",
+     "quote": "真身是女武神赫尔，受奥丁之命跟踪希尔梅利亚找龙之宝珠。",
+     "moves": [
+         {"cn": "（未收录完整招式表）", "en": "—", "ap": "—", "spec": "—", "heat": "—", "eff": "—", "extra": "初始技能：紫炎石增量（Spirit Control）", "note": "以 16 段决之技为主力"},
+     ]},
+    {"cn": "亚琉哲", "en": "Arngrim", "cls": "重战士（大剑）",
+     "join": "第 3 章　山岳遗迹 → 第 5 章末瓦尔哈拉再登场", "leave": "第 3 章末（红莲迷宫第 8 层可再加入）",
+     "sc": "Final Blast（12 段／+46）",
+     "note": "所有重战士中攻击成长最高，决之技也是重战士最强，适合决之技连携打法；单发倍率不如迪兰。离队前请练到 Lv40 拿 Bahamut Tear。",
+     "quote": "Wild Break 对巨魔系特别有效，巨魔难打的时期几乎是解场神器。",
+     "moves": [
+         {"cn": "High Wind", "en": "High Wind", "ap": "—", "spec": "—", "heat": "—", "eff": "—", "extra": "沿用自 VP1", "note": "—"},
+         {"cn": "Wild Break", "en": "Wild Break", "ap": "—", "spec": "—", "heat": "—", "eff": "—", "extra": "巨魔系特效", "note": "中期解场核心"},
+         {"cn": "Surging Rush", "en": "Surging Rush", "ap": "—", "spec": "—", "heat": "—", "eff": "—", "extra": "本作新增", "note": "—"},
+     ]},
+    {"cn": "雷扎德·瓦雷斯", "en": "Lezard Valeth", "cls": "魔术师（杖）",
+     "join": "第 2 章　迪潘城脱出时", "leave": "第 5 章（与迪兰同时）",
+     "sc": "Animate Earth（炎属性・5 段／+35）",
+     "note": "菜单魔法数量偏少，本篇只能算过渡法师；但离队奖励（贤者之石碎片／何蒙库鲁斯之种）非常实用，值得练到 Lv45。",
+     "quote": "本作登场的雷扎德来自未来，目的自始至终只有一个——蕾娜斯。",
+     "moves": [
+         {"cn": "Storm Thunder", "en": "Storm Thunder", "ap": "—", "spec": "—", "heat": "—", "eff": "—", "extra": "雷系魔法", "note": "对飞行系敌人（如飞龙）很好用"},
+         {"cn": "Animate Earth", "en": "Animate Earth", "ap": "—", "spec": "5 段", "heat": "35", "eff": "—", "extra": "火属性大魔法／决之技", "note": "早期就能清场"},
+     ]},
+    {"cn": "布拉姆斯", "en": "Brahms", "cls": "特殊（不死王）",
+     "join": "第 5 章　由迪兰体内现身", "leave": "剧情后离队（红莲迷宫可再加入）",
+     "sc": "Bloody Curse（21 段／+58）",
+     "note": "全部招式以定点攻击为核心，「打上」特性极强，是唯一能把敌人稳定挑空反复追击的角色；出招普遍偏慢，按键不要连打。",
+     "quote": "血雨是特殊攻击（暗属性魔法），伤害只吃 MAG 与等级——给他堆 MAG 比堆 ATK 更划算。",
+     "moves": mv(B.BRAHMS_MOVES)},
+    {"cn": "赫尔（阿莉）", "en": "Hrist", "cls": "枪兵（长枪）",
+     "join": "第 6 章　雷扎德之塔（临时）", "leave": "打倒雷扎德后（红莲迷宫第 7 层可再加入）",
+     "sc": "Nibelung Valesti Two（8 段／+58）",
+     "note": "唯一的枪兵，武器很长但只有枪尖有判定，敌人贴太近会打空。全角色 AGL 最高，闪避最优秀。",
+     "quote": "浮空与吹飞招式多，所以「原力吸引」是必备的补救手段。",
+     "moves": mv(B.HRIST_MOVES)},
+    {"cn": "芙蕾", "en": "Freya", "cls": "特殊（战斗女神）",
+     "join": "红莲迷宫（击破后加入）", "leave": "—",
+     "sc": "Ether Strike（20 段／+46）",
+     "note": "强不在单招伤害，而在「莫比乌斯滑行」几乎能接上任何招式的连协性，被公认为连击最强角色。",
+     "quote": "「天罚」AP 42、合计 140 点热量，是全游戏最贵的普通招式。",
+     "moves": mv(B.FREYA_MOVES)},
+    {"cn": "蕾娜丝", "en": "Lenneth", "cls": "轻战士（剑）",
+     "join": "红莲迷宫（击败奥丁后三女神分别加入）", "leave": "—",
+     "sc": "Nibelung Valesti Two（8 段／+58）",
+     "note": "三女神中判定最优秀、出招最快，连段几乎无难点，还自带全部辅助魔法，实用性最高。",
+     "quote": "「疾风猛禽」是她的最强招式，判定极高，几乎必定命中。",
+     "moves": mv(B.LENNETH_MOVES)},
+]
+
+rewards = [
+    {"char": "雷欧娜", "when": "第 3 章末", "lv": "Lv35", "item": "裂刀 Farewell", "spec": "ATK210／HIT+30／攻击 3 回／决之技可／决之技伤害 +30%"},
+    {"char": "雷欧娜", "when": "第 3 章末", "lv": "Lv40", "item": "Valkyrie Favor", "spec": "ATK500／HIT+50／攻击 3 回／ATK+5%／决之技可"},
+    {"char": "亚琉哲", "when": "第 3 章末", "lv": "Lv35", "item": "Dragon Slayer 改", "spec": "ATK200／攻击 3 回／对龙系特效／决之技可"},
+    {"char": "亚琉哲", "when": "第 3 章末", "lv": "Lv40", "item": "Bahamut Tear", "spec": "ATK600／攻击 3 回／对龙系特效／决之技可"},
+    {"char": "迪兰", "when": "第 5 章（赫尔战后）", "lv": "Lv40", "item": "不死者王之剑", "spec": "ATK260／攻击 2 回／攻击时一定几率吸收 HP"},
+    {"char": "迪兰", "when": "第 5 章（赫尔战后）", "lv": "Lv45", "item": "被压迫者之剑", "spec": "ATK850／攻击 2 回／决之技可（布拉姆斯也能装备）"},
+    {"char": "雷扎德", "when": "第 5 章（同上）", "lv": "Lv40", "item": "贤者之石碎片", "spec": "MAG100／攻击时一定几率把敌人传送出场外"},
+    {"char": "雷扎德", "when": "第 5 章（同上）", "lv": "Lv45", "item": "何蒙库鲁斯之种", "spec": "全属性耐性 +20%"},
+]
+
+party = {"members": members, "rewards": rewards}
+
+# ---------- 3. 指南（招式 / 机制） ----------
+guide = {"sections": [
+    {"key": "combat-rules", "group": "combat", "title": "战斗的四条底层规则", "sub": "BASICS", "blocks": [
+        {"type": "kv", "items": [
+            {"k": "AP 是队伍共享的", "v": "起始 100 点；招式 5～10 点、魔法 15～21 点、冲刺一次 15 点。一轮大概只能出 6～8 招，不是「四人各打三招」。回复：移动／待机、按 L3 蓄力、被攻击（一次回 60）、击倒敌人、紫炎石与辉炎石。"},
+            {"k": "浮空 / 倒地 / 吹飞", "v": "浮空：敌人所有防御加成失效，可随意追打。倒地：方向修正全部失效——我方背击 1.5 倍也跟着失效，但敌人的方向性防御同样失效。吹飞：拉开距离，撞墙弹回的瞬间补刀伤害 ×1.5。"},
+            {"k": "两种防御", "v": "格挡：伤害只剩 1/4，须先破坏格挡装备；部分招式与全部魔法无视格挡。力场：攻方攻击力 −3/4，只能靠连续攻击击破，背后攻击无视力场。所以「绕背＋无视格挡」是最强组合。"},
+            {"k": "普通攻击 vs 特殊攻击", "v": "普通只看 ATK 与敌方 RDM；特殊同时吃 ATK 与 MAG，且 MAG 影响更大——这就是虚招、血雨、进阶狂怒在高 MAG 下伤害离谱的原因。"},
+        ]},
+    ]},
+    {"key": "combat-chain", "group": "combat", "title": "决之技连锁：热度与顺位", "sub": "SOUL CRUSH CHAIN", "blocks": [
+        {"type": "p", "text": "热量满 100 才能发动；每发之后热量降到 80 → 60 → 40 → 0。所以第 N 发要能接下去，该角色的决之技至少要把热量补回：第 1 发 +20、第 2 发 +40、第 3 发 +60、第 4 发 +100。"},
+        {"type": "table", "headers": ["顺位", "需要补回", "推荐人选"], "rows": [
+            ["第 1 发", "≥20", "法师 Animate Earth（+35）、迪兰 Violent Rage（+28）、重战士英灵 Soul Evocation（+35）"],
+            ["第 2 发", "≥40", "阿莉夏（+52／+58）、雷欧娜（+52）、亚琉哲（+46）、轻战士英灵（+46）、芙蕾（+46）"],
+            ["第 3 发", "≥60", "鲁法斯（+66→+76）、布拉姆斯（+58）、真·瓦尔基里（+64）"],
+            ["第 4 发", "≥100", "几乎不可能，除非叠加 Heat Up（决之技槽增长↑）等技能"],
+        ]},
+        {"type": "bullets", "items": [
+            "不是「按得快」就行：热量满了要立刻按，但按得太早（连段还在打）会浪费段数。",
+            "决之技在连锁里越靠后伤害越高，所以最强的那个人要放在第 3 发。",
+            "只有本轮参与连段（至少命中一次）且武器标着「决之技：可」的角色才能发动。",
+        ]},
+    ]},
+    {"key": "combat-gems", "group": "combat", "title": "宝石：AP 与经验的续航", "sub": "GEMS", "blocks": [
+        {"type": "bullets", "items": [
+            "魔晶石：攻击浮空的敌人掉落，每个让该场战斗经验 +5%（20 个即双倍）。",
+            "紫炎石：攻击倒地／浮空的敌人掉落，回复少量 AP。",
+            "辉炎石：把空中的敌人砸到地面弹起时掉落，回复大量 AP。",
+            "关键技巧：浮空后再把敌人打倒，AP 回复是平时的 4 倍。像「交叉斩」「血之瀑布」这种浮空＋倒地双效果的招式非常值钱。",
+        ]},
+    ]},
+    {"key": "combat-combos", "group": "combat", "title": "连段模板（可照抄）", "sub": "COMBO TEMPLATES", "blocks": [
+        {"type": "p", "text": "通用思路：①第一击务必命中（命中后敌人短时间无法防御，后续必中）→ ②用浮空技把敌人挑起来（防御加成全失效）→ ③空中用多段高判定招式 → ④热量满立刻按决之技，别等连段断。"},
+        {"type": "kv", "items": [
+            {"k": "阿莉夏（4 套）", "v": "① 幻影刺击→切入边缘→交叉斩（早期，起手破防）\n② 三重圣战→切入边缘→疾风窗（第三击等敌人完全落地再按）\n③ 疾风窗→交叉斩→螺旋刺击（中后期主力；首招对空中敌人无效，可换三重圣战）\n④ 螺旋刺击→三重圣战→高空刃（第三击难打全，需练）"},
+            {"k": "蕾娜丝（3 套）", "v": "① 闪电斩→瞬间滑行→羽翼航行\n② 成长刺击→垂直突袭→多重攻击（第三击在敌人降到眼平线以上时按）\n③ 疾风猛禽→连续滑行→多重攻击（最强；想秒杂兵把代码破坏放首位）"},
+            {"k": "赫尔（5 套）", "v": "① 存在试炼→侧挥斩（长按）→装甲破坏\n② 超弧斩→飓风弹→飓风突袭（三段全挑空）\n③ 下落斩→飓风突袭→存在试炼（未拿进阶狂怒前最优）\n④ 进阶狂怒→原力吸引→下落斩\n⑤ 下落斩→存在试炼→进阶狂怒（最强；第三击出招慢，热量会掉一格）"},
+            {"k": "布拉姆斯（5 套）", "v": "① 后退流动→血腥指节→灵魂震动\n② 后退流动→致命突袭→超重锤（第二→三击在敌人到最高点时按，提升爆击）\n③ 后退流动→破坏锤→不朽打击（中后期标准）\n④ 血之钩爪→血雨→大地破坏（三「投」，适合混战）\n⑤ 血雨→不朽打击→超重锤（最强，很难连）"},
+            {"k": "鲁法斯", "v": "Absolute Wave → Thunder Fall → Thunder Break。Thunder Fall 命中回 AP，是长连段的根本。"},
+        ]},
+    ]},
+    {"key": "combat-extend", "group": "combat", "title": "把连段变长的六个手段", "sub": "EXTEND", "blocks": [
+        {"type": "bullets", "items": [
+            "Break Mode：破坏敌人部位会累计发动概率，装 Break Up 技能提升明显，迪兰的 High End Spark 破部位额外 +40%。发动后 AP 无限、时间变慢。注意敌人 HP < 50%、或剩余部位不足 75% 时无法发动，所以要先在杂兵战把概率攒起来。",
+            "武器「攻击回数」是硬上限：回数 1 的角色一次最多 1 招，回数 3 才有 3 招。",
+            "后期道具「时渡りの神器」可让角色在耗尽攻击回数后继续出招（AP 消耗递增）。",
+            "技能搭配：Heat Up（热量增长）、Spirit Control（紫炎石增量）、Double Edge／Triple Edge（增加判定次数）、Feint（以 ATK+MAG 计算）。",
+            "站位：背击 1.5 倍且无视力场；正面打会被格挡掉 3/4。开打前先冲刺绕到背后，是提升伤害最便宜的办法。",
+            "AP 见底不等于不能行动，只是打不出招——留着 AP 给关键那一发，比乱按更有效。",
+        ]},
+    ]},
+    {"key": "sys-einherjar", "group": "system", "title": "英灵系统：物质化与随机", "sub": "EINHERJAR", "blocks": [
+        {"type": "bullets", "items": [
+            "英灵之魂本就在希尔梅利亚体内，触碰迷宫中的「遗物」即可物质化加入；已加入的角色不会重复出现。",
+            "每处遗物对应 2～3 名同职业英灵，只能随机得到其中 1 名。想要特定角色请先存档，调查后选「否」再重试。",
+            "全游戏共 40 名英灵，单周目最多只能收 20 名。若全部遗物都拿到手：轻战士 4、重战士 4、弓战士 5、魔术师 7。",
+            "必得角色只有 4 名，且都是法师：米特拉、卡农、塞尔维亚、伊吉斯。",
+            "加入等级＝队伍等级最高的 6 人平均值 ±10%；技能与初始装备固定，招式与魔法按等级习得。",
+        ]},
+    ]},
+    {"key": "sys-release", "group": "system", "title": "解放与回馈", "sub": "RELEASE", "blocks": [
+        {"type": "p", "text": "练到「加入等级＋5」即可解放，让英灵作为人类重返人间。解放后离开队伍，本作内无法收回（红莲迷宫也不行）。装备（饰品除外）会被带走，但会留下强化道具。"},
+        {"type": "kv", "items": [
+            {"k": "能力结晶（按最高项判定，不含饰品）", "v": "ATK 最高 → 绯炎石（STR・DEX +20）\nMAG 最高 → 苍炎石（INT・CON +20）\nRDM 最高 → 翠炎石（HP +200、AGL +20）"},
+            {"k": "知识类道具（按送出装备的强化值换算）", "v": "剑士知识（STR+5）、魔术师知识（INT+5）、弓斗士知识（DEX+5）、盗贼知识（AGL+5）、重战士知识（CON+5）、安布罗希亚（HP+100）。单项上限 99。"},
+            {"k": "最值得解放的三人", "v": "克拉德 → 银之克拉德（ATK130 大剑）\n琪尔克 → 克拉德之铠（稀有防具）\n米特拉／卡农／塞尔维亚／伊吉斯 → 必得角色，回馈稳定"},
+            {"k": "时机", "v": "越晚解放、装备越好，得到的结晶与知识越多。想最大化收益，可在第 4 章末（迪潘城下町商店）或红莲迷宫前统一解放。"},
+        ]},
+        {"type": "table", "headers": ["英灵", "解放后重逢地点", "第 4 章前", "第 5 章后", "红莲开放后"], "rows": [
+            ["米特拉", "丧失之森", "米特拉圣水", "—", "米特拉圣水"],
+            ["克拉德", "维尔诺亚・民家", "银之克拉德", "—", "—"],
+            ["琪尔克", "卡尔斯塔德・民家", "克拉德之铠", "—", "—"],
+            ["菲蕾丝", "港町佐鲁迪・教会", "金之卵", "—", "300000 OTH"],
+            ["塞蕾斯", "港町佐鲁迪", "—", "—", "300000 OTH"],
+            ["赞德", "科里安多鲁村・旅店", "—", "—", "战乙女吊坠"],
+            ["塞尔维亚", "阿尔杜拉水上神殿", "—", "—", "炼金术之书"],
+            ["伊吉斯", "港町佐鲁迪・民家", "—", "炼金术之书", "—"],
+        ]},
+    ]},
+    {"key": "sys-party", "group": "system", "title": "一周目要点", "sub": "FIRST RUN", "blocks": [
+        {"type": "bullets", "items": [
+            "第 3 章是最大分水岭：奉龙殿练级 → 雷欧娜／亚琉哲离队 → 领取 Lv40 奖励（Valkyrie Favor、Bahamut Tear）。",
+            "第 5 章前把迪兰、雷扎德推到 Lv45，可拿 ATK850 的被压迫者之剑与全属性抗性 +20%。",
+            "二周目所有离队奖励门槛 +5 级（Lv40／45／50）。",
+            "全部离队的剧情角色在红莲迷宫都会回来，等级＝离队时等级，所以「先练高再放走」不亏。",
+            "常规四人：阿莉夏（功能＋收尾）／鲁法斯（AP 回复＋18 段决之技）／迪兰或亚琉哲（爆发）／一名法师。",
+            "不要过度依赖主角团：迪兰、雷扎德第 5 章会走，中期务必备好重战士与法师英灵。",
+        ]},
+    ]},
+]}
+
+def _deep_fix(o):
+    """递归套用汉化版译名（幂等：只把旧写法换成新写法）"""
+    if isinstance(o, str):
+        return _name_fix(o)
+    if isinstance(o, list):
+        return [_deep_fix(x) for x in o]
+    if isinstance(o, dict):
+        return {k: _deep_fix(v) for k, v in o.items()}
+    return o
+
+
+def dump(name, obj):
+    obj = _deep_fix(obj)
+    path = os.path.join(OUT, name)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(obj, f, ensure_ascii=False, indent=1)
+    print("wrote", path, os.path.getsize(path), "bytes")
+
+dump("einherjar.json", einherjar)
+dump("party.json", party)
+dump("guide.json", guide)
+print("einherjar:", len(einherjar), "members:", len(members), "sections:", len(guide["sections"]))
+
+# ─────────────────────────────────────────────────────────────
+# 装备 / 技能：数据来自 tools/gear_weapons.py、gear_armor.py、
+# accessory_data.py、skill_data.py（三者均为纯数据模块）
+# ─────────────────────────────────────────────────────────────
+from gear_weapons import WEAPONS, WEAPON_CATS
+from gear_armor import ARMOR, ARMOR_CATS
+from accessory_data import ACCESSORIES
+from skill_data import SKILLS, SKILL_TYPES, CP_TABLE, SYSTEM
+
+WEAPON_RUNE = {k: rune for k, _n, _s, _who, rune in WEAPON_CATS}
+
+items = []
+for cat, jp, cn, stats, eff, get in WEAPONS:
+    items.append({"cat": cat, "jp": jp, "cn": cn, "rune": WEAPON_RUNE[cat],
+                  "stats": stats, "eff": eff, "get": get})
+for cat, jp, cn, color, stats, eff, get in ARMOR:
+    items.append({"cat": cat, "jp": jp, "cn": cn, "rune": color,
+                  "stats": stats, "eff": eff, "get": get})
+for jp, cn, rune, eff, get in ACCESSORIES:
+    items.append({"cat": "acc", "jp": jp, "cn": cn, "rune": rune,
+                  "stats": "", "eff": eff, "get": get})
+
+cats = [{"key": k, "name": n, "sub": s, "note": who, "rune": rune}
+        for k, n, s, who, rune in WEAPON_CATS]
+cats += [{"key": k, "name": n, "sub": s, "note": "符文色见每件装备", "rune": ""}
+         for k, n, s in ARMOR_CATS]
+cats.append({"key": "acc", "name": "饰品", "sub": "ACCESSORY",
+             "note": "符文组合的核心；无色饰品不吃 link", "rune": "任意色"})
+
+equipment = {"cats": cats, "items": items}
+
+skills = {
+    "types": [{"key": k, "name": n, "sub": s, "note": note} for k, n, s, note in SKILL_TYPES],
+    "cp": [{"k": k, "v": v} for k, v in CP_TABLE],
+    "system": [{"k": k, "v": v} for k, v in SYSTEM],
+    "skills": [{"type": t, "jp": jp, "cn": cn, "cp": str(cp), "ch": ch,
+                "color": color, "runes": runes, "eff": eff, "tip": tip}
+               for t, jp, cn, cp, ch, color, runes, eff, tip in SKILLS],
+}
+
+dump("equipment.json", equipment)
+dump("skills.json", skills)
+print("equipment:", len(items), "skills:", len(skills["skills"]))
+
+# ── 封印石 ──────────────────────────────────────────────
+from sealstone_data import STONES, SYSTEM as STONE_SYSTEM
+
+origins = []
+for _jp, _cn, _c, origin, _t, _e, _tip in STONES:
+    if origin not in origins:
+        origins.append(origin)
+
+stones = [{"jp": jp, "cn": cn, "cost": str(cost), "origin": origin, "tag": tag, "eff": eff, "tip": tip}
+          for jp, cn, cost, origin, tag, eff, tip in STONES]
+
+sealstones = {"origins": origins,
+              "system": [{"k": k, "v": v} for k, v in STONE_SYSTEM],
+              "stones": stones}
+dump("sealstones.json", sealstones)
+print("sealstones:", len(stones), "origins:", len(origins))
+
+# ── 迷宫清单 ────────────────────────────────────────────
+# 英灵与封印石按「所在地」自动挂到迷宫上，避免同一份数据两处维护；
+# dungeon_data.py 里的 aliases 用来吸收英灵表/封印石表的旧译名差异。
+from dungeon_data import DUNGEONS, CHAPTERS, VERIFIED
+_dun_alias = {}          # 旧译名 -> 迷宫正式中文名
+_old_names = {}          # 汉化版名 -> [旧译名...]（仅供搜索命中）
+for _old, _new in _NAME_RENAME.items():
+    _old_names.setdefault(_new, []).append(_old)
+for _jp, _cn, _ch, _kind, _shop, _boss, _ch1, _en, _tip, _al in DUNGEONS:
+    for _a in list(_al) + _old_names.get(_cn, []):
+        _dun_alias[_a] = _cn
+
+_stones_by_origin = {}
+for _s in stones:
+    _o = _dun_alias.get(_s["origin"], _s["origin"])
+    _stones_by_origin.setdefault(_o, []).append(
+        {"jp": _s["jp"], "cn": _s["cn"], "cost": _s["cost"], "tag": _s["tag"]})
+
+_ein_by_dun = {}
+for _e in einherjar:
+    _d = _dun_alias.get(_e["dungeon"], _e["dungeon"])
+    _ein_by_dun.setdefault(_d, []).append(
+        {"cn": _e["cn"], "en": _e["en"], "cls": _e["cls"], "relic": _e["relic"]})
+
+dungeons = []
+for _jp, _cn, _ch, _kind, _shop, _boss, _chests, _ens, _tips, _al in DUNGEONS:
+    dungeons.append({
+        "jp": _jp, "cn": _cn, "ch": _ch, "kind": _kind, "shop": _shop,
+        "verified": _cn in VERIFIED,
+        "boss": _boss,
+        "chests": _chests,
+        "enemies": [{"name": n, "hp": str(hp), "weak": w, "drop": d} for n, hp, w, d in _ens],
+        "tips": _tips,
+        "stones": _stones_by_origin.get(_cn, []),
+        "einherjar": _ein_by_dun.get(_cn, []),
+    })
+
+dump("dungeons.json", {"chapters": [{"no": n, "name": nm, "en": en} for n, nm, en in CHAPTERS],
+                       "dungeons": dungeons})
+print("dungeons:", len(dungeons), "enemies:", sum(len(d["enemies"]) for d in dungeons),
+      "stones:", sum(len(d["stones"]) for d in dungeons),
+      "einherjar:", sum(len(d["einherjar"]) for d in dungeons))
+_unmatched = [s["jp"] for s in stones if _dun_alias.get(s["origin"], s["origin"]) not in
+              [d["cn"] for d in dungeons]]
+print("未被迷宫收录的封印石产地:", sorted(set(_unmatched)) or "无")

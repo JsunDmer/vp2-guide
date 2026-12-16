@@ -1,0 +1,166 @@
+package com.vp2.guide.ui
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.vp2.guide.data.Move
+import com.vp2.guide.data.PartyMember
+import com.vp2.guide.data.Reward
+
+@Composable
+fun PartyListScreen(
+    members: List<PartyMember>,
+    rewards: List<Reward>,
+    onSelect: (PartyMember) -> Unit
+) {
+    LazyColumn(modifier = Modifier.fillMaxSize()) {
+        item {
+            ScreenHeader("主角团", "MAIN PARTY · ${members.size} 名")
+        }
+        items(members) { m ->
+            val c = classColor(m.cls)
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = PanelBg.copy(alpha = 0.6f),
+                border = BorderStroke(1.dp, Line),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp)
+                    .clickable { onSelect(m) }
+            ) {
+                Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        modifier = Modifier
+                            .width(3.dp)
+                            .height(34.dp)
+                            .background(c, RoundedCornerShape(2.dp))
+                    )
+                    Spacer(Modifier.width(11.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(m.cn, color = InkMain, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                            Spacer(Modifier.width(7.dp))
+                            Pill(m.cls, c)
+                        }
+                        Spacer(Modifier.height(2.dp))
+                        Text(m.en, color = InkFaint, fontSize = 10.5.sp)
+                    }
+                    Text(m.leave, color = InkDim, fontSize = 10.sp)
+                }
+            }
+        }
+
+        item {
+            Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+                SectionTitle("离队奖励", "LEAVE REWARD")
+                Text(
+                    "按离队时的等级发放，二周目门槛 +5 级",
+                    color = InkFaint,
+                    fontSize = 11.sp,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+            }
+        }
+        items(rewards) { r ->
+            Panel(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(r.char, color = InkMain, fontSize = 13.5.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.width(8.dp))
+                    Pill(r.lv, Gold)
+                    Spacer(Modifier.weight(1f))
+                    Text(r.item, color = InkSub, fontSize = 12.5.sp)
+                }
+                Text(r.spec, color = InkDim, fontSize = 11.5.sp, modifier = Modifier.padding(top = 4.dp))
+                Text(r.whenText, color = InkFaint, fontSize = 10.5.sp)
+            }
+        }
+        item { Spacer(Modifier.height(20.dp)) }
+    }
+}
+
+@Composable
+fun PartyDetailScreen(m: PartyMember, onBack: () -> Unit) {
+    val c = classColor(m.cls)
+    Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        BackBar("返回主角团", onBack)
+
+        Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+            Text(m.cn, color = InkMain, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            Text(m.en, color = InkFaint, fontSize = 11.5.sp)
+            Row(modifier = Modifier.padding(top = 8.dp)) {
+                Pill(m.cls, c)
+            }
+
+            SectionTitle("档案", "PROFILE")
+            Panel(accent = c.copy(alpha = 0.35f)) {
+                InfoRow("加入", m.join, 66)
+                InfoRow("离队", m.leave, 66)
+                InfoRow("决之技", m.sc, 66)
+            }
+            Text(m.note, color = InkSub, fontSize = 12.5.sp, lineHeight = 19.sp,
+                modifier = Modifier.padding(top = 12.dp))
+            NoteBox(m.quote)
+
+            if (m.moves.isNotEmpty()) {
+                SectionTitle("招式", "MOVES · ${m.moves.size}")
+                m.moves.forEach { mv -> MoveCard(mv, c) }
+            }
+            Spacer(Modifier.height(28.dp))
+        }
+    }
+}
+
+@Composable
+private fun MoveCard(mv: Move, accent: androidx.compose.ui.graphics.Color) {
+    Panel(modifier = Modifier.padding(vertical = 4.dp), accent = Line) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(mv.cn, color = InkMain, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.width(7.dp))
+            if (mv.ap != "—" && mv.ap.isNotEmpty()) Pill("AP ${mv.ap}", Gold)
+            Spacer(Modifier.width(5.dp))
+            if (mv.heat != "—" && mv.heat.isNotEmpty()) Pill("热量 ${mv.heat}", accent)
+        }
+        if (mv.en.isNotEmpty() && mv.en != "—") {
+            Text(mv.en, color = InkFaint, fontSize = 10.5.sp)
+        }
+        Row(modifier = Modifier.padding(top = 5.dp)) {
+            if (mv.spec.isNotEmpty() && mv.spec != "—") {
+                Text("热量×段数 ${mv.spec}", color = InkDim, fontSize = 11.5.sp)
+                Spacer(Modifier.width(12.dp))
+            }
+            if (mv.eff.isNotEmpty() && mv.eff != "—") {
+                Text(mv.eff, color = InkSub, fontSize = 11.5.sp)
+            }
+        }
+        if (mv.extra.isNotEmpty() && mv.extra != "—") {
+            Text(mv.extra, color = Gold.copy(alpha = 0.85f), fontSize = 11.5.sp,
+                modifier = Modifier.padding(top = 3.dp))
+        }
+        if (mv.note.isNotEmpty() && mv.note != "—") {
+            Text(mv.note, color = InkDim, fontSize = 11.5.sp, lineHeight = 17.sp,
+                modifier = Modifier.padding(top = 3.dp))
+        }
+    }
+}

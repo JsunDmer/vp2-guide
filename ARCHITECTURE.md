@@ -1,0 +1,229 @@
+# 架构说明（VP2 攻略 App）
+
+## 1. 设计目标
+
+| 目标 | 做法 |
+| --- | --- |
+| **离线** | 数据全部打进 APK 的 `assets`，Manifest 里**没有任何权限**（连 INTERNET 都不要） |
+| **好补资料** | 数据与界面彻底分离：改 JSON 不用碰 Kotlin；新字段有默认值，缺了也不崩 |
+| **构建尽量不易坏** | 唯一第三方依赖是 Compose 官方 BOM；不用 Hilt / Room / Retrofit / Navigation-Compose，导航靠几个 `mutableStateOf` |
+| **中文优先** | 界面文案中文，中/英/日三名并列，标识符保持英文 |
+
+整体是「一条数据链 + 一层薄 UI」，没有 ViewModel、没有 DI 容器——这个规模（固定 58 条内容、4 个页面）不需要。
+
+---
+
+## 2. 数据流
+
+```
+tools/build.py                 ← 资料唯一数据源（Python：英灵表 D、各角色招式表 *_MOVES、指南文本）
+        │  import
+        ▼
+tools/export_app_data.py       ← 转成 Android 友好的 JSON（缩进 1，UTF-8 不转义中文）
+        │  write
+        ▼
+app/src/main/assets/data/*.json
+        │  Repo（首次读 assets → 解析 → 内存缓存，之后不再读盘）
+        ▼
+Models.kt（数据类）  ←── DataParser.kt（org.json 解析、指南块分派）
+        │
+        ▼
+ui/*.kt（Compose 组件）  ←── Theme.kt（配色）+ Common.kt（通用组件）
+        │
+        ▼
+MainActivity.kt（Tab 容器 + 详情页状态）
+```
+
+**为什么不被 Kotlin 直接读 HTML/CSV？** JSON 结构稳定、可增量补字段，而且 HTML 版和 App 版共享同一个 Python 数据源，不会出现「网页和 App 数字不一致」。
+
+---
+
+## 3. 分层职责
+
+### 3.1 数据层 `com.vp2.guide.data`
+
+**`Models.kt`** — 5 个数据类，全部字段带默认值：
+
+| 类 | 用途 | 关键字段 |
+| --- | --- | --- |
+| `Einherjar` | 英灵/战魂 | `id, cn/en/jp, cls, dungeon, relic, prob, years, skill, resist, gm, after, itemA/B/C, conv, note` |
+| `Move` | 招式 | `cn/en, ap, spec`（热量×段数原文，如 `5×3`）, `heat`（合计热量）, `eff`（浮空/击倒）, `extra`（附加效果）, `note` |
+| `PartyMember` | 主角团 | `cn/en, cls, join, leave, sc`（Soul Crush）, `note, quote, moves` |
+| `Reward` | 离队奖励 | `char, whenText, lv, item, spec` |
+| `EquipItem` / `EquipCat` / `EquipDoc` | 装备图鉴 | `EquipItem`：`cat, jp, cn, rune, stats, eff, get`；`EquipCat`：`key, name, sub, note, rune` |
+| `Skill` / `SkillType` / `SkillDoc` | 技能 | `Skill`：`type(St/At/De/Cr/Re), jp, cn, cp, ch, color, runes, eff, tip`；`SkillDoc` 另带 `cp`（CP 上限表）与 `system`（系统说明）两组 k/v |
+| `Dungeon` / `DungeonDoc` | 迷宫 | `Dungeon`：`jp, cn, ch, kind(town/dg/sg), shop, verified, boss, chests[], enemies[], tips[], stones[], einherjar[]`（`verified=false` 表示该迷宫的敌人表/宝箱清单尚未核对，UI 只渲染已证信息并显示「待核」说明）；`enemies` 是 `DungeonEnemy(name, hp, weak, drop)`，`stones`/`einherjar` 是精简投影（只留展示需要的字段，详情仍去对应 Tab 看） |
+| `SealStone` / `StoneDoc` | 封印石 | `SealStone`：`jp, cn, cost, origin, tag, eff, tip`；`StoneDoc` 另带 `origins`（14 个迷宫，做筛选）与 `system`（机制 k/v） |
+| `Section` + `Block` | 指南章节 | `key, group("combat"/"system"), title, sub, blocks` |
+
+`Block` 是密封类，把「一段文字 / 列表 / 键值对 / 表格」四种排版抽出来，数据只声明类型，UI 只管渲染：
+
+```kotlin
+sealed class Block {
+    data class P(val text: String) : Block()
+    data class Bullets(val items: List<String>) : Block()
+    data class Kv(val items: List<Pair<String, String>>) : Block()
+    data class Tbl(val headers: List<String>, val rows: List<List<String>>) : Block()
+}
+```
+
+每个类都有 `companion object { fun from(o: JSONObject) }`，字段一律 `o.optString(...)`：**JSON 少字段 → 得到空串，不抛异常**。这是「以后还能继续加内容」的关键。
+
+**`DataParser.kt`**（`internal object`）— 只做三件事：解析招式数组、解析字符串数组、按 `type` 字段把 JSON 块分派成 `Block`。新增块类型 = 加一行 `when` 分支。
+
+**`Repo.kt`**（`object`）— 单例仓库，4 个懒加载缓存：
+
+```kotlin
+fun einherjar(ctx: Context): List<Einherjar>            // arrays
+fun party(ctx: Context): List<PartyMember>              // party.json → members
+fun rewards(ctx: Context): List<Reward>                 // party.json → rewards
+fun sections(ctx: Context, group: String): List<Section> // guide.json 按 group 过滤
+fun equipment(ctx: Context): EquipDoc                   // equipment.json 整包（cats + items）
+fun skills(ctx: Context): SkillDoc                      // skills.json 整包（types + cp + system + skills）
+fun dungeons(ctx: Context): DungeonDoc                   // dungeons.json 整包（chapters + dungeons）
+fun sealstones(ctx: Context): StoneDoc                  // sealstones.json 整包（origins + system + stones）
+```
+
+读取方式是 `ctx.assets.open("data/xxx.json").bufferedReader().use { it.readText() }`，解析用 Android 内置 `org.json`——零额外依赖。缓存放在 `object` 里，进程内只解析一次。
+
+> 注意：`Repo` 没有持有 Context 引用，每次都从调用方传入，不会泄漏 Activity。
+
+### 3.2 界面层 `com.vp2.guide.ui`
+
+**`Theme.kt`** — 一套 `darkColorScheme`（默认即深色，跟随游戏 UI）：
+
+```
+Gold #D8B465   BgDeep #0A0E18   Bg #0D1220   PanelBg #141B2D   PanelHi #1D2942
+Line #2A3550   InkMain #E8EEF8  InkSub #C6D2E6  InkDim #93A1BD   InkFaint #6E7C99
+```
+
+外加 `classColor(cls)`：轻战士=蓝、重战士=橙、弓战士=绿、魔术师=紫，四类身份在列表用 3dp 色条 + 圆角 Pill 一眼分辨。
+
+**`Common.kt`** — 6 个可复用组件，全部无状态：
+
+| 组件 | 作用 |
+| --- | --- |
+| `ScreenHeader(title, sub, right)` | 页头：中文标题 + 字母间距的英文小标 |
+| `Chip(text, selected, accent, onClick)` | 职业筛选胶囊 |
+| `Pill(text, color)` | 徽标（职业、出现率、AP、热量） |
+| `Panel(accent, content)` | 圆角描边卡片容器，全站统一 |
+| `InfoRow(label, value, labelWidth)` | 左标签右值；值为空或 `—` 时**整行不渲染** |
+| `NoteBox(text)` | 金色点评框 |
+| `BackBar(text, onBack)` | 详情页返回行 |
+
+**三个 Screen 文件** — 都是「接收数据 → 渲染」，不自己取数据：
+
+- `EinherjarScreen.kt`：`EinherjarListScreen(list, onSelect)` 里用 `remember` 保存 `query` 与 `cls`，本地过滤（中/英/日/迷宫四路匹配 + 职业精确匹配）；`EinherjarDetailScreen(e, onBack)` 三段：基本资料 / 解放回馈 / 点评。
+- `PartyScreen.kt`：`PartyListScreen(members, rewards, onSelect)` 一个 LazyColumn 里混排成员卡和离队奖励卡；`PartyDetailScreen(m, onBack)` 渲染档案 + 招式卡列表。
+- `EquipScreen.kt`：`EquipScreen(doc)` — 分类 Chip（12 类，Chip 颜色取自分类的符文色）+ 全文搜索（名称/效果/入手地点）；卡片显示中文名 + 日文原名 + 符文 Pill + 面板 + 效果 + 入手途径。`runeColor()` 把符文色映射成颜色（赤/青/緑/无色），技能页复用了它。
+- `SkillScreen.kt`：`SkillScreen(doc)` — 顶部系统说明（7 条 k/v）+ CP 上限表 + 类型 Chip 筛选 + 技能卡（CP、可习得章节、符文组合、效果、实战 tip）。
+- `DungeonScreen.kt`：`DungeonScreen(doc)` — 章节 Chip（全部 / 第 1~6 章 / 炽天使之门，带数量）+ 全文搜索（地点、Boss、宝箱、敌人名与掉落、封印石、英灵、攻略要点六路匹配）+ 单开手风琴卡片：折叠态只显示一行摘要（Boss / 宝箱 N / 敌人 N / 石 N / 英 N），展开后渲染 Boss 行、攻略要点、关键宝箱、敌人表（HP／弱点／掉落，含「唯一」标记加粗）、本迷宫封印石、可招战魂（职业配色）。章节色 `chapterColor()` 逐章递进，SG 用橙红。
+- `StoneScreen.kt`：`StoneScreen(doc)` — 顶部「图鉴 / 机制」两个 Chip 切换视图；图鉴按 14 个迷宫筛选 + 全文搜索，卡片显示 COST（按档位配色：<1000 绿、<4000 蓝、<20000 金、≥20000 橙）、效果栏短标、原产地、三档效果与实战建议。
+- `GuideScreen.kt`：`GuideScreen(title, sub, sections, tabs, tabIndex, onTab)`——后三个参数可选（默认空），传入时在页头下方渲染一排 Chip 做内部分栏，「指南」Tab 就靠它在「战斗与连段 / 系统机制」之间切换而不再占用底部导航。 + `RenderBlock(b)` 把四种 `Block` 落到四种排版（表格类块渲染成「首列加粗 + 其余为 InfoRow」的卡片式表格，窄屏不横向滚动）。
+
+### 3.3 容器层 `MainActivity.kt`
+
+一个 `ComponentActivity` + `Scaffold`，底部 4 个 `NavigationBarItem`（英灵 / 主角团 / 招式 / 机制），页面状态只有三个：
+
+```kotlin
+var tab by remember { mutableStateOf(0) }
+var einDetail by remember { mutableStateOf<Einherjar?>(null) }
+var partyDetail by remember { mutableStateOf<PartyMember?>(null) }
+```
+
+`when` 决定渲染哪个屏幕（详情优先于 Tab）；`BackHandler` 在详情页时接管系统返回键，先退详情再退出。切换 Tab 会清空详情，符合直觉。
+
+**为什么不用 Navigation-Compose？** 两个详情层级、四个平级 Tab，用导航图反而多一层状态同步风险（尤其底部导航 + 返回栈）；三个 `mutableStateOf` 已经完整表达，也给 CI 少了一个依赖点。
+
+> 注：Compose 状态在进程被系统回收后不保留（配置变化已在 Manifest 用 `configChanges` 兜住）。以「查资料」为主的用法里，退到后台重进回到首页是可接受的取舍。
+
+---
+
+## 4. JSON 结构示例
+
+`einherjar.json`（数组，40 项）：
+
+```json
+{ "id": 1, "cn": "亚莉", "en": "Alicia", "jp": "アリーシャ", "cls": "轻战士",
+  "dungeon": "…", "relic": "…", "prob": "…", "years": "…", "skill": "…",
+  "resist": "…", "gm": "…", "after": "…", "itemA": "…", "itemB": "…", "itemC": "…",
+  "conv": "…", "note": "…" }
+```
+
+`party.json`：
+
+```json
+{ "members": [ { "cn": "蕾娜丝", "en": "Lenneth", "cls": "轻战士", "join": "…",
+                 "leave": "…", "sc": "…", "note": "…", "quote": "…",
+                 "moves": [ { "cn": "闪电斩", "en": "Bolt Slash", "ap": "6",
+                              "spec": "10×1", "heat": "10", "eff": "倒地",
+                              "extra": "—", "note": "…" } ] } ],
+  "rewards": [ { "char": "…", "when": "…", "lv": "…", "item": "…", "spec": "…" } ] }
+```
+
+`equipment.json`：
+
+```json
+{ "cats": [ { "key": "sword", "name": "剑", "sub": "SWORD",
+              "note": "轻战士／爱莉夏／莉奥妮／蕾娜丝／战乙女", "rune": "斩·红" } ],
+  "items": [ { "cat": "sword", "jp": "名刀五月雨", "cn": "名刀五月雨", "rune": "斩·红",
+               "stats": "ATK 130・2 段・MAG+20", "eff": "攻击命中 2 次（等同双重刃）",
+               "get": "得：港镇佐尔德／EV：给卡尔斯塔德少年 100～290 OTH" } ] }
+```
+
+`skills.json`：
+
+```json
+{ "types": [ { "key": "St", "name": "能力", "sub": "STATUS", "note": "常驻型：直接改数值" } ],
+  "cp": [ { "k": "Lv 40–", "v": "12" } ],
+  "system": [ { "k": "习得原理", "v": "装备品的「颜色 + 符文」拼出特定组合…" } ],
+  "skills": [ { "type": "St", "jp": "アイアンフィスト", "cn": "铁拳", "cp": "2", "ch": "2",
+                "color": "青", "runes": "体·炎", "eff": "战斗中 ATK ×1.2", "tip": "…" } ] }
+```
+
+`sealstones.json`：
+
+```json
+{ "origins": ["塞尔德伯格山岳遗迹", "…"],
+  "system": [ { "k": "效果范围（最重要）", "v": "自己持有 → 效果作用于我方；放到台座 → 效果作用于敌人…" } ],
+  "stones": [ { "jp": "剣の加護", "cn": "剑之加护", "cost": "150", "origin": "塞尔德伯格山岳遗迹",
+                "tag": "↑ ATK×1.2", "eff": "【战】ATK ×1.2", "tip": "前期性价比最高的携带石…" } ] }
+```
+
+`guide.json`：
+
+```json
+{ "sections": [ { "key": "combat-chain", "group": "combat", "title": "决之技连锁：热度与顺位",
+                  "sub": "SOUL CRUSH CHAIN",
+                  "blocks": [ { "type": "p", "text": "…" },
+                              { "type": "bullets", "items": ["…"] },
+                              { "type": "kv", "items": [{ "k": "…", "v": "…" }] },
+                              { "type": "table", "headers": ["…"], "rows": [["…","…"]] } ] } ] }
+```
+
+---
+
+## 5. 扩展点速查
+
+| 想做的事 | 改哪里 |
+| --- | --- |
+| 补一条英灵 / 改点评 | `tools/build.py` 的 `D` → 跑 `tools/export_app_data.py` |
+| 补某主角的招式 | `tools/build.py` 的对应 `*_MOVES` → 同上 |
+| 加装备 / 改装备 | `tools/gear_weapons.py`、`gear_armor.py`、`accessory_data.py`（一行一件元组） |
+| 加技能 | `tools/skill_data.py` 的 `SKILLS`（一行一个元组） |
+| 加封印石 | `tools/sealstone_data.py` 的 `STONES`（一行一颗；新迷宫自动出现在筛选里，也会自动挂到迷宫 Tab） |
+| 改译名 | `tools/name_map.py` 的 `RENAME`（旧写法 → 汉化版写法）一改全站生效；旧写法自动成为搜索别名。依据见 NAMING.md |
+| 加迷宫 / 敌人 | `tools/dungeon_data.py` 的 `DUNGEONS`（一行一处；石与英灵不用写，导出时按原产地/所在地自动挂；旧译名差异写进最后一列 `aliases`） |
+| 新增指南章节 | `tools/build.py` 的 guide 数据 → 同上（自动出现在「招式」或「机制」Tab，看 `group`） |
+| 新增数据字段 | `Models.kt` 加字段（带默认值）+ `from()` 加一行 + 导出脚本加键；UI 按需读取 |
+| 新增指南块样式 | `Block` 加子类 + `DataParser` 加 `when` 分支 + `RenderBlock` 加分支 |
+| 换配色 | `Theme.kt` 顶部常量 |
+| 加 Tab | `MainActivity.kt` 的 `TAB_LABELS` / `TAB_BADGES` + `when` 分支 |
+
+---
+
+## 6. 构建与签名
+
+- Gradle 8.7 / AGP 8.6.1 / Kotlin 2.0.21 / Compose BOM 2024.09.03 / `compileSdk 34`、`minSdk 24`、`targetSdk 34`。
+- `app/build.gradle.kts` 里判断环境变量 `KEYSTORE_FILE`：有则用正式签名，没有则 release 复用 debug 签名，保证 CI 产出的 `app-release.apk` 一定可安装。
+- CI（`.github/workflows/android.yml`）：`push`/`PR`/手动触发 → 构建 debug+release → 上传 artifact；`v*` tag → 自动创建 GitHub Release 并挂 APK。

@@ -1,0 +1,300 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""推 GitHub 之前的本地预检（无需 Android SDK）。
+
+覆盖：JSON 数据完整性 / Kotlin 括号平衡 / 包路径与目录一致 /
+Repo 调用与定义对齐 / MainActivity 引用的屏幕组件是否存在 /
+跨文件重复定义 / 明显的 Compose 高危写法。
+
+用法：python3 tools/preflight.py        # 全绿再 push
+"""
+import glob
+import json
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+KT = os.path.join(ROOT, "app/src/main/java")
+DATA = os.path.join(ROOT, "app/src/main/assets/data")
+
+errors, warnings = [], []
+
+
+def err(msg):
+    errors.append(msg)
+
+
+def warn(msg):
+    warnings.append(msg)
+
+
+# ── 1. 数据层 ────────────────────────────────────────────
+EXPECT = {
+    "einherjar.json": ("list", 40),
+    "party.json": ("dict", None),
+    "guide.json": ("dict", None),
+    "equipment.json": ("dict", None),
+    "skills.json": ("dict", None),
+    "sealstones.json": ("dict", None),
+    "dungeons.json": ("dict", None),
+}
+docs = {}
+for name, (kind, count) in EXPECT.items():
+    path = os.path.join(DATA, name)
+    if not os.path.exists(path):
+        err(f"[数据] 缺少 {name}")
+        continue
+    try:
+        d = json.load(open(path, encoding="utf-8"))
+    except Exception as e:
+        err(f"[数据] {name} 解析失败: {e}")
+        continue
+    docs[name] = d
+    t = "list" if isinstance(d, list) else "dict"
+    if t != kind:
+        err(f"[数据] {name} 类型应为 {kind}，实际 {t}")
+    if count and isinstance(d, list) and len(d) != count:
+        err(f"[数据] {name} 应为 {count} 条，实际 {len(d)}")
+
+# 关键字段非空
+if isinstance(docs.get("equipment.json"), dict):
+    items = docs["equipment.json"].get("items", [])
+    for it in items:
+        if not it.get("cn") or not it.get("jp") or not it.get("cat"):
+            err(f"[数据] 装备条目缺字段: {it}")
+            break
+    cats = {c["key"] for c in docs["equipment.json"].get("cats", [])}
+    bad = {i["cat"] for i in items} - cats
+    if bad:
+        err(f"[数据] 装备条目引用了未定义的分类: {bad}")
+
+if isinstance(docs.get("skills.json"), dict):
+    sk = docs["skills.json"].get("skills", [])
+    types = {t["key"] for t in docs["skills.json"].get("types", [])}
+    bad = {s["type"] for s in sk} - types
+    if bad:
+        err(f"[数据] 技能引用了未定义的类型: {bad}")
+    for s in sk:
+        if not s.get("cp", "").isdigit():
+            err(f"[数据] 技能 CP 非数字: {s.get('jp')}")
+
+if isinstance(docs.get("sealstones.json"), dict):
+    st = docs["sealstones.json"].get("stones", [])
+    origins = set(docs["sealstones.json"].get("origins", []))
+    bad = {s["origin"] for s in st} - origins
+    if bad:
+        err(f"[数据] 封印石引用了未登记的迷宫: {bad}")
+    for s in st:
+        if not s.get("cost", "").isdigit():
+            err(f"[数据] 封印石 COST 非数字: {s.get('jp')}")
+
+if isinstance(docs.get("dungeons.json"), dict):
+    dn = docs["dungeons.json"].get("dungeons", [])
+    if len(dn) < 20:
+        err(f"[数据] 迷宫数量异常：{len(dn)}")
+    names = [d["cn"] for d in dn]
+    if len(set(names)) != len(names):
+        err("[数据] 迷宫中文名有重复")
+    for d in dn:
+        if not d.get("jp") or not d.get("cn"):
+            err(f"[数据] 迷宫缺日文/中文名: {d}")
+            break
+        if d.get("ch") not in (0, 1, 2, 3, 4, 5, 6):
+            err(f"[数据] 迷宫章节越界: {d.get('cn')} -> {d.get('ch')}")
+        if d.get("kind") not in ("town", "dg", "sg"):
+            err(f"[数据] 迷宫 kind 非法: {d.get('cn')}")
+        for e in d.get("enemies", []):
+            if not e.get("hp", "").isdigit():
+                err(f"[数据] 敌人 HP 非数字: {d['cn']} / {e.get('name')}")
+    # 「宁缺勿造」：未核对的迷宫不得带敌人表/宝箱清单，已核对的必须有敌人表
+    for d in dn:
+        if d.get("verified") and not d.get("enemies"):
+            err(f"[数据] {d['cn']} 标为已核对但没有敌人表")
+        if not d.get("verified") and (d.get("enemies") or d.get("chests")):
+            err(f"[数据] {d['cn']} 未核对却带了敌人表/宝箱清单")
+    # 译名一致性：英灵所在地 / 封印石原产地 必须正好等于某个迷宫的中文名
+    _names = {d["cn"] for d in dn}
+    for _e in docs.get("einherjar.json", []):
+        if _e.get("dungeon") not in _names:
+            err(f"[译名] 英灵「{_e.get('cn')}」的所在地「{_e.get('dungeon')}」不在迷宫表里")
+    for _st in docs.get("sealstones.json", {}).get("stones", []):
+        if _st.get("origin") not in _names:
+            err(f"[译名] 封印石「{_st.get('cn')}」的原产地「{_st.get('origin')}」不在迷宫表里")
+
+    # 中文名字段里不许混日文假名（历史上出现过「昏き妄执之馆」这种漏改）
+    import re as _re
+    _kana = _re.compile(r"[\u3040-\u30ff]")
+    for _d in dn:
+        if _kana.search(_d["cn"]):
+            err(f"[译名] 迷宫中文名含假名: {_d['cn']}")
+    for _e in docs.get("einherjar.json", []):
+        if _kana.search(_e.get("cn", "")):
+            err(f"[译名] 英灵中文名含假名: {_e.get('cn')}")
+    for _st in docs.get("sealstones.json", {}).get("stones", []):
+        if _kana.search(_st.get("cn", "")):
+            err(f"[译名] 封印石中文名含假名: {_st.get('cn')}")
+
+    # 封印石与英灵必须全部挂到某个迷宫上（不遗漏）
+    attached_stone = sum(len(d.get("stones", [])) for d in dn)
+    n_stone = len(docs.get("sealstones.json", {}).get("stones", []))
+    if attached_stone != n_stone:
+        err(f"[数据] 封印石归属不完整：迷宫内 {attached_stone} 颗，总表 {n_stone} 颗")
+    attached_ein = sum(len(d.get("einherjar", [])) for d in dn)
+    n_ein = len(docs.get("einherjar.json", []))
+    if attached_ein != n_ein:
+        err(f"[数据] 英灵归属不完整：迷宫内 {attached_ein} 名，总表 {n_ein} 名")
+
+# ── 2. Kotlin 静态检查 ───────────────────────────────────
+files = sorted(glob.glob(os.path.join(KT, "**/*.kt"), recursive=True))
+if not files:
+    err("[Kotlin] 没找到任何 .kt 文件")
+
+sources = {}
+for f in files:
+    rel = os.path.relpath(f, KT)
+    sources[rel] = open(f, encoding="utf-8").read()
+
+all_src = "\n".join(sources.values())
+
+
+def strip_code(s):
+    s = re.sub(r"//.*", "", s)
+    s = re.sub(r"/\*.*?\*/", "", s, flags=re.S)
+    s = re.sub(r'"[^"\n]*"', '""', s)
+    return s
+
+
+for rel, s in sources.items():
+    code = strip_code(s)
+    # 括号平衡
+    for ch_open, ch_close, label in (("{", "}", "花括号"), ("(", ")", "圆括号")):
+        d = code.count(ch_open) - code.count(ch_close)
+        if d != 0:
+            err(f"[Kotlin] {rel} {label}不平衡（差 {d}）")
+    # package 与目录一致
+    m = re.search(r"^package\s+([\w.]+)", s, re.M)
+    if not m:
+        err(f"[Kotlin] {rel} 缺 package 声明")
+    else:
+        want = os.path.dirname(rel).replace(os.sep, ".")
+        pkg = m.group(1)
+        if want and pkg != want:
+            err(f"[Kotlin] {rel} package 为 {pkg}，但目录是 {want}")
+    # 明显的空 lambda 点击（可编译，仅提示）
+    if re.search(r"\.clickable\s*\{\s*\}", code):
+        warn(f"[Kotlin] {rel} 有空的 clickable {{}}（能编译，可考虑去掉）")
+
+# 重复顶层声明（同包同名会编译失败）
+decls = {}
+for rel, s in sources.items():
+    pkg = re.search(r"^package\s+([\w.]+)", s, re.M)
+    pkg = pkg.group(1) if pkg else ""
+    for m in re.finditer(r"^(?:@\w+\s*)?(?:private\s+|internal\s+|public\s+)?(?:data\s+)?(?:class|object|fun|sealed class)\s+([A-Za-z_]\w*)", s, re.M):
+        decls.setdefault((pkg, m.group(1)), []).append(rel)
+for (pkg, name), where in decls.items():
+    if len(where) > 1:
+        err(f"[Kotlin] {pkg}.{name} 重复定义于 {where}")
+
+# ── 3. 调用 ↔ 定义对齐 ───────────────────────────────────
+repo_src = sources.get(os.path.join("com/vp2/guide/data", "Repo.kt"), "")
+defined = set(re.findall(r"fun\s+(\w+)\s*\(", repo_src))
+called = set(re.findall(r"Repo\.(\w+)\s*\(", all_src))
+for c in sorted(called - defined):
+    err(f"[对齐] 调用了未定义的 Repo.{c}()")
+
+# 容器类与密封子类不直接 from()：前者由 Repo 组装、后者由 DataParser.blocks() 分派
+DOC_ONLY = {"EquipDoc", "SkillDoc", "StoneDoc", "Bullets", "Kv", "Tbl", "P", "DungeonDoc",
+}
+
+# Models 里定义的数据类，是否都在 DataParser/Repo 里用到（缺解析 = 数据进不来）
+models = sources.get(os.path.join("com/vp2/guide/data", "Models.kt"), "")
+classes = set(re.findall(r"data class (\w+)", models))
+for cls in sorted(classes - DOC_ONLY):
+    if f"fun from(o: JSONObject): {cls}" not in models:
+        warn(f"[对齐] {cls} 没有 from(JSONObject) 解析函数")
+
+# MainActivity 里调用的屏幕组件是否都存在
+main = sources.get(os.path.join("com/vp2/guide", "MainActivity.kt"), "")
+for comp in sorted(set(re.findall(r"->\s*(\w+Screen)\(", main)) | set(re.findall(r"^\s*\w+\s*->\s*(\w+Screen)\(", main, re.M))):
+    if not re.search(rf"fun {comp}\s*\(", all_src):
+        err(f"[对齐] MainActivity 用了 {comp}，但找不到该 @Composable")
+for comp in sorted(set(re.findall(r"(\w+Screen)\(", main))):
+    if not re.search(rf"fun {comp}\s*\(", all_src):
+        err(f"[对齐] MainActivity 用了 {comp}，但找不到该 @Composable")
+
+# 自定义组件（Common.kt / Theme.kt）被引用是否都有定义
+common = sources.get(os.path.join("com/vp2/guide/ui", "Common.kt"), "")
+common_defs = set(re.findall(r"fun (\w+)\s*\(", common))
+theme = sources.get(os.path.join("com/vp2/guide/ui", "Theme.kt"), "")
+theme_vals = set(re.findall(r"^val (\w+)", theme, re.M))
+widgets = common_defs | {"Chip", "Pill", "Panel", "InfoRow", "NoteBox", "SectionTitle", "ScreenHeader", "BackBar"}
+for f in ["EquipScreen.kt", "SkillScreen.kt", "StoneScreen.kt"]:
+    rel = os.path.join("com/vp2/guide/ui", f)
+    if rel not in sources:
+        continue
+    s = sources[rel]
+    used = set(re.findall(r"\b([A-Z]\w+)\s*\(", s))
+    known = widgets | {"Text", "Row", "Column", "Box", "Spacer", "Surface", "LazyColumn",
+                       "OutlinedTextField", "Scaffold", "RoundedCornerShape", "BorderStroke",
+                       "Color", "FontWeight", "Modifier", "Alignment"}
+    unknown = {
+        u for u in used - known
+        if not re.search(rf"(?:data )?class {u}\b", all_src) and not re.search(rf"fun {u}\s*\(", all_src)
+        and not re.search(rf"(?:object|sealed class) {u}\b", all_src)
+    }
+    for u in sorted(unknown):
+        # 只报「看起来像自定义组件但没定义」的
+        if u[0].isupper() and u not in {"Modifier", "Alignment", "FontWeight", "Color", "BorderStroke"}:
+            warn(f"[对齐] {f} 用到 {u}(…)，未找到定义（可能是 Compose 内置，可忽略）")
+# 颜色/常量引用检查
+for f in ["EquipScreen.kt", "SkillScreen.kt", "StoneScreen.kt", "GuideScreen.kt"]:
+    rel = os.path.join("com/vp2/guide/ui", f)
+    if rel not in sources:
+        continue
+    for v in re.findall(r"\b(InkMain|InkSub|InkDim|InkFaint|PanelBg|PanelHi|Gold|Bg|BgDeep|Line)\b", sources[rel]):
+        if v not in theme_vals:
+            err(f"[对齐] {f} 用了未定义的颜色 {v}")
+
+# ── 4. 构建配置 ──────────────────────────────────────────
+app_gradle = open(os.path.join(ROOT, "app/build.gradle.kts"), encoding="utf-8").read()
+for key in ("namespace", "compileSdk", "minSdk", "targetSdk", "applicationId"):
+    if key not in app_gradle:
+        err(f"[构建] app/build.gradle.kts 缺 {key}")
+if "compose = true" not in app_gradle:
+    err("[构建] 没开 buildFeatures.compose")
+if "org.jetbrains.kotlin.plugin.compose" not in app_gradle:
+    err("[构建] Kotlin 2.x 需要 compose 编译器插件")
+if not os.path.exists(os.path.join(ROOT, ".github/workflows/android.yml")):
+    err("[构建] 缺 CI 工作流")
+
+manifest = open(os.path.join(ROOT, "app/src/main/AndroidManifest.xml"), encoding="utf-8").read()
+if ".MainActivity" not in manifest:
+    err("[构建] Manifest 里没有 .MainActivity")
+if "INTERNET" in manifest:
+    warn("[构建] Manifest 声明了 INTERNET 权限（本项目本意是纯离线）")
+
+# 资源引用是否存在
+for ref in re.findall(r'@(?:mipmap|drawable|string|style|color)/(\w+)', manifest):
+    base = os.path.join(ROOT, "app/src/main/res")
+    hit = any(
+        pat in " ".join(glob.glob(os.path.join(base, "**/*"), recursive=True))
+        for pat in [ref]
+    )
+    if not ref:
+        err(f"[构建] Manifest 引用了空资源名")
+
+# ── 输出 ────────────────────────────────────────────────
+print("=" * 62)
+print(f"预检：{len(files)} 个 Kotlin 文件 / {len(docs)} 个数据文件")
+print("=" * 62)
+for w in warnings:
+    print("  ⚠ ", w)
+if errors:
+    print()
+    for e in errors:
+        print("  ✗ ", e)
+    print(f"\n结果：{len(errors)} 个错误，{len(warnings)} 个提示")
+    sys.exit(1)
+print(f"\n结果：通过（{len(warnings)} 个提示）")
+sys.exit(0)
