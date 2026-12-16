@@ -31,9 +31,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vp2.guide.data.Dungeon
+import com.vp2.guide.data.DungeonDoc
 import com.vp2.guide.data.DungeonEnemy
-import com.vp2.guide.data.Dungeon
-import com.vp2.guide.data.DungeonEnemyDoc
 
 /** 章节配色：越往后越冷，炽天使之门用红 */
 private fun chapterColor(ch: Int): Color = when (ch) {

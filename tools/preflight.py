@@ -262,6 +262,14 @@ for rel, s in sources.items():
     # 明显的空 lambda 点击（可编译，仅提示）
     if re.search(r"\.clickable\s*\{\s*\}", code):
         warn(f"[Kotlin] {rel} 有空的 clickable {{}}（能编译，可考虑去掉）")
+    # 同一个名字 import 两次会让它变成歧义引用，整个文件的相关符号都解析失败
+    imports = re.findall(r"^import\s+([\w.]+)", s, re.M)
+    for name in sorted({m for m in imports if imports.count(m) > 1}):
+        err(f"[Kotlin] {rel} 重复 import：{name}")
+    # import 了项目里不存在的类，编译时一定报 Unresolved reference
+    for name in sorted(set(re.findall(r"^import\s+com\.vp2\.guide\.([\w.]+)$", s, re.M))):
+        if "." not in name and not re.search(rf"\b(?:class|object) {name}\b", all_src):
+            err(f"[Kotlin] {rel} import 了不存在的类 com.vp2.guide.{name}")
 
 # 重复顶层声明（同包同名会编译失败）
 decls = {}
