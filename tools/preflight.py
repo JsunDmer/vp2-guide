@@ -430,6 +430,77 @@ if os.path.exists(_enemy_json):
     if _shown:
         err(f"[迷宫] 迷宫页有 {len(_shown)} 处显示内容仍是日文：{'；'.join(_shown[:4])}")
 
+# ── 3.6 主角团招式完整性 ────────────────────────────────
+_party_json = os.path.join(ROOT, "app/src/main/assets/data/party.json")
+if os.path.exists(_party_json):
+    _pj = json.load(open(_party_json, encoding="utf-8"))
+    _ms = _pj.get("members", [])
+    if len(_ms) != 10:
+        err(f"[主角] 主角团应为 10 人，实际 {len(_ms)}")
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    try:
+        import party_moves as _pm
+    except Exception as _ex:
+        _pm = None
+        err(f"[主角] tools/party_moves.py 无法导入：{_ex}")
+    _thin, _nojp, _nolv, _nosp = [], [], [], []
+    for _m in _ms:
+        _mv = _m.get("moves") or []
+        if len(_mv) < 9:                       # 最少的是雷扎德（9 条：6 属性魔法 + 3 大魔法）
+            _thin.append("%s(%d)" % (_m["cn"], len(_mv)))
+        for _x in _mv:
+            if not _x.get("jp"):
+                _nojp.append(_m["cn"] + "/" + _x.get("cn", ""))
+            if not _x.get("lv"):
+                _nolv.append(_m["cn"] + "/" + _x.get("cn", ""))
+            if _x.get("kind") == "菜单魔法" or _x.get("kind") == "大魔法":
+                _nosp.append(_m["cn"] + "/" + _x.get("cn", ""))
+        for _x in (_m.get("spells") or []) + (_m.get("altMoves") or []):
+            if not _x.get("jp") or not _x.get("lv"):
+                _nolv.append(_m["cn"] + "/" + _x.get("cn", ""))
+    if _thin:
+        err("[主角] 招式还是残缺：" + "、".join(_thin))
+    if _nojp:
+        err(f"[主角] {len(_nojp)} 条招式缺日文原名：" + "、".join(_nojp[:5]))
+    if _nolv:
+        err(f"[主角] {len(_nolv)} 条缺习得 Lv：" + "、".join(_nolv[:5]))
+    if _nosp:
+        err("[主角] 菜单魔法混进了通常技表：" + "、".join(_nosp[:5]))
+    if _pm is not None:
+        _n_move = sum(len(v) for v in _pm.MOVES.values())
+        _j_move = sum(len(_m.get("moves") or []) for _m in _ms)
+        _n_sp = sum(len(v) for v in _pm.SPELLS.values())
+        _j_sp = sum(len(_m.get("spells") or []) for _m in _ms)
+        if _n_move != _j_move:
+            err(f"[主角] party.json 通常技 {_j_move} 条 ≠ party_moves.py 的 {_n_move} 条（重新跑 export_app_data.py）")
+        if _n_sp != _j_sp:
+            err(f"[主角] party.json 菜单魔法 {_j_sp} 条 ≠ party_moves.py 的 {_n_sp} 条")
+        for _name, _rows in _pm.MOVES.items():
+            for _r in _rows:
+                if not _r.get("cn"):
+                    err(f"[主角] {_name} 有招式缺中文名：{_r.get('jp')}")
+
+# ── 3.7 主角团招式 vs 源表覆盖度（有快照才查）─────────────
+_src_char = os.path.join(ROOT, "tools/raw/charactor.json")
+if os.path.exists(_src_char) and _pm is not None:
+    _src = json.load(open(_src_char, encoding="utf-8"))
+    _map = {"阿莉夏／希尔梅利亚": "アリーシャ", "鲁法斯": "ルーファス", "迪兰": "ディラン",
+            "雷欧娜": "レオーネ", "亚琉哲": "アリューゼ", "雷扎德·瓦雷斯": "レザード",
+            "布拉姆斯": "ブラムス", "赫尔（阿莉）": "アーリィ", "芙蕾": "フレイ", "蕾娜丝": "レナス"}
+    _alias = {"ガストウィンドウ": "ガストウインドウ"}       # 两站拼写差异，不算缺
+    _dropped = []
+    for _cn, _jp in _map.items():
+        _sec = _src.get(_jp, {})
+        _rows = _sec.get("通常攻撃＆決め技") or _sec.get("通常攻撃＆大魔法") or []
+        _ours = {m["jp"] for m in _pm.MOVES.get(_cn, [])} | {m["jp"] for m in _pm.SPELLS.get(_cn, [])}
+        for _r in _rows[1:]:
+            if len(_r) < 2 or _r[1] in ("—", "-", "", "AP"):
+                continue                     # 决之技 / 大魔法行（无 AP 数值）
+            if _r[0] not in _ours and _alias.get(_r[0], "") not in _ours:
+                _dropped.append(_cn + "/" + _r[0])
+    if _dropped:
+        err(f"[主角] 源表里有 {len(_dropped)} 条招式没进数据：" + "、".join(_dropped[:6]))
+
 # ── 4. 构建配置 ──────────────────────────────────────────
 app_gradle = open(os.path.join(ROOT, "app/build.gradle.kts"), encoding="utf-8").read()
 for key in ("namespace", "compileSdk", "minSdk", "targetSdk", "applicationId"):

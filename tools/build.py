@@ -577,78 +577,92 @@ skills_html = f"""
 """
 
 # ============ 主角团招式数据 ============
-# (中, 英, AP, 热量×段数, 效果, 附加, 备注)
-ALICIA_MOVES = [
- ("幻影刺击","Mirage Pierce",8,"12×1","—","格挡无视","初期就有的强力招，前期清怪神器"),
- ("切入边缘","Cutting Edge",6,"10×1","—","—","低 AP 的万能垫招"),
- ("回身斩","Turn Around",5,"12×1","—","—","最便宜的起手"),
- ("交叉斩","Cross Rush",7,"3×3","浮空＋倒地","—","双效果，浮空后再打倒，AP 回复 4 倍"),
- ("三重圣战","Tri Crusade",8,"3×3","浮空","—","空中也能发，能把敌人打到很高"),
- ("深冲击","Deep Impact",6,"4×2","—","—","稳定多段"),
- ("上挑反应","Inbrileact",7,"9×1","浮空","—","早期唯一的浮空起手"),
- ("疾风窗","Ghost Wind",8,"5×3","—","—","足部判定极低，绝不要接在浮空后面"),
- ("螺旋刺击","Spiral Pierce",9,"5×3","—","—","主力输出，伤害集中在第 3 击，别按太快"),
- ("高空刃","Sky High Edge",9,"4×3","—","—","判定跨度大，接在浮空后较好打全"),
-]
-LENNETH_MOVES = [
- ("闪电斩","Bolt Slash",6,"10×1","倒地","—","起手；倒地后方向修正全失效"),
- ("瞬间滑行","Moment Slide",5,"12×1","—","—","最便宜"),
- ("垂直突袭","Vertical Raid",7,"6×2","浮空","—","浮空 2 段"),
- ("羽翼航行","Feather Sail",7,"12×1","浮空","—","把敌人从脚底踢上天，对飞行敌人也能用"),
- ("冷酷之力","Grim Force",6,"9×1","—","—",""),
- ("成长刺击","Growing Pierce",8,"5×3","—","—","三击威力平均，判定优于螺旋刺击，倒地敌人也打得到"),
- ("多重攻击","Multiple Attack",9,"3×4","—","—","伤害集中在第 1 击，后 3 段判定极小"),
- ("连续滑行","Succession Slide",7,"4×4","—","—","四连铲，对飞行敌人无效"),
- ("疾风猛禽","High Wind Raptor",8,"13×1","倒地","—","蕾娜丝最强招式，判定极高"),
- ("代码破坏","Code Break",8,"9×1","—","高几率即死（约25%）","杂兵杀手"),
-]
-HRIST_MOVES = [
- ("侧挥斩","Sideswing Cut",6,"9×1","—","—",""),
- ("存在试炼","Existence Trial",8,"3×3","—","—","初始 3 连突，判定高"),
- ("原力吸引","Force Attractor",5,"7×1","—","拉近敌人","把被打远的敌人拉回来，速度快、AP 低"),
- ("飓风弹","Hurricane Bolt",7,"10×1","浮空","—",""),
- ("超弧斩","Over Arc",6,"10×1","浮空","—",""),
- ("装甲破坏","Armor Break",7,"10×1","倒地","低几率斩断","斩断对任何敌人都有效，刷装备好用"),
- ("攀爬吸引","Climb Attractor",7,"4×2","—","拉近敌人","比原力吸引慢且贵，一般不用"),
- ("飓风突袭","Hurricane Raid",8,"6×2","浮空","—",""),
- ("下落斩","Split Down",8,"3×4","倒地","—","前 3 击判定小，敌人须在胸口～腹部高度"),
- ("进阶狂怒","Advance Furious",10,"18×1","吹飞","魔法属性+25%、格挡无视、会心上升","本作三大 BT 招式之一；自带吹飞，常把敌人打太远"),
-]
-BRAHMS_MOVES = [
- ("血腥指节","Bloody Knuckle",6,"10×1","—","—",""),
- ("后退流动","Backward Flow",7,"10×1","—","背击","绕背起手，倍率低但通用"),
- ("致命突袭","Deadly Raid",8,"4×3","浮空","—",""),
- ("灵魂震动","Soul Shaker",8,"4×3","—","—","判定极广，站着/爬着/飞着都能打到，但出招很慢"),
- ("超重锤","Over Hammer",7,"11×1","倒地","低几率爆击","锁定头部，爆头时约 2 倍伤害"),
- ("大地破坏","Earth Break",8,"4×3","浮空","—",""),
- ("血之钩爪","Blood Harlken",9,"4×3","—","—",""),
- ("破坏锤","Buster Hammer",8,"6×2","倒地","—","锤地技，接不朽打击的标准前置"),
- ("不朽打击","Immortal Blow",10,"2×8","浮空","—","后期主力，起跳点低，必须由锤地技接"),
- ("血雨","Blood Rain",9,"4×3","—","特殊・暗属性魔法","伤害只吃 MAG 与等级，是布拉姆斯最强招式"),
-]
-FREYA_MOVES = [
- ("雷霆一击","Thunder Strike",8,"3×3","—","雷附加75%","2/3 攻击力受 MAG 影响"),
- ("爆裂射击","Burst Shot",8,"3×4","浮空","炎附加75%",""),
- ("胜利之剑","Victory Sword",10,"2×6","倒地","特殊・物理",""),
- ("侧翼拍击","Side Flap",7,"12×1","—","背击",""),
- ("绯红一击","Rouge Strike",8,"3×3","—","炎附加75%",""),
- ("拍击节拍","Slap Beat",9,"2×5","—","—",""),
- ("神秘连锁","Mystic Chain",9,"3×5","—","—",""),
- ("天罚","Heavenly Punishment",42,"10×14","—","会心上升","AP 42，全游戏最贵的普通招式，合计 140 热量"),
- ("莫比乌斯滑行","Möbius Slide",10,"13×1","—","特殊・物理、背击","连协万能起手，几乎所有招式都能接"),
- ("危机点","Crisis Point",8,"2×5","倒地","格挡无视、会心上升",""),
-]
+# 数据源统一在 tools/party_moves.py（10 人 × 通常技 / 菜单魔法 / 变身形态），
+# 这里只做「转成 HTML/CSV 用的元组」这一件事，避免两处维护同一张表。
+import party_moves as PM
+
+def _rows(name):
+    """party_moves → (中文, 英文, AP, 习得Lv, 热量×段数, 效果, 附加, 备注)"""
+    out = []
+    for m in PM.MOVES.get(name, []):
+        out.append((m["cn"], m["en"], m["ap"], m["lv"], m["spec"],
+                    m["eff"], m["extra"], m["note"]))
+    return out
+
+# 兼容旧变量名（CSV 导出还在用）
+ALICIA_MOVES = _rows("阿莉夏／希尔梅利亚")
+LENNETH_MOVES = _rows("蕾娜丝")
+HRIST_MOVES = _rows("赫尔（阿莉）")
+BRAHMS_MOVES = _rows("布拉姆斯")
+FREYA_MOVES = _rows("芙蕾")
 
 def char_move_table(moves):
     rows = []
-    for cn, en, ap, spec, eff, extra, note in moves:
+    for cn, en, ap, lv, spec, eff, extra, note in moves:
         ht = heat_total(spec)
-        rows.append(f"      <tr><td class='mv'><b>{E(cn)}</b><span>{E(en)}</span></td><td>{ap}</td>"
+        lv_txt = "SG 宝箱" if lv == "SG" else ("Lv " + lv if lv and lv != "—" else "—")
+        rows.append(f"      <tr><td class='mv'><b>{E(cn)}</b><span>{E(en)}</span></td>"
+                    f"<td class='ht'>{lv_txt}</td><td>{ap}</td>"
                     f"<td>{E(spec)}</td><td class='ht'>{ht}</td><td>{E(eff)}</td><td class='who'>{E(extra)}</td>"
                     f"<td class='who'>{E(note)}</td></tr>")
-    head = ("<th>招式</th><th>AP</th><th>热量×段数</th><th>合计热量</th><th>效果</th><th>附加特性</th><th>用法备注</th>")
+    head = ("<th>招式</th><th>习得 Lv</th><th>AP</th><th>热量×段数</th><th>合计热量</th>"
+            "<th>效果</th><th>附加特性</th><th>用法备注</th>")
     return ('<div class="tblwrap"><table class="mtx wide"><thead><tr>' + head +
             "</tr></thead><tbody>\n" + "\n".join(rows) + "\n</tbody></table></div>")
+
+# 11-2 ~ 11-11：10 位主角逐人一张表（旧版只有 5 人完整、另 5 人只有几行摘录）
+PARTY_ORDER = [
+    ("阿莉夏／希尔梅利亚", "轻战士・剑", "瓦尔基里形态另有一张表（见本节末）：全属性变聖、每段热量 −1，但幻影刺击／回身斩／疾风窗／交叉斩要重新练到 Lv56～64。"),
+    ("鲁法斯", "弓战士・弓", "公认本篇最强弓手：石化箭开荒、冰枪冻结、八连散弹刷热量，18 段决之技＋高热量回复是无限连段的核心。"),
+    ("迪兰", "重战士・大剑", "高端践踏破部位时 Break 概率额外 +40%，开局抢进 Break Mode 全靠它；后期「肢解军团」8 段热量 32，是全角色最高的普通技。"),
+    ("雷欧娜", "轻战士・剑", "10 招里有 4 招 Lv1 就会，第 3 章即战；真正的价值在离队奖励——务必在第 3 章末前拉到 Lv40。"),
+    ("亚琉哲", "重战士・大剑", "「惊异重击」必定附加衰弱，对高攻 Boss 很实用；SG 宝箱技「死路」是重战士单段伤害最高的一击。"),
+    ("雷扎德·瓦雷斯", "魔术师・杖", "魔术师的「通常技」就是属性魔法，另外还有大魔法（决之技位）与 15 条菜单魔法；换武器会换大魔法——SG 的魔杖／圣杖分别解锁 44 段与 65 段。"),
+    ("布拉姆斯", "特殊・不死王", "全部招式以定点攻击为核心，是唯一能把敌人稳定挑空反复追击的角色；出招慢，按键不要连打。"),
+    ("赫尔（阿莉）", "枪兵・长枪", "唯一的枪兵，只有枪尖有判定，敌人贴太近会打空；浮空＋吹飞多，所以「原力吸引」是必备补救。"),
+    ("芙蕾", "战斗女神", "强不在单招伤害，而在「莫比乌斯滑行」几乎能接上任何招式；「危机点」格挡无视＋倒地＋会心上升，是最实用起手。"),
+    ("蕾娜丝", "轻战士・剑", "三女神中判定最优秀、出招最快，且加入时（Lv50）已自带全部辅助魔法，实用性最高。"),
+]
+
+def party_sections():
+    out = []
+    for i, (name, cls, tip) in enumerate(PARTY_ORDER, start=2):
+        title = name.split("／")[0]
+        out.append(f"<h3 class=\"sub\">11-{i}　{title}（{cls}）</h3>\n"
+                   f"{char_move_table(_rows(name))}\n"
+                   f"<p class=\"tip\">{E(tip)}</p>\n")
+        sp = PM.SPELLS.get(name, [])
+        if sp:
+            rows = []
+            for m in sp:
+                lv = m["lv"] if m["lv"] not in ("", "—") else "—"
+                rows.append(f"      <tr><td class='mv'><b>{E(m['cn'])}</b><span>{E(m['en'])}</span></td>"
+                            f"<td class='ht'>Lv {lv}</td><td>{m['ap']}</td><td class='ht'>—</td><td>—</td>"
+                            f"<td>{E(m['eff'])}</td><td class='who'>{E(m['extra'])}</td>"
+                            f"<td class='who'>{E(m['note'])}</td></tr>")
+            head = ("<th>菜单魔法</th><th>习得 Lv</th><th>AP</th><th>—</th><th>—</th>"
+                    "<th>效果</th><th>附加特性</th><th>备注</th>")
+            out.append("<p class=\"tip\">菜单魔法 / 大魔法（共 %d 条）：</p>\n" % len(sp) +
+                       '<div class="tblwrap"><table class="mtx wide"><thead><tr>' + head +
+                       "</tr></thead><tbody>\n" + "\n".join(rows) + "\n</tbody></table></div>\n")
+    # 变身形态
+    alt = PM.ALT.get("阿莉夏／希尔梅利亚")
+    if alt:
+        rows = []
+        for m in alt["moves"]:
+            ht = heat_total(m["spec"])
+            lv = "SG 宝箱" if m["lv"] == "SG" else "Lv " + m["lv"]
+            rows.append(f"      <tr><td class='mv'><b>{E(m['cn'])}</b><span>{E(m['en'])}</span></td>"
+                        f"<td class='ht'>{lv}</td><td>{m['ap']}</td><td>{E(m['spec'])}</td>"
+                        f"<td class='ht'>{ht}</td><td>{E(m['eff'])}</td>"
+                        f"<td class='who'>{E(m['extra'])}</td><td class='who'>{E(m['note'])}</td></tr>")
+        head = ("<th>招式</th><th>习得 Lv</th><th>AP</th><th>热量×段数</th><th>合计热量</th>"
+                "<th>效果</th><th>附加特性</th><th>备注</th>")
+        out.append("<h3 class=\"sub\">11-12　阿莉夏：真·瓦尔基里形态</h3>\n"
+                   f"<p class=\"tip\">{E(alt['note'])}</p>\n"
+                   '<div class="tblwrap"><table class="mtx wide"><thead><tr>' + head +
+                   "</tr></thead><tbody>\n" + "\n".join(rows) + "\n</tbody></table></div>\n")
+    return "\n".join(out)
 
 combat_html = f"""
 <h2>十一、招式总表与连段指南<small>COMBAT GUIDE</small></h2>
@@ -663,37 +677,9 @@ combat_html = f"""
   <div class="box"><h5>普通攻击 vs 特殊攻击</h5><p><b>普通</b>：只看 ATK 与敌方 RDM。<br><b>特殊</b>：同时吃 ATK 与 MAG，且 MAG 影响更大——这就是为什么「虚招」、布拉姆斯的「血雨」、赫尔「进阶狂怒」在高 MAG 下伤害离谱。</p></div>
 </div>
 
-<h3 class="sub">11-2　阿莉夏（轻战士・剑）</h3>
-{char_move_table(ALICIA_MOVES)}
-<p class="tip">瓦尔基里（真·瓦尔基里形态）招式完全相同，只是每段热量 −1 左右（如幻影刺击 11×1、螺旋刺击 4×3、高空刃 3×3），判定与用法照抄即可。</p>
+{party_sections()}
 
-<h3 class="sub">11-3　蕾娜丝（轻战士・剑）</h3>
-{char_move_table(LENNETH_MOVES)}
-<p class="tip">三女神里判定最优秀、出招最快的一位，连段几乎无难点，还自带全部辅助魔法。</p>
-
-<h3 class="sub">11-4　赫尔（枪兵・长枪）</h3>
-{char_move_table(HRIST_MOVES)}
-<p class="tip">唯一的枪兵，武器很长但只有枪尖有判定，<b>敌人贴太近会打空</b>；浮空与吹飞招式多，所以「吸引」两招是必备的补救手段。</p>
-
-<h3 class="sub">11-5　布拉姆斯（不死王）</h3>
-{char_move_table(BRAHMS_MOVES)}
-<p class="tip">全部招式以定点攻击为核心，「打上」特性极强，是唯一能把敌人稳定挑到空中反复追击的角色。出招普遍偏慢，<b>按键不要连打</b>。</p>
-
-<h3 class="sub">11-6　芙蕾（战斗女神）</h3>
-{char_move_table(FREYA_MOVES)}
-<p class="tip">芙蕾的强不在单招伤害，而在<b>「莫比乌斯滑行」几乎能接上任何招式</b>的连协性；「危机点」带格挡无视＋倒地＋会心上升，是最实用的起手。</p>
-
-<h3 class="sub">11-7　其他主角的已知招式</h3>
-<div class="tblwrap"><table class="mtx wide"><thead><tr>
-<th>角色</th><th>招式</th><th>要点</th></tr></thead><tbody>
-<tr><td class="mv"><b>鲁法斯</b></td><td>Absolute Wave／Thunder Fall（8 AP）／Thunder Break（9 AP）</td><td class="who"><b>Thunder Fall 命中可回复 AP</b>，这是他无限连段的根本；整体雷属性专精，射程与判定都远优于一般弓手</td></tr>
-<tr><td class="mv"><b>迪兰</b></td><td>High End Spark／Killing Thorn</td><td class="who">High End Spark 破部位时额外 +40% Break 概率；Killing Thorn 段数极多，是后期最高伤害来源</td></tr>
-<tr><td class="mv"><b>亚琉哲</b></td><td>High Wind／Wild Break／Surging Rush</td><td class="who">Wild Break 对巨魔系特效，巨魔难打的时期极其好用</td></tr>
-<tr><td class="mv"><b>雷欧娜</b></td><td>—（未收录完整招式表）</td><td class="who">以 16 段决之技与紫炎石增量为主，价值更多在离队奖励</td></tr>
-<tr><td class="mv"><b>雷扎德</b></td><td>Storm Thunder／Animate Earth</td><td class="who">雷系魔法为本体，决之技为火属性大魔法</td></tr>
-</tbody></table></div>
-
-<h3 class="sub">11-8　连段模板（可照抄）</h3>
+<h3 class="sub">11-13　连段模板（可照抄）</h3>
 
 <div class="callout" style="margin-bottom:14px">
 <b>通用思路：</b>①第一击务必命中（命中后敌人短时间无法防御，后续必中）→ ②用浮空技把敌人挑起来（防御加成全失效）→ ③空中用多段高判定招式 → ④热量满立刻按决之技，别等连段断。<br>
@@ -1124,10 +1110,14 @@ with open(os.path.join(OUT_DIR, "北欧女神2_技能习得表.csv"), "w", encod
 # 主角团招式表 CSV
 with open(os.path.join(OUT_DIR, "北欧女神2_主角团招式表.csv"), "w", encoding="utf-8-sig", newline="") as f:
     w = csv.writer(f)
-    w.writerow(["角色", "招式(中)", "招式(英)", "AP", "热量×段数", "合计热量", "效果", "附加特性", "用法备注"])
-    for name, moves in [("阿莉夏／瓦尔基里", ALICIA_MOVES), ("蕾娜丝", LENNETH_MOVES),
-                        ("赫尔", HRIST_MOVES), ("布拉姆斯", BRAHMS_MOVES), ("芙蕾", FREYA_MOVES)]:
-        for cn, en, ap, spec, eff, extra, note in moves:
-            w.writerow([name, cn, en, ap, spec, heat_total(spec), eff, extra, note])
+    w.writerow(["角色", "招式(中)", "招式(英)", "AP", "习得Lv", "热量×段数", "合计热量",
+                "效果", "附加特性", "用法备注"])
+    for name, _cls, _tip in PARTY_ORDER:
+        for cn, en, ap, lv, spec, eff, extra, note in _rows(name):
+            w.writerow([name.split("／")[0], cn, en, ap, lv, spec, heat_total(spec),
+                        eff, extra, note])
+        for m in PM.SPELLS.get(name, []):
+            w.writerow([name.split("／")[0], m["cn"], m["en"], m["ap"], m["lv"], "—", "—",
+                        m["eff"], m["extra"], m["note"]])
 
 print("done", os.path.getsize(out_html), "bytes,", len(D), "einherjar")

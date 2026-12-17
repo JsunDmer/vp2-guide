@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -163,8 +164,35 @@ fun PartyDetailScreen(m: PartyMember, onBack: () -> Unit) {
             NoteBox(m.quote)
 
             if (m.moves.isNotEmpty()) {
-                SectionTitle("招式", "MOVES · ${m.moves.size}")
+                SectionTitle("通常技", "MOVES · ${m.moves.size} · 含习得 Lv")
+                Text(
+                    "「SG」＝红莲迷宫（炽天使之门）宝箱技；热量＝决之技槽增加量，" +
+                        "合计越高越早能开决之技。",
+                    color = InkFaint,
+                    fontSize = 10.5.sp,
+                    lineHeight = 15.sp,
+                    modifier = Modifier.padding(top = 2.dp)
+                )
                 m.moves.forEach { mv -> MoveCard(mv, c) }
+            }
+
+            if (m.altMoves.isNotEmpty()) {
+                SectionTitle(m.altTitle, "ALT FORM · ${m.altMoves.size}")
+                if (m.altNote.isNotEmpty()) {
+                    Text(
+                        m.altNote,
+                        color = InkDim,
+                        fontSize = 11.5.sp,
+                        lineHeight = 18.sp,
+                        modifier = Modifier.padding(bottom = 4.dp)
+                    )
+                }
+                m.altMoves.forEach { mv -> MoveCard(mv, c) }
+            }
+
+            if (m.spells.isNotEmpty()) {
+                SectionTitle("菜单魔法", "MAGIC · ${m.spells.size}")
+                m.spells.forEach { mv -> MoveCard(mv, c) }
             }
             Spacer(Modifier.height(28.dp))
         }
@@ -180,13 +208,22 @@ private fun MoveCard(mv: Move, accent: androidx.compose.ui.graphics.Color) {
             if (mv.ap != "—" && mv.ap.isNotEmpty()) Pill("AP ${mv.ap}", Gold)
             Spacer(Modifier.width(5.dp))
             if (mv.heat != "—" && mv.heat.isNotEmpty()) Pill("热量 ${mv.heat}", accent)
+            if (mv.lv.isNotEmpty() && mv.lv != "—") {
+                Pill(if (mv.lv == "SG") "SG 宝箱" else "Lv ${mv.lv}", InkDim)
+            }
         }
-        if (mv.en.isNotEmpty() && mv.en != "—") {
-            Text(mv.en, color = InkFaint, fontSize = 10.5.sp)
+        // 日文原名与英文名并列在一行：中文为主，细节可回溯原文
+        val aliases = listOf(mv.jp, mv.en).filter { it.isNotEmpty() && it != "—" && it != mv.cn }
+        if (aliases.isNotEmpty()) {
+            Text(aliases.joinToString("　·　"), color = InkFaint, fontSize = 10.sp)
         }
         Row(modifier = Modifier.padding(top = 5.dp)) {
             if (mv.spec.isNotEmpty() && mv.spec != "—") {
                 Text("热量×段数 ${mv.spec}", color = InkDim, fontSize = 11.5.sp)
+                Spacer(Modifier.width(12.dp))
+            }
+            if (mv.elem.isNotEmpty() && mv.elem != "—") {
+                Text(mv.elem + "属性", color = elementTint(mv.elem), fontSize = 11.5.sp)
                 Spacer(Modifier.width(12.dp))
             }
             if (mv.eff.isNotEmpty() && mv.eff != "—") {
@@ -202,4 +239,15 @@ private fun MoveCard(mv: Move, accent: androidx.compose.ui.graphics.Color) {
                 modifier = Modifier.padding(top = 3.dp))
         }
     }
+}
+
+/** 招式属性配色：与敌人图鉴的弱点色同一套，方便眼熟 */
+private fun elementTint(e: String): Color = when {
+    e.contains("炎") -> Color(0xFFFF8F6B)
+    e.contains("氷") -> Color(0xFF8FD0FF)
+    e.contains("雷") -> Color(0xFFFFD479)
+    e.contains("土") -> Color(0xFFA9E08A)
+    e.contains("聖") -> Color(0xFFE8EEF8)
+    e.contains("闇") -> Color(0xFFC7A6FF)
+    else -> InkSub
 }

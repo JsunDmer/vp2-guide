@@ -16,7 +16,7 @@
 ## 2. 数据流
 
 ```
-tools/build.py                 ← 资料唯一数据源（Python：英灵表 D、各角色招式表 *_MOVES、指南文本）
+tools/build.py                 ← 资料数据源（Python：英灵表 D、指南文本）；主角团招式在 tools/party_moves.py
         │  import
         ▼
 tools/export_app_data.py       ← 转成 Android 友好的 JSON（缩进 1，UTF-8 不转义中文）
@@ -47,8 +47,8 @@ MainActivity.kt（Tab 容器 + 详情页状态）
 | 类 | 用途 | 关键字段 |
 | --- | --- | --- |
 | `Einherjar` | 英灵/战魂 | `id, cn/en/jp, cls, dungeon, relic, prob, years, skill, resist, gm, after, itemA/B/C, conv, note` |
-| `Move` | 招式 | `cn/en, ap, spec`（热量×段数原文，如 `5×3`）, `heat`（合计热量）, `eff`（浮空/击倒）, `extra`（附加效果）, `note` |
-| `PartyMember` | 主角团 | `cn/en, cls, join, leave, sc`（Soul Crush）, `note, quote, moves` |
+| `Move` | 招式 | `cn / jp / en`（中文为主，日文原名与英文名并列）, `ap`, `lv`（习得 Lv，`SG`＝红莲迷宫宝箱技）, `spec`（热量×段数原文，如 `5×3`）, `heat`（合计热量）, `elem`（自带属性）, `eff`（浮空/击倒/石化…）, `extra`（附加效果）, `note`, `kind`（`通常技`／`菜单魔法`／`大魔法`） |
+| `PartyMember` | 主角团 | `cn/en, cls, join, leave, sc`（Soul Crush）, `note, quote, moves`（通常技 9～10 条）, `spells`（菜单魔法／大魔法，仅阿莉夏 3／鲁法斯 6／雷扎德 15／蕾娜丝 10）, `altTitle / altNote / altMoves`（变身形态，目前只有阿莉夏的「真·瓦尔基里」10 条） |
 | `Reward` | 离队奖励 | `char, whenText, lv, item, spec` |
 | `EquipItem` / `EquipCat` / `EquipDoc` | 装备图鉴 | `EquipItem`：`cat, jp, cn, rune, stats, eff, get`；`EquipCat`：`key, name, sub, note, rune` |
 | `Skill` / `SkillType` / `SkillDoc` | 技能 | `Skill`：`type(St/At/De/Cr/Re), jp, cn, cp, ch, color, runes, eff, tip`；`SkillDoc` 另带 `cp`（CP 上限表）与 `system`（系统说明）两组 k/v |
@@ -115,7 +115,7 @@ Line #2A3550   InkMain #E8EEF8  InkSub #C6D2E6  InkDim #93A1BD   InkFaint #6E7C9
 
 **三个 Screen 文件** — 都是「接收数据 → 渲染」，不自己取数据：
 
-- `RoleScreen.kt`：`RoleScreen(tab, onTab, einherjar, party, onSelectEin, onSelectParty)` — 「角色」Tab 的外壳：自己画页头 + 三个内部分栏（英灵 / 主角团 / 招式），子列表用 `embedded = true` 关掉各自的页头。`MoveLibraryScreen(party, einherjar)` 是招式表，内部再分两套：**主角团**（按角色分段，每人专属 Soul Crush）与**英灵通常技**（职业 Chip → 角色 Chip 两级筛选，「全部」时用 `LinkedHashMap` 按招式名聚合出该职业总表，`lrnSummary()` 把「习得者 N / Lv 区间 / SG 人数」压成一行）。`AtkMoveRow` 渲染单招（英文名 + 属性 Pill + AP + 段数，次行日文原名／中文直译／习得 Lv）。
+- `RoleScreen.kt`：`RoleScreen(tab, onTab, einherjar, party, onSelectEin, onSelectParty)` — 「角色」Tab 的外壳：自己画页头 + 三个内部分栏（英灵 / 主角团 / 招式），子列表用 `embedded = true` 关掉各自的页头。`MoveLibraryScreen(party, einherjar)` 是招式表，内部再分两套：**主角团**（按角色分段，每人专属 Soul Crush；通常技、变身形态与菜单魔法合成一个可搜索清单，标题注明各表条数）与**英灵通常技**（职业 Chip → 角色 Chip 两级筛选，「全部」时用 `LinkedHashMap` 按招式名聚合出该职业总表，`lrnSummary()` 把「习得者 N / Lv 区间 / SG 人数」压成一行）。`AtkMoveRow` 渲染单招（英文名 + 属性 Pill + AP + 段数，次行日文原名／中文直译／习得 Lv）。
 - `GearScreen.kt`：`GearScreen(equip, skills, tab, onTab)` — 「装备」Tab 外壳，Chip 切换 `EquipScreen` / `SkillScreen`（两者都支持 `embedded` 以复用同一份实现）。
 - `EinherjarScreen.kt`：`EinherjarListScreen(list, onSelect, embedded)` 里用 `remember` 保存 `query` 与 `cls`，本地过滤（中/英/日/迷宫四路匹配 + 职业精确匹配）；`EinherjarDetailScreen(e, onBack)` 四段：基本资料 / 通常技（按 `lv` 升序，含 AP・段数・属性，末尾一行说明「按职业通用」）/ 解放回馈 / 点评。
 - `PartyScreen.kt`：`PartyListScreen(members, onSelect, embedded)`（离队奖励已并进 `PartyMember.rewards`，列表只显示一个 Lv 标记，详情页单独一段） 一个 LazyColumn 里混排成员卡和离队奖励卡；`PartyDetailScreen(m, onBack)` 渲染档案 + 招式卡列表。
@@ -219,7 +219,7 @@ var partyDetail by remember { mutableStateOf<PartyMember?>(null) }
 | 想做的事 | 改哪里 |
 | --- | --- |
 | 补一条英灵 / 改点评 | `tools/build.py` 的 `D` → 跑 `tools/export_app_data.py` |
-| 补某主角的招式 | `tools/build.py` 的对应 `*_MOVES` → 同上 |
+| 加/改主角招式 | `tools/party_moves.py`（`MOVES` 通常技 / `SPELLS` 菜单魔法 / `ALT` 变身形态；导出一句话 `python3 tools/export_app_data.py`） |
 | 加装备 / 改装备 | `tools/gear_weapons.py`、`gear_armor.py`、`accessory_data.py`（一行一件元组） |
 | 加技能 | `tools/skill_data.py` 的 `SKILLS`（一行一个元组） |
 | 加封印石 | `tools/sealstone_data.py` 的 `STONES`（一行一颗；新迷宫自动出现在筛选里，也会自动挂到迷宫 Tab） |

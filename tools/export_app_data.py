@@ -50,78 +50,94 @@ members = [
      "sc": "Nibelung Valesti One（8 段／热量 +52，第 1～4 章）→ Two（8 段／+58，第 5 章中段起）",
      "note": "输出中等，但功能无可替代：唯一能物质化英灵、唯一会用光子的人。最终形态「真·瓦尔基里」的 Nibelung Valesti Three（9 段／+64）无论排在连锁第几位都能把热量补回 100，是本作最强决之技。",
      "quote": "探索时把敌人结晶化后交换位置，可以当二段跳用，很多宝箱只能这样拿。",
-     "moves": mv(B.ALICIA_MOVES)},
+     "moves": []},          # 招式统一由 party_moves.py 装配
     {"cn": "鲁法斯", "en": "Rufus", "cls": "弓战士（弓）",
      "join": "第 1 章　港町佐鲁迪（Lv1，短弓／皮甲／皮手套，无初始技能）", "leave": "不离队",
      "sc": "Blinding Blaze One（12 段／+66）→ Two（18 段／+76，第 5 章中段起）",
      "note": "公认本篇最强弓手。招式习得顺序极顺，18 段决之技＋高热量回复是无限连段的核心；唯一缺点是 Lv1 起步。",
      "quote": "半精灵，靠米德加德之戒不老不死——奥丁留着他只是为了当备用肉体。",
-     "moves": [
-         {"cn": "Absolute Wave", "en": "Absolute Wave", "ap": "—", "spec": "多段", "heat": "—", "eff": "—", "extra": "—", "note": "主力多段招式"},
-         {"cn": "Thunder Fall", "en": "Thunder Fall", "ap": "8", "spec": "3 段", "heat": "—", "eff": "—", "extra": "雷属性", "note": "命中可回复 AP，是他能打长连段的根本原因"},
-         {"cn": "Thunder Break", "en": "Thunder Break", "ap": "9", "spec": "2 段", "heat": "—", "eff": "—", "extra": "雷属性", "note": "收尾用"},
-     ]},
+     "moves": []},
     {"cn": "迪兰", "en": "Dylan", "cls": "重战士（大剑）",
      "join": "第 1 章　王家地下道（物质化）", "leave": "第 5 章　与赫尔之战后",
      "sc": "Violent Rage（6 段／+28）",
      "note": "前期会被英灵重战士压过，但高等级后是伤害最高的重战士。红莲迷宫再加入时等级＝离队时等级，提前练高他就是提前拿到最强重战。",
      "quote": "生前是 150 年前迪潘的重战士，对迪潘的忠诚近乎顽固；体内寄宿不死王布拉姆斯。",
-     "moves": [
-         {"cn": "High End Spark", "en": "High End Spark", "ap": "—", "spec": "—", "heat": "—", "eff": "—", "extra": "破部位时 Break 概率 +40%", "note": "开局破部位、提前进 Break Mode 的关键"},
-         {"cn": "Killing Thorn", "en": "Killing Thorn", "ap": "—", "spec": "极多段", "heat": "—", "eff": "—", "extra": "—", "note": "全游戏伤害倍率最高的招式之一，可配 Tyrfing 再强化"},
-     ]},
+     "moves": []},
     {"cn": "雷欧娜", "en": "Leone", "cls": "轻战士（剑）",
      "join": "第 3 章　塞尔德贝鲁克山岳遗迹", "leave": "第 3 章末（奉龙殿之后）",
      "sc": "Sublime Horn（16 段／+52）",
-     "note": "段数不错、起手很稳，但成长天花板低于塞蕾斯等英灵。真正价值在离队奖励——务必在第 3 章末前拉到 Lv40。",
+     "note": "10 招里 4 招 Lv1 就有（落日余晖／突进步／伏地斩／奇袭投掷），前期即战；但成长天花板低于塞蕾斯等英灵。真正价值在离队奖励——务必在第 3 章末前拉到 Lv40。",
      "quote": "真身是女武神赫尔，受奥丁之命跟踪希尔梅利亚找龙之宝珠。",
-     "moves": [
-         {"cn": "（未收录完整招式表）", "en": "—", "ap": "—", "spec": "—", "heat": "—", "eff": "—", "extra": "初始技能：紫炎石增量（Spirit Control）", "note": "以 16 段决之技为主力"},
-     ]},
+     "moves": []},
     {"cn": "亚琉哲", "en": "Arngrim", "cls": "重战士（大剑）",
      "join": "第 3 章　山岳遗迹 → 第 5 章末瓦尔哈拉再登场", "leave": "第 3 章末（红莲迷宫第 8 层可再加入）",
      "sc": "Final Blast（12 段／+46）",
      "note": "所有重战士中攻击成长最高，决之技也是重战士最强，适合决之技连携打法；单发倍率不如迪兰。离队前请练到 Lv40 拿 Bahamut Tear。",
      "quote": "Wild Break 对巨魔系特别有效，巨魔难打的时期几乎是解场神器。",
-     "moves": [
-         {"cn": "High Wind", "en": "High Wind", "ap": "—", "spec": "—", "heat": "—", "eff": "—", "extra": "沿用自 VP1", "note": "—"},
-         {"cn": "Wild Break", "en": "Wild Break", "ap": "—", "spec": "—", "heat": "—", "eff": "—", "extra": "巨魔系特效", "note": "中期解场核心"},
-         {"cn": "Surging Rush", "en": "Surging Rush", "ap": "—", "spec": "—", "heat": "—", "eff": "—", "extra": "本作新增", "note": "—"},
-     ]},
+     "moves": []},
     {"cn": "雷扎德·瓦雷斯", "en": "Lezard Valeth", "cls": "魔术师（杖）",
      "join": "第 2 章　迪潘城脱出时", "leave": "第 5 章（与迪兰同时）",
      "sc": "Animate Earth（炎属性・5 段／+35）",
-     "note": "菜单魔法数量偏少，本篇只能算过渡法师；但离队奖励（贤者之石碎片／何蒙库鲁斯之种）非常实用，值得练到 Lv45。",
+     "note": "魔术师里菜单魔法最全（15 条：四属性范围＋强化＋即死＋全能力削弱），本篇唯一的成体系法师；离队奖励（贤者之石碎片／何蒙库鲁斯之种）也实用，值得练到 Lv45。",
      "quote": "本作登场的雷扎德来自未来，目的自始至终只有一个——蕾娜斯。",
-     "moves": [
-         {"cn": "Storm Thunder", "en": "Storm Thunder", "ap": "—", "spec": "—", "heat": "—", "eff": "—", "extra": "雷系魔法", "note": "对飞行系敌人（如飞龙）很好用"},
-         {"cn": "Animate Earth", "en": "Animate Earth", "ap": "—", "spec": "5 段", "heat": "35", "eff": "—", "extra": "火属性大魔法／决之技", "note": "早期就能清场"},
-     ]},
+     "moves": []},
     {"cn": "布拉姆斯", "en": "Brahms", "cls": "特殊（不死王）",
      "join": "第 5 章　由迪兰体内现身", "leave": "剧情后离队（红莲迷宫可再加入）",
      "sc": "Bloody Curse（21 段／+58）",
      "note": "全部招式以定点攻击为核心，「打上」特性极强，是唯一能把敌人稳定挑空反复追击的角色；出招普遍偏慢，按键不要连打。",
      "quote": "血雨是特殊攻击（暗属性魔法），伤害只吃 MAG 与等级——给他堆 MAG 比堆 ATK 更划算。",
-     "moves": mv(B.BRAHMS_MOVES)},
+     "moves": []},
     {"cn": "赫尔（阿莉）", "en": "Hrist", "cls": "枪兵（长枪）",
      "join": "第 6 章　雷扎德之塔（临时）", "leave": "打倒雷扎德后（红莲迷宫第 7 层可再加入）",
      "sc": "Nibelung Valesti Two（8 段／+58）",
      "note": "唯一的枪兵，武器很长但只有枪尖有判定，敌人贴太近会打空。全角色 AGL 最高，闪避最优秀。",
      "quote": "浮空与吹飞招式多，所以「原力吸引」是必备的补救手段。",
-     "moves": mv(B.HRIST_MOVES)},
+     "moves": []},
     {"cn": "芙蕾", "en": "Freya", "cls": "特殊（战斗女神）",
      "join": "红莲迷宫（击破后加入）", "leave": "—",
      "sc": "Ether Strike（20 段／+46）",
      "note": "强不在单招伤害，而在「莫比乌斯滑行」几乎能接上任何招式的连协性，被公认为连击最强角色。",
-     "quote": "「天罚」AP 42、合计 140 点热量，是全游戏最贵的普通招式。",
-     "moves": mv(B.FREYA_MOVES)},
+     "quote": "「天罚」AP 42、16 段＝合计 160 点热量，是全游戏最贵的普通招式（他站作 14 段／140）。",
+     "moves": []},
     {"cn": "蕾娜丝", "en": "Lenneth", "cls": "轻战士（剑）",
      "join": "红莲迷宫（击败奥丁后三女神分别加入）", "leave": "—",
      "sc": "Nibelung Valesti Two（8 段／+58）",
      "note": "三女神中判定最优秀、出招最快，连段几乎无难点，还自带全部辅助魔法，实用性最高。",
      "quote": "「疾风猛禽」是她的最强招式，判定极高，几乎必定命中。",
-     "moves": mv(B.LENNETH_MOVES)},
+     "moves": []},
 ]
+
+# ── 招式：统一从 party_moves.py 装配 ────────────────────────────
+#   10 人 × 通常技（每人 9~10 招，含习得 Lv / 属性 / 决之技槽增量）
+#   + 菜单魔法·大魔法（阿莉夏 3 / 鲁法斯 6 / 雷扎德 15 / 蕾娜丝 10）
+#   + 阿莉夏的「真·瓦尔基里」形态另存 altMoves（换形态后招式表不一样）
+import party_moves as PM
+
+
+def _pmv(rows):
+    return [{"cn": m["cn"], "jp": m["jp"], "en": m["en"], "ap": m["ap"], "lv": m["lv"],
+             "spec": m["spec"], "heat": m["heat"], "elem": m["elem"], "eff": m["eff"],
+             "extra": m["extra"], "note": m["note"], "kind": m.get("kind", "通常技")}
+            for m in rows]
+
+
+_missing = []
+for _m in members:
+    _rows = PM.moves_for(_m["cn"])
+    if not _rows:
+        _missing.append(_m["cn"])
+        continue
+    _m["moves"] = _pmv(_rows)                       # 通常技（含 SG 宝箱技）
+    _m["spells"] = _pmv(PM.spells_for(_m["cn"]))    # 菜单魔法 / 大魔法（没有就是空表）
+    _alt, _at, _an = PM.alt_moves_for(_m["cn"])
+    if _alt:
+        _m["altTitle"], _m["altNote"], _m["altMoves"] = _at, _an, _pmv(_alt)
+if _missing:
+    raise SystemExit("主角团招式缺数据：" + "、".join(_missing))
+
+_n_move = sum(len(_m["moves"]) for _m in members)
+_n_spell = sum(len(_m["spells"]) for _m in members)
+print("主角团：%d 人 / 通常技 %d 条 / 菜单魔法·大魔法 %d 条" % (len(members), _n_move, _n_spell))
 
 rewards = [
     {"char": "雷欧娜", "when": "第 3 章末", "lv": "Lv35", "item": "裂刀 Farewell", "spec": "ATK210／HIT+30／攻击 3 回／决之技可／决之技伤害 +30%"},

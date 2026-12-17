@@ -85,7 +85,12 @@ data class Move(
     val heat: String = "",
     val eff: String = "",
     val extra: String = "",
-    val note: String = ""
+    val note: String = "",
+    // 以下四个字段是主角团招式补全时加的；英灵招式（AtkMove）走自己的数据类
+    val jp: String = "",           // 日文原名
+    val lv: String = "",           // 习得 Lv；SG ＝ 红莲迷宫（炽天使之门）宝箱技
+    val elem: String = "",         // 自带属性
+    val kind: String = ""          // 通常技 / 菜单魔法 / 大魔法
 ) {
     companion object {
         fun from(o: JSONObject): Move = Move(
@@ -96,7 +101,11 @@ data class Move(
             heat = o.optString("heat"),
             eff = o.optString("eff"),
             extra = o.optString("extra"),
-            note = o.optString("note")
+            note = o.optString("note"),
+            jp = o.optString("jp"),
+            lv = o.optString("lv"),
+            elem = o.optString("elem"),
+            kind = o.optString("kind")
         )
     }
 }
@@ -113,7 +122,13 @@ data class PartyMember(
     val quote: String = "",
     val aka: List<String> = emptyList(),
     val rewards: List<Reward> = emptyList(),
-    val moves: List<Move> = emptyList()
+    val moves: List<Move> = emptyList(),
+    /** 菜单魔法 / 大魔法（只有部分角色有） */
+    val spells: List<Move> = emptyList(),
+    /** 变身形态（目前只有阿莉夏的「真·瓦尔基里」）另存一张表 */
+    val altTitle: String = "",
+    val altNote: String = "",
+    val altMoves: List<Move> = emptyList()
 ) {
     companion object {
         fun from(o: JSONObject): PartyMember = PartyMember(
@@ -127,7 +142,11 @@ data class PartyMember(
             quote = o.optString("quote"),
             aka = DataParser.stringList(o.optJSONArray("aka")),
             rewards = DataParser.rewards(o.optJSONArray("rewards")),
-            moves = DataParser.moves(o.optJSONArray("moves"))
+            moves = DataParser.moves(o.optJSONArray("moves")),
+            spells = DataParser.moves(o.optJSONArray("spells")),
+            altTitle = o.optString("altTitle"),
+            altNote = o.optString("altNote"),
+            altMoves = DataParser.moves(o.optJSONArray("altMoves"))
         )
     }
 }

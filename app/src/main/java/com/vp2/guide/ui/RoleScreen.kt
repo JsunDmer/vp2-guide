@@ -41,7 +41,7 @@ fun RoleScreen(
     onSelectEin: (Einherjar) -> Unit,
     onSelectParty: (PartyMember) -> Unit
 ) {
-    val moveTotal = party.sumOf { it.moves.size }
+    val moveTotal = party.sumOf { it.moves.size + it.spells.size + it.altMoves.size }
     val atkTotal = einherjar.sumOf { it.moves.size }
     Column(modifier = Modifier.fillMaxWidth()) {
         ScreenHeader(
@@ -111,7 +111,7 @@ private fun MoveLibraryScreen(party: List<PartyMember>, einherjar: List<Einherja
                     Chip(text = "全部", selected = who == "全部") { who = "全部" }
                     for (m in party) {
                         val short = m.cn.split("／")[0]
-                        Chip(text = "$short ${m.moves.size}", selected = who == short) { who = short }
+                        Chip(text = "$short ${m.moves.size + m.spells.size + m.altMoves.size}", selected = who == short) { who = short }
                     }
                 }
             }
@@ -119,14 +119,21 @@ private fun MoveLibraryScreen(party: List<PartyMember>, einherjar: List<Einherja
             // ── 主角团招式（按角色分段，每人专属 Soul Crush）──
             val chars = party.filter { who == "全部" || it.cn.startsWith(who) }
             for (m in chars) {
-                val mv = m.moves.filter {
-                    matches(it.cn) || matches(it.en) || matches(it.eff) || matches(it.extra) ||
-                        matches(it.note) || matches(m.cn)
+                // 通常技 + 变身形态 + 菜单魔法 三张表合成一个可搜索清单
+                val all = m.moves + m.altMoves + m.spells
+                val mv = all.filter {
+                    matches(it.cn) || matches(it.jp) || matches(it.en) || matches(it.eff) ||
+                        matches(it.extra) || matches(it.note) || matches(it.elem) || matches(m.cn)
                 }
                 if (mv.isEmpty()) continue
                 item(key = "h_" + m.cn) {
                     val c = classColor(m.cls)
-                    SectionTitle(m.cn.split("／")[0] + "　" + m.cls, "SOUL CRUSH · " + m.sc)
+                    SectionTitle(
+                        m.cn.split("／")[0] + "　" + m.cls,
+                        "SOUL CRUSH · " + m.sc + "　·　通常技 ${m.moves.size}" +
+                            (if (m.altMoves.isEmpty()) "" else " ＋变身 ${m.altMoves.size}") +
+                            (if (m.spells.isEmpty()) "" else " ／魔法 ${m.spells.size}")
+                    )
                     Column(modifier = Modifier.padding(horizontal = 14.dp)) {
                         for (x in mv) MoveRow(x, c)
                     }
@@ -316,25 +323,41 @@ private val CLASSES = listOf("轻战士", "重战士", "弓战士", "魔术师")
 private fun MoveRow(mv: Move, accent: androidx.compose.ui.graphics.Color) {
     Column(modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = mv.en.ifBlank { mv.cn },
-                color = InkMain,
-                fontSize = 12.5.sp,
-                fontWeight = FontWeight.Medium,
-                modifier = Modifier.weight(1f)
-            )
+            Column(modifier = Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = mv.cn.ifBlank { mv.en },
+                        color = InkMain,
+                        fontSize = 12.5.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                    if (mv.kind.isNotBlank() && mv.kind != "通常技") {
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Pill(mv.kind, InkDim)
+                    }
+                }
+                // 日文原名 / 英文名并列：中文为主，细节可回溯原文
+                val sub = listOf(mv.jp, mv.en).filter { it.isNotBlank() && it != "—" && it != mv.cn }
+                if (sub.isNotEmpty()) {
+                    Text(sub.joinToString("　·　"), color = InkFaint, fontSize = 9.5.sp)
+                }
+            }
+            if (mv.lv.isNotBlank() && mv.lv != "—") {
+                Text(if (mv.lv == "SG") "SG" else "Lv ${mv.lv}",
+                    color = InkDim, fontSize = 10.sp)
+                Spacer(modifier = Modifier.width(8.dp))
+            }
             if (mv.ap.isNotBlank() && mv.ap != "—") {
                 Text("AP ${mv.ap}", color = Gold.copy(alpha = 0.85f), fontSize = 10.5.sp)
                 Spacer(modifier = Modifier.width(8.dp))
             }
-            Text(mv.spec, color = accent, fontSize = 10.5.sp)
+            if (mv.spec.isNotBlank() && mv.spec != "—") {
+                Text(mv.spec, color = accent, fontSize = 10.5.sp)
+            }
             if (mv.heat.isNotBlank() && mv.heat != "—") {
                 Spacer(modifier = Modifier.width(8.dp))
                 Text("热量 ${mv.heat}", color = InkFaint, fontSize = 10.sp)
             }
-        }
-        if (mv.cn.isNotBlank() && mv.cn != mv.en) {
-            Text("旧译 " + mv.cn, color = InkFaint, fontSize = 10.sp)
         }
         if (mv.eff.isNotBlank() && mv.eff != "—") {
             Text(mv.eff, color = InkSub, fontSize = 11.sp, lineHeight = 15.sp)

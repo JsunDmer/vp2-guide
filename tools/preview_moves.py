@@ -111,7 +111,8 @@ def main():
     right_rows = "".join(detail_row(m, c2) for m in me["moves"])
 
     total_atk = sum(len(e["moves"]) for e in eh)
-    total_party = sum(len(m.get("moves") or []) for m in party)
+    total_party = sum(len(m.get("moves") or []) + len(m.get("spells") or [])
+                       + len(m.get("altMoves") or []) for m in party)
     kinds = len({m["jp"] for e in eh for m in e["moves"]})
 
     doc = """<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
