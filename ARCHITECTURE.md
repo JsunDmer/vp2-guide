@@ -52,7 +52,7 @@ MainActivity.kt（Tab 容器 + 详情页状态）
 | `Reward` | 离队奖励 | `char, whenText, lv, item, spec` |
 | `EquipItem` / `EquipCat` / `EquipDoc` | 装备图鉴 | `EquipItem`：`cat, jp, cn, rune, stats, eff, get`；`EquipCat`：`key, name, sub, note, rune` |
 | `Skill` / `SkillType` / `SkillDoc` | 技能 | `Skill`：`type(St/At/De/Cr/Re), jp, cn, cp, ch, color, runes, eff, tip`；`SkillDoc` 另带 `cp`（CP 上限表）与 `system`（系统说明）两组 k/v |
-| `Dungeon` / `DungeonDoc` | 迷宫 | `Dungeon`：`jp, cn, ch, kind(town/dg/sg), shop, verified, boss, chests[], chestsCn[], enemies[], tips[], stones[], einherjar[]`（`verified=false` 表示该迷宫的敌人表/宝箱清单尚未核对，UI 只渲染已证信息并显示「待核」说明）；`enemies` 是 `DungeonEnemy(name, nameCn, hp, weak, la, laCn, drop, dropCn, exp, oth)`（la＝部位破坏/最后一击掉落；`*Cn` 为空时 UI 自动回退到日文原名），`stones`/`einherjar` 是精简投影（只留展示需要的字段，详情仍去对应 Tab 看） |
+| `Dungeon` / `DungeonDoc` | 迷宫 | `Dungeon`：`jp, cn, ch, kind(town/dg/sg), shop, verified, boss, bossJp, chests[], chestsCn[], enemies[], tips[], stones[], einherjar[]`（`verified=false` 表示该迷宫的敌人表/宝箱清单尚未核对，UI 只渲染已证信息并显示「待核」说明）；`enemies` 是 `DungeonEnemy(name, nameCn, hp, weak, la, laCn, drop, dropCn, exp, oth)`（la＝部位破坏/最后一击掉落；`*Cn` 为空时 UI 自动回退到日文原名），`stones`/`einherjar` 是精简投影（只留展示需要的字段，详情仍去对应 Tab 看） |
 | `Enemy` / `EnemyDoc` | 敌人图鉴 | `Enemy`：`name, nameCn, hp, weak, la, laCn, drop, dropCn, exp, oth, dungeons[], chapters[]`（`*Cn` 由 `tools/enemy_cn.py` 在导出时算好，装备类复用 `equipment.json` 汉化译名，敌名/素材为直译）——由 `dungeons.json` 聚合去重而来（同一敌人在多个迷宫出现只算一条，`dungeons` 记出没地） |
 | `SealStone` / `StoneDoc` | 封印石 | `SealStone`：`jp, cn, cost, origin, tag, eff, tip`；`StoneDoc` 另带 `origins`（14 个迷宫，做筛选）与 `system`（机制 k/v） |
 | `Section` + `Block` | 指南章节 | `key, group("combat"/"system"), title, sub, blocks` |
@@ -122,7 +122,7 @@ Line #2A3550   InkMain #E8EEF8  InkSub #C6D2E6  InkDim #93A1BD   InkFaint #6E7C9
 - `EquipScreen.kt`：`EquipScreen(doc)` — 分类 Chip（12 类，Chip 颜色取自分类的符文色）+ 全文搜索（名称/效果/入手地点）；卡片显示中文名 + 日文原名 + 符文 Pill + 面板 + 效果 + 入手途径。`runeColor()` 把符文色映射成颜色（赤/青/緑/无色），技能页复用了它。
 - `SkillScreen.kt`：`SkillScreen(doc)` — 顶部系统说明（7 条 k/v）+ CP 上限表 + 类型 Chip 筛选 + 技能卡（CP、可习得章节、符文组合、效果、实战 tip）。
 - `EnemyScreen.kt`：`EnemyScreen(doc)` — 弱点 Chip（6 属性 + 全部）+「只看有 LA 掉落」开关 + 六路搜索（敌名 / LA / 掉落 的中文与日文都能命中 / 迷宫）；标题两行（中文大字 + 日文原名小字），LA 与掉落同样「中文 + 原名」；有 LA 的敌人名与边框用金色，属性按元素配色。
-- `DungeonScreen.kt`：`DungeonScreen(doc)` — 章节 Chip（全部 / 第 1~6 章 / 炽天使之门，带数量）+ 全文搜索（地点、Boss、宝箱、敌人名与掉落、封印石、英灵、攻略要点六路匹配）+ 单开手风琴卡片：折叠态只显示一行摘要（Boss / 宝箱 N / 敌人 N / 石 N / 英 N），展开后渲染 Boss 行、攻略要点、关键宝箱、敌人表（HP／弱点／掉落，含「唯一」标记加粗）、本迷宫封印石、可招战魂（职业配色）。章节色 `chapterColor()` 逐章递进，SG 用橙红。
+- `DungeonScreen.kt`：`DungeonScreen(doc)` — 章节 Chip（全部 / 第 1~6 章 / 炽天使之门，带数量）+ 全文搜索（地点、Boss、宝箱、敌人名与掉落、封印石、英灵、攻略要点六路匹配）+ 单开手风琴卡片：折叠态只显示一行摘要（Boss / 宝箱 N / 敌人 N / 石 N / 英 N），展开后只渲染中文：Boss 行、攻略要点、关键宝箱、敌人表（HP／弱点／掉落，含「唯一」标记加粗）、本迷宫封印石、可招战魂（职业配色）。章节色 `chapterColor()` 逐章递进，SG 用橙红。日文原名不再显示：地点的 `jp`、封印石的 `jp`、敌人的日文名与日文掉落都只留在数据里供搜索；Boss、攻略要点、宝箱、弱点的中文由 `tools/dungeon_cn.py` 与 `tools/chest_cn.py` 在导出时生成）。
 - `StoneScreen.kt`：`StoneScreen(doc)` — 顶部「图鉴 / 机制」两个 Chip 切换视图；图鉴按 14 个迷宫筛选 + 全文搜索，卡片显示 COST（按档位配色：<1000 绿、<4000 蓝、<20000 金、≥20000 橙）、效果栏短标、原产地、三档效果与实战建议。
 - `GuideScreen.kt`：`GuideScreen(title, sub, sections, tabs, tabIndex, onTab)`——后三个参数可选（默认空），传入时在页头下方渲染一排 Chip 做内部分栏，「指南」Tab 就靠它在「战斗与连段 / 系统机制」之间切换而不再占用底部导航。 + `RenderBlock(b)` 把四种 `Block` 落到四种排版（表格类块渲染成「首列加粗 + 其余为 InfoRow」的卡片式表格，窄屏不横向滚动）。
 

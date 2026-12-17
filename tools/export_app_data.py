@@ -350,6 +350,7 @@ for _e in einherjar:
 
 import enemy_cn as _ecn   # 敌人名 / 掉落物的中文直译参考
 import chest_cn as _ccn   # 关键宝箱清单的中文化
+import dungeon_cn as _dcn  # 迷宫页的 Boss / 攻略要点 / 弱点中文化
 
 from dungeon_tables import DUNGEON_TABLES
 from dungeon_data import SITE_MAP
@@ -387,21 +388,23 @@ for _jp, _cn, _ch, _kind, _shop, _boss, _chests, _ens, _tips, _al in DUNGEONS:
             if _b not in _rev:
                 _rev.append(_b)
 
-    _tips_out = list(_tips)
+    _tips_out = [_dcn.tip_cn(_t) for _t in _tips]
     if _rev:
-        _tips_out.append("复访 / 二周目变体的 Boss：" + "、".join(_rev) +
+        _tips_out.append("复访 / 二周目变体的 Boss：" + "、".join(_dcn.boss_cn(_b) for _b in _rev) +
                          "（该变体的敌人表与首轮不同，未并入本页数值）")
 
     dungeons.append({
         "jp": _jp, "cn": _cn, "ch": _ch, "kind": _kind, "shop": _shop,
         # 已核＝该地点的敌人表/宝箱清单确实来自站点（城镇本就没有敌人，也算已核）
         "verified": bool(_spec.get("primary")) and (bool(_enemies) or _kind == "town"),
-        "boss": " / ".join(_bosses) if _bosses else _boss,
+        # Boss 名用敌人译名表换成中文；没有译名时保留日文（预检会报出来）
+        "boss": _dcn.boss_line(" / ".join(_bosses) if _bosses else _boss),
+        "bossJp": " / ".join(_bosses) if _bosses else _boss,
         "chests": _items if _items else _chests,
-        # 宝箱的中文版：物品名有译名就换，没有译名的片段保留日文；「…」开头的走法说明不翻
+        # 宝箱的中文版：物品名有译名就换；「…」开头的走法说明用对照译文
         "chestsCn": [_ccn.chest_cn(_c)[0] for _c in (_items if _items else _chests)],
         "enemies": [{"name": e["name"], "cn": _ecn.enemy_cn(e["name"]),
-                     "hp": str(e["hp"]), "weak": e["weak"],
+                     "hp": str(e["hp"]), "weak": _dcn.weak_cn(e["weak"]), "weakJp": e["weak"],
                      "la": e.get("la", ""), "laCn": _ecn.drop_cn(e.get("la", ""))[0],
                      "drop": e.get("drop", ""), "dropCn": _ecn.drop_cn(e.get("drop", ""))[0],
                      "exp": e.get("exp", ""), "oth": e.get("oth", "")} for e in _enemies],
@@ -418,6 +421,7 @@ for _d in dungeons:
         _row = _dex.get(_k)
         if _row is None:
             _row = dict(_e)
+            # 敌人图鉴的属性筛选用的是日文元素名，这里保留一份原文给筛选用
             _row["dungeons"] = []
             _row["chapters"] = []
             _dex[_k] = _row

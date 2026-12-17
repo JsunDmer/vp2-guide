@@ -401,6 +401,35 @@ if os.path.exists(_enemy_json):
     if _miss:
         err(f"[宝箱] {len(_miss)} 条宝箱有未翻译的物品名：{'、'.join(sorted(set(_miss))[:6])}")
 
+    # 迷宫页只显示中文：界面会显示的字段里不许残留日文
+    #   Boss / 攻略要点 / 宝箱中文版 / 敌人弱点 / 封印石与英灵的中文名
+    # 「jp」「*Jp」「chests」是留给搜索用的日文原文，不参与检查
+    # 判定用假名 + 少量日文专用字形（简体中文里不这样写）。
+    # 「枷」在中日文里是同一个字（手枷之戒 / 足枷之戒是简体译名），不能算作日文。
+    _JP = re.compile(r"[\u3040-\u30ff]")
+    _JP_KANJI = "聖闇氷鐘針業鉤歳戦闘読証拠価値図"
+    _shown = []
+    for _d in _dd.get("dungeons", []):
+        _rows = [("Boss", _d.get("boss", ""))]
+        _rows += [("攻略要点", _t) for _t in _d.get("tips", [])]
+        _rows += [("宝箱", _c) for _c in _d.get("chestsCn", [])]
+        for _e in _d.get("enemies", []):
+            # 界面只显示中文，不再回退到日文：中文缺失时界面会留空，所以这里也要报错
+            if not _e.get("cn"):
+                _shown.append("%s「敌人」缺中文名：%s" % (_d.get("cn"), _e.get("name")))
+            for _f, _lab in (("la", "LA"), ("drop", "掉落")):
+                if _e.get(_f) and not _e.get(_f + "Cn"):
+                    _shown.append("%s「敌人」%s 缺中文：%s" % (_d.get("cn"), _lab, _e.get("name")))
+            _rows.append(("弱点", _e.get("weak", "")))
+        _rows += [("封印石", _x.get("cn", "")) for _x in _d.get("stones", [])]
+        for _x in _d.get("einherjar", []):
+            _rows += [("战魂", _x.get(_k, "")) for _k in ("cn", "cls", "relic")]
+        for _label, _text in _rows:
+            if _JP.search(_text) or any(_ch in _JP_KANJI for _ch in _text):
+                _shown.append("%s「%s」%s" % (_d.get("cn"), _label, _text[:24]))
+    if _shown:
+        err(f"[迷宫] 迷宫页有 {len(_shown)} 处显示内容仍是日文：{'；'.join(_shown[:4])}")
+
 # ── 4. 构建配置 ──────────────────────────────────────────
 app_gradle = open(os.path.join(ROOT, "app/build.gradle.kts"), encoding="utf-8").read()
 for key in ("namespace", "compileSdk", "minSdk", "targetSdk", "applicationId"):

@@ -157,23 +157,17 @@ private fun DungeonCard(d: Dungeon, expanded: Boolean, onToggle: () -> Unit) {
                         fontSize = 10.5.sp
                     )
                 }
-                Row(
-                    modifier = Modifier.padding(top = 2.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(d.jp, color = InkFaint, fontSize = 10.5.sp)
-                    if (d.kind != "dg") {
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = "· " + kindLabel(d.kind),
-                            color = InkDim,
-                            fontSize = 10.5.sp
-                        )
-                    }
-                    if (d.shop) {
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text("· 有商店", color = Gold.copy(alpha = 0.85f), fontSize = 10.5.sp)
-                    }
+                // 只显示中文，不再显示地点的日文原名；「城镇 / 隐藏迷宫」「有商店」标签保留
+                val tags = ArrayList<String>(2)
+                if (d.kind != "dg") tags.add(kindLabel(d.kind))
+                if (d.shop) tags.add("有商店")
+                if (tags.isNotEmpty()) {
+                    Text(
+                        text = tags.joinToString(" · "),
+                        color = InkDim,
+                        fontSize = 10.5.sp,
+                        modifier = Modifier.padding(top = 2.dp)
+                    )
                 }
 
                 // 折叠时只给一行摘要，展开时给全部细节
@@ -205,10 +199,7 @@ private fun DungeonCard(d: Dungeon, expanded: Boolean, onToggle: () -> Unit) {
 
                     if (d.chests.isNotEmpty()) {
                         SectionTitle("关键宝箱 / 道具", "ITEMS")
-                        // 有中文版就显示中文（与日文原文逐条对应），没有对应下标时退回日文
-                        for (i in d.chests.indices) {
-                            BulletLine(d.chestsCn.getOrNull(i)?.takeIf { it.isNotBlank() } ?: d.chests[i], accent)
-                        }
+                        for (c in d.chestsCn) BulletLine(c, accent)
                     }
 
                     if (d.enemies.isNotEmpty()) {
@@ -224,14 +215,14 @@ private fun DungeonCard(d: Dungeon, expanded: Boolean, onToggle: () -> Unit) {
                                 modifier = Modifier.fillMaxWidth().padding(vertical = 2.5.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
+                                // 只显示中文名；日文原名不显示（封印石页也以中文为主）
                                 Text(
                                     text = s.cn,
                                     color = InkSub,
                                     fontSize = 12.5.sp,
-                                    modifier = Modifier.width(112.dp)
+                                    modifier = Modifier.weight(1f)
                                 )
-                                Text(s.jp, color = InkFaint, fontSize = 10.5.sp, modifier = Modifier.weight(1f))
-                                Text("${s.cost}", color = Gold.copy(alpha = 0.8f), fontSize = 10.5.sp)
+                                Text("COST ${s.cost}", color = Gold.copy(alpha = 0.8f), fontSize = 10.5.sp)
                             }
                         }
                     }
@@ -311,18 +302,11 @@ private fun EnemyRow(e: DungeonEnemy, accent: Color) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = e.nameCn.ifBlank { e.name },
+                    // 预检保证每只敌人都有中文名；万一缺失就留空，不回退显示日文
+                    text = e.nameCn,
                     color = if (e.la.isNotBlank()) Gold else InkSub,
                     fontSize = 12.sp
                 )
-                if (e.nameCn.isNotBlank()) {
-                    Text(
-                        text = e.name,
-                        color = InkFaint.copy(alpha = 0.85f),
-                        fontSize = 8.5.sp,
-                        lineHeight = 11.sp
-                    )
-                }
             }
             Text(e.hp, color = InkDim, fontSize = 11.sp, modifier = Modifier.width(54.dp))
             Text(
@@ -334,36 +318,20 @@ private fun EnemyRow(e: DungeonEnemy, accent: Color) {
         }
         if (e.la.isNotBlank()) {
             Text(
-                text = "LA " + e.laCn.ifBlank { e.la },
+                text = "LA " + e.laCn,
                 color = Gold.copy(alpha = 0.9f),
                 fontSize = 10.5.sp,
                 lineHeight = 15.sp,
                 modifier = Modifier.padding(top = 1.dp)
             )
-            if (e.laCn.isNotBlank()) {
-                Text(
-                    text = "　　" + e.la,
-                    color = InkFaint.copy(alpha = 0.8f),
-                    fontSize = 8.5.sp,
-                    lineHeight = 12.sp
-                )
-            }
         }
         if (e.drop.isNotBlank()) {
             Text(
-                text = "掉落 " + e.dropCn.ifBlank { e.drop },
+                text = "掉落 " + e.dropCn,
                 color = InkFaint,
                 fontSize = 10.5.sp,
                 lineHeight = 15.sp
             )
-            if (e.dropCn.isNotBlank()) {
-                Text(
-                    text = "　　 " + e.drop,
-                    color = InkFaint.copy(alpha = 0.7f),
-                    fontSize = 8.5.sp,
-                    lineHeight = 12.sp
-                )
-            }
         }
         if (e.exp.isNotBlank() || e.oth.isNotBlank()) {
             Text(
