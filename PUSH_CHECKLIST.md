@@ -38,9 +38,9 @@ git push -u origin main
 
 ## 第 2 步：看 Actions
 
-`Actions → Build APK` 会依次跑：JDK 17 → Android SDK 34 → Gradle 8.7 → **预检** → 还原正式签名 → `assembleDebug` + `assembleRelease` → 上传 artifact。
+`Actions → Build APK` 会依次跑：JDK 17 → Android SDK 34 → Gradle 8.7 → **预检** → 还原正式签名 → `assembleRelease` → 上传 artifact。
 
-- 成功：该次运行页面底部 **Artifacts** 下载 `vp2-guide-apk.zip`，里面 `app-release.apk` 用正式签名，手机上装这一个即可（之后可以直接覆盖升级）。`app-debug.apk` 是 debug 签名，不能覆盖 release 包。仓库没有配置签名 Secret 时，release 包退回 debug 签名，CI 会给出警告。
+- 成功：该次运行页面底部 **Artifacts** 下载 `vp2-guide-apk.zip`，里面只有 `app-release.apk`，用正式签名，装上后以后可以直接覆盖升级。仓库没有配置签名 Secret 时，release 包退回 debug 签名，CI 会给出警告。
 - 失败：点开红色步骤看第一条 `e: ` 开头的报错，整段贴回来即可。
 
 ## 第 3 步：发正式版本（可选）

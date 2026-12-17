@@ -239,4 +239,4 @@ var partyDetail by remember { mutableStateOf<PartyMember?>(null) }
 - Gradle 8.7 / AGP 8.6.1 / Kotlin 2.0.21 / Compose BOM 2024.09.03 / `compileSdk 34`、`minSdk 24`、`targetSdk 34`。
 - `app/build.gradle.kts` 里判断环境变量 `KEYSTORE_FILE`：有则用正式签名，没有则 release 复用 debug 签名，保证 CI 产出的 `app-release.apk` 一定可安装。
 - 正式签名的 keystore 存在仓库 Secret 里（`KEYSTORE_BASE64`、`KEYSTORE_PASSWORD`、`KEY_ALIAS`、`KEY_PASSWORD`），CI 构建前还原并注入上面的环境变量，所以 release 包每次都用同一把密钥签名，可以直接覆盖升级。签名一旦启用就不要更换。
-- CI（`.github/workflows/android.yml`）：`push`/`PR`/手动触发 → 预检 → 还原签名 → 构建 debug+release → 上传 artifact；`v*` tag → 自动创建 GitHub Release 并挂 APK。
+- CI（`.github/workflows/android.yml`）：`push`/`PR`/手动触发 → 预检 → 还原签名 → 构建 release → 上传 artifact；`v*` tag → 自动创建 GitHub Release 并挂 APK。
