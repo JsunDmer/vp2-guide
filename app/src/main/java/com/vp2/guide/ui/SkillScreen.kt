@@ -144,14 +144,11 @@ private fun SkillCard(s: Skill, typeName: String) {
                 Pill("CP ${s.cp}", Gold)
             }
 
-            Row(modifier = Modifier.padding(top = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    "符文 ${s.runes}",
-                    color = runeColor(s.color),
-                    fontSize = 11.sp
-                )
-                Spacer(Modifier.width(10.dp))
-                Text("${s.color}・第 ${s.ch} 章起", color = InkFaint, fontSize = 10.5.sp)
+            Column(modifier = Modifier.padding(top = 5.dp)) {
+                // 符文：每个 token 画成带形状的胶囊（体＝铠甲、炎＝火焰、氷＝雪花…）
+                RuneRow(runes = s.runes, accent = runeColor(s.color))
+                Spacer(Modifier.height(3.dp))
+                Text("${runeDisplayName(s.color)}色・第 ${s.ch} 章起", color = InkFaint, fontSize = 10.5.sp)
             }
 
             Text(

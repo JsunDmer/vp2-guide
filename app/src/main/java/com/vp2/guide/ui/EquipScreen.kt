@@ -111,14 +111,18 @@ fun EquipScreen(doc: EquipDoc, embedded: Boolean = false) {
                 append(cur.name)
                 if (cur.sub.isNotEmpty()) append("　${cur.sub}")
                 if (cur.note.isNotEmpty()) append("　·　${cur.note}")
-                if (cur.rune.isNotEmpty()) append("　·　符文 ${cur.rune}")
             }
-            Text(
-                extra,
-                color = InkFaint,
-                fontSize = 10.5.sp,
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 6.dp)
-            )
+            Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 6.dp)) {
+                Text(extra, color = InkFaint, fontSize = 10.5.sp)
+                // 这一分类的固定符文也用带形状的胶囊画出来（如 剑 = 斩·红）
+                if (cur.rune.isNotEmpty() && cur.rune !in ("任意色", "无色", "素材")) {
+                    Spacer(Modifier.height(3.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("符文 ", color = InkFaint, fontSize = 10.sp)
+                        RuneRow(runes = cur.rune, accent = runeColor(cur.rune))
+                    }
+                }
+            }
         }
 
         if (embedded) {
@@ -169,7 +173,10 @@ private fun EquipCard(e: EquipItem) {
                         }
                     }
                 }
-                if (e.rune.isNotEmpty()) Pill(e.rune, c)
+                if (e.rune.isNotEmpty()) {
+                    // 符文：颜色 / 种类各带一个形状图标（斩＝弯刀弧、穿＝箭穿、治＝十字…）
+                    RuneRow(runes = e.rune, accent = c)
+                }
             }
             if (e.stats.isNotEmpty()) {
                 Text(

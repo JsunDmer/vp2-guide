@@ -277,7 +277,8 @@ decls = {}
 for rel, s in sources.items():
     pkg = re.search(r"^package\s+([\w.]+)", s, re.M)
     pkg = pkg.group(1) if pkg else ""
-    for m in re.finditer(r"^(?:@\w+\s*)?(?:private\s+|internal\s+|public\s+)?(?:data\s+)?(?:class|object|fun|sealed class)\s+([A-Za-z_]\w*)", s, re.M):
+    # 扩展函数「fun DrawScope.xxx(」的接收者前缀不算名字（原正则误把 DrawScope 当函数名，两个文件都写了扩展函数就误报重复）
+    for m in re.finditer(r"^(?:@\w+\s*)?(?:private\s+|internal\s+|public\s+)?(?:data\s+)?(?:class|object|fun|sealed class)\s+(?!.*\.[A-Za-z_])([A-Za-z_]\w*)", s, re.M):
         decls.setdefault((pkg, m.group(1)), []).append(rel)
 for (pkg, name), where in decls.items():
     if len(where) > 1:
@@ -353,6 +354,33 @@ if isinstance(docs.get("equipment.json"), dict):
     _labeled = set(re.findall(r'"([a-z]+)"\s*->\s*"', _shape_src))
     for _sh in sorted({i.get("shape") for i in _eq_items if i.get("shape")} - _labeled):
         err(f"[装备] 形状 {_sh} 在 ShapeIcon.kt 的 shapeLabel 里没有中文名")
+
+# 符文形状：装备 / 技能数据里出现的每个符文 token 都要能在 RuneIcon.kt 里找到图形分支
+_rune_src = sources.get(os.path.join("com/vp2/guide/ui", "RuneIcon.kt"), "")
+_rune_alias = dict(re.findall(r'"([^"]+)"\s*to\s*"([^"]+)"', _rune_src))
+_rune_drawn = set()
+for _ln in re.findall(r'^\s{8}"([^"]+)"(?:,\s*"[^"]+")*\s*->', _rune_src, re.M):
+    pass
+for _m in re.finditer(r'^\s{8}((?:"[^"]+"(?:,\s*)?)+)\s*->', _rune_src, re.M):
+    _rune_drawn.update(re.findall(r'"([^"]+)"', _m.group(1)))
+_rune_missing = set()
+if isinstance(docs.get("equipment.json"), dict):
+    for _it in docs["equipment.json"].get("items", []):
+        for _tok in re.split(r"[·\s]+", _it.get("rune", "") or ""):
+            if _tok:
+                _n = _rune_alias.get(_tok, _tok)
+                if _n not in _rune_drawn:
+                    _rune_missing.add(_tok)
+if isinstance(docs.get("skills.json"), dict):
+    for _sk in docs["skills.json"].get("skills", []):
+        for _tok in (_sk.get("runes", "") or "").split("·"):
+            _tok = _tok.strip()
+            if _tok:
+                _n = _rune_alias.get(_tok, _tok)
+                if _n not in _rune_drawn:
+                    _rune_missing.add(_tok)
+if _rune_missing:
+    err(f"[符文] 有 {len(_rune_missing)} 种符文在 RuneIcon.kt 里没有图形分支：{'、'.join(sorted(_rune_missing))}")
 
 # 物品索引：装备 + 消耗品/素材，掉落和宝箱里的物品名都要能在这里查到（界面点击跳转用）
 if isinstance(docs.get("items.json"), dict):

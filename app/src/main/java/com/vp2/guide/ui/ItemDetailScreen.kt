@@ -70,7 +70,7 @@ fun ItemDetailScreen(
                         Pill(if (entry.kind == "装备") catName(entry.cat) else entry.cat, InkDim)
                         if (entry.kind == "装备" && entry.rune.isNotEmpty()) {
                             Spacer(Modifier.width(6.dp))
-                            Pill(entry.rune, runeColor(entry.rune))
+                            RuneRow(runes = entry.rune, accent = runeColor(entry.rune))
                         }
                     }
                 }
