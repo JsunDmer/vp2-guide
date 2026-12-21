@@ -21,12 +21,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.vp2.guide.data.Dungeon
 import com.vp2.guide.data.Einherjar
 import com.vp2.guide.data.Enemy
 import com.vp2.guide.data.ItemEntry
 import com.vp2.guide.data.PartyMember
 import com.vp2.guide.data.Repo
 import com.vp2.guide.ui.Bg
+import com.vp2.guide.ui.DungeonDetailScreen
 import com.vp2.guide.ui.DungeonScreen
 import com.vp2.guide.ui.EinherjarDetailScreen
 import com.vp2.guide.ui.EnemyDetailScreen
@@ -54,8 +56,9 @@ class MainActivity : ComponentActivity() {
 private val TAB_LABELS = listOf("角色", "装备", "封印石", "迷宫", "敌人", "指南")
 private val TAB_BADGES = listOf("角", "装", "石", "迷", "敌", "指")
 
-/** 详情页栈里的一层：物品（按中文名）或敌人（按中文名） */
+/** 详情页栈里的一层：迷宫（按中文名）、物品（按中文名）或敌人（按中文名） */
 private sealed class Crumb {
+    data class Dun(val cn: String) : Crumb()
     data class Item(val cn: String) : Crumb()
     data class Mob(val name: String) : Crumb()
 }
@@ -82,9 +85,13 @@ private fun AppRoot() {
     val itemList = remember { Repo.items(ctx) }
     val itemMap = remember(itemList) { itemList.associateBy { it.cn } }
     val enemyByName = remember(enemyDoc) { enemyDoc.enemies.associateBy { it.nameCn } }
+    val dungeonByCn = remember(dungeonDoc) { dungeonDoc.dungeons.associateBy { it.cn } }
     // 迷宫 / 敌人页的点击详情：物品详情与敌人详情可互相跳转，栈为空时回到标签页
     var crumbs by remember { mutableStateOf<List<Crumb>>(emptyList()) }
 
+    fun openDungeon(d: Dungeon) {
+        if (dungeonByCn[d.cn] != null) crumbs = crumbs + Crumb.Dun(d.cn)
+    }
     fun openItem(cn: String) {
         if (itemMap[cn] != null) crumbs = crumbs + Crumb.Item(cn)
     }
@@ -135,11 +142,18 @@ private fun AppRoot() {
             val ed = einDetail
             val pd = partyDetail
             val top = crumbs.lastOrNull()
+            val topDun = (top as? Crumb.Dun)?.let { dungeonByCn[it.cn] }
             val topItem = (top as? Crumb.Item)?.let { itemMap[it.cn] }
             val topMob = (top as? Crumb.Mob)?.let { enemyByName[it.name] }
             when {
                 ed != null -> EinherjarDetailScreen(ed) { einDetail = null }
                 pd != null -> PartyDetailScreen(pd) { partyDetail = null }
+                topDun != null -> DungeonDetailScreen(
+                    d = topDun, items = itemMap, enemies = enemyByName,
+                    onEnemy = { openEnemy(it) },
+                    onItem = { openItem(it.cn) },
+                    onBack = { goBack() }
+                )
                 topItem != null -> ItemDetailScreen(
                     entry = topItem, enemies = enemyDoc.enemies, items = itemMap,
                     onEnemy = { openEnemy(it) },
@@ -161,9 +175,8 @@ private fun AppRoot() {
                 tab == 1 -> GearScreen(equipment, skillDoc, gearTab) { gearTab = it }
                 tab == 2 -> StoneScreen(stoneDoc)
                 tab == 3 -> DungeonScreen(
-                    doc = dungeonDoc, items = itemMap, enemies = enemyByName,
-                    onEnemy = { openEnemy(it) },
-                    onItem = { openItem(it.cn) }
+                    doc = dungeonDoc,
+                    onDungeon = { openDungeon(it) }
                 )
                 tab == 4 -> EnemyScreen(
                     doc = enemyDoc, items = itemMap,

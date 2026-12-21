@@ -3,7 +3,6 @@ package com.vp2.guide.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,9 +14,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -57,17 +55,25 @@ private fun kindLabel(kind: String): String = when (kind) {
     else -> "迷宫"
 }
 
+/** 折叠时的摘要：Boss / 宝箱 N / 敌人 N / 封印石 N / 战魂 N */
+private fun summaryBits(d: Dungeon): List<String> {
+    val bits = ArrayList<String>(5)
+    if (d.boss.isNotBlank() && d.boss != "-") bits.add("Boss " + d.boss.substringBefore("（"))
+    if (d.chests.isNotEmpty()) bits.add("宝箱 ${d.chests.size}")
+    if (d.enemies.isNotEmpty()) bits.add("敌人 ${d.enemies.size}")
+    if (d.stones.isNotEmpty()) bits.add("封印石 ${d.stones.size}")
+    if (d.einherjar.isNotEmpty()) bits.add("战魂 ${d.einherjar.size}")
+    return bits
+}
+
+/** 迷宫列表：点卡片进入迷宫详情页（不开下拉手风琴） */
 @Composable
 fun DungeonScreen(
     doc: DungeonDoc,
-    items: Map<String, ItemEntry> = emptyMap(),
-    enemies: Map<String, Enemy> = emptyMap(),      // 敌人图鉴，按中文名索引，用于点名字跳转
-    onEnemy: (Enemy) -> Unit = {},
-    onItem: (ItemEntry) -> Unit = {}
+    onDungeon: (Dungeon) -> Unit = {}
 ) {
     var chFilter by remember { mutableStateOf(-1) }        // -1 = 全部
     var query by remember { mutableStateOf("") }
-    var openKey by remember { mutableStateOf("") }         // 展开中的迷宫 cn
 
     val shown = doc.dungeons.filter { d ->
         (chFilter == -1 || d.ch == chFilter) && (
@@ -126,7 +132,7 @@ fun DungeonScreen(
 
         item {
             Text(
-                text = "共 ${shown.size} 处地点 · 点卡片展开全部细节",
+                text = "共 ${shown.size} 处地点 · 点卡片进入详情",
                 color = InkFaint,
                 fontSize = 11.sp,
                 modifier = Modifier.padding(start = 16.dp, top = 2.dp, bottom = 6.dp)
@@ -134,12 +140,7 @@ fun DungeonScreen(
         }
 
         items(shown, key = { it.cn }) { d ->
-            DungeonCard(
-                d, expanded = openKey == d.cn,
-                items = items, enemies = enemies, onEnemy = onEnemy, onItem = onItem
-            ) {
-                openKey = if (openKey == d.cn) "" else d.cn
-            }
+            DungeonCard(d) { onDungeon(d) }
         }
 
         item { Spacer(modifier = Modifier.height(24.dp)) }
@@ -147,22 +148,14 @@ fun DungeonScreen(
 }
 
 @Composable
-private fun DungeonCard(
-    d: Dungeon,
-    expanded: Boolean,
-    items: Map<String, ItemEntry>,
-    enemies: Map<String, Enemy>,
-    onEnemy: (Enemy) -> Unit,
-    onItem: (ItemEntry) -> Unit,
-    onToggle: () -> Unit
-) {
+private fun DungeonCard(d: Dungeon, onOpen: () -> Unit) {
     val accent = chapterColor(d.ch)
     Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp)) {
-        Panel(accent = if (expanded) accent.copy(alpha = 0.6f) else Line) {
+        Panel(accent = Line) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { onToggle() }
+                    .clickable { onOpen() }
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Pill(text = if (d.ch == 0) "SG" else "CH${d.ch}", color = accent)
@@ -175,9 +168,9 @@ private fun DungeonCard(
                     )
                     Spacer(modifier = Modifier.weight(1f))
                     Text(
-                        text = if (expanded) "收起 −" else "展开 +",
-                        color = InkFaint,
-                        fontSize = 10.5.sp
+                        text = "详情 ›",
+                        color = Gold.copy(alpha = 0.85f),
+                        fontSize = 11.sp
                     )
                 }
                 // 只显示中文，不再显示地点的日文原名；「城镇 / 隐藏迷宫」「有商店」标签保留
@@ -192,114 +185,156 @@ private fun DungeonCard(
                         modifier = Modifier.padding(top = 2.dp)
                     )
                 }
+                val bits = summaryBits(d)
+                if (bits.isNotEmpty()) {
+                    Text(
+                        text = bits.joinToString("　"),
+                        color = InkDim,
+                        fontSize = 10.5.sp,
+                        modifier = Modifier.padding(top = 5.dp)
+                    )
+                }
+            }
+        }
+    }
+}
 
-                // 折叠时只给一行摘要，展开时给全部细节
-                if (!expanded) {
-                    val bits = ArrayList<String>(4)
-                    if (d.boss.isNotBlank() && d.boss != "-") bits.add("Boss " + d.boss.substringBefore("（"))
-                    if (d.chests.isNotEmpty()) bits.add("宝箱 ${d.chests.size}")
-                    if (d.enemies.isNotEmpty()) bits.add("敌人 ${d.enemies.size}")
-                    if (d.stones.isNotEmpty()) bits.add("封印石 ${d.stones.size}")
-                    if (d.einherjar.isNotEmpty()) bits.add("战魂 ${d.einherjar.size}")
-                    if (bits.isNotEmpty()) {
-                        Text(
-                            text = bits.joinToString("　"),
-                            color = InkDim,
-                            fontSize = 10.5.sp,
-                            modifier = Modifier.padding(top = 5.dp)
+/** 迷宫详情页：点列表卡片进来；里面的敌人 / 掉落品 / 宝箱物品可继续点进详情，返回会回到这里 */
+@Composable
+fun DungeonDetailScreen(
+    d: Dungeon,
+    items: Map<String, ItemEntry>,
+    enemies: Map<String, Enemy>,
+    onEnemy: (Enemy) -> Unit,
+    onItem: (ItemEntry) -> Unit,
+    onBack: () -> Unit
+) {
+    val accent = chapterColor(d.ch)
+    Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        BackBar("返回迷宫清单", onBack)
+
+        Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+            // 标题：章节 Pill + 地点名 + 已核/待核
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Pill(text = if (d.ch == 0) "SG" else "CH${d.ch}", color = accent)
+                Spacer(Modifier.width(8.dp))
+                Text(d.cn, color = InkMain, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.width(6.dp))
+                Pill(
+                    text = if (d.verified) "已核" else "待核",
+                    color = if (d.verified) Color(0xFFA9E08A) else InkFaint
+                )
+            }
+            val tags = ArrayList<String>(2)
+            if (d.kind != "dg") tags.add(kindLabel(d.kind))
+            if (d.shop) tags.add("有商店")
+            if (tags.isNotEmpty()) {
+                Text(
+                    text = tags.joinToString(" · "),
+                    color = InkDim,
+                    fontSize = 11.sp,
+                    modifier = Modifier.padding(top = 3.dp)
+                )
+            }
+            val bits = summaryBits(d)
+            if (bits.isNotEmpty()) {
+                Text(
+                    text = bits.joinToString("　"),
+                    color = InkFaint,
+                    fontSize = 10.5.sp,
+                    modifier = Modifier.padding(top = 2.dp)
+                )
+            }
+
+            if (d.boss.isNotBlank() && d.boss != "-") {
+                SectionTitle("Boss", "BOSS")
+                BossRow(d.boss, enemies, onEnemy)
+            }
+
+            if (d.tips.isNotEmpty()) {
+                SectionTitle("攻略要点", "NOTES")
+                for (t in d.tips) BulletLine(t, accent)
+            }
+
+            if (d.chests.isNotEmpty()) {
+                SectionTitle("关键宝箱 / 道具", "ITEMS")
+                for (c in d.chestsCn) {
+                    Row(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+                        Text("·", color = accent.copy(alpha = 0.8f), fontSize = 12.5.sp, modifier = Modifier.width(10.dp))
+                        LinkedItemText(
+                            text = c, items = items, color = InkSub,
+                            fontSize = 12.5.sp, lineHeight = 18.sp, onItem = onItem
                         )
-                    }
-                } else {
-                    // ── 展开详情 ──
-                    if (d.boss.isNotBlank() && d.boss != "-") {
-                        BossRow(d.boss, enemies, onEnemy)
-                    }
-
-                    if (d.tips.isNotEmpty()) {
-                        SectionTitle("攻略要点", "NOTES")
-                        for (t in d.tips) BulletLine(t, accent)
-                    }
-
-                    if (d.chests.isNotEmpty()) {
-                        SectionTitle("关键宝箱 / 道具", "ITEMS")
-                        for (c in d.chestsCn) {
-                            Row(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-                                Text("·", color = accent.copy(alpha = 0.8f), fontSize = 12.5.sp, modifier = Modifier.width(10.dp))
-                                LinkedItemText(
-                                    text = c, items = items, color = InkSub,
-                                    fontSize = 12.5.sp, lineHeight = 18.sp, onItem = onItem
-                                )
-                            }
-                        }
-                    }
-
-                    if (d.enemies.isNotEmpty()) {
-                        SectionTitle("主要敌人", "ENEMY")
-                        EnemyHeader()
-                        for (e in d.enemies) EnemyRow(e, accent, items, enemies, onEnemy, onItem)
-                    }
-
-                    if (d.stones.isNotEmpty()) {
-                        SectionTitle("本迷宫封印石", "SEALSTONE")
-                        for (s in d.stones) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth().padding(vertical = 2.5.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                // 只显示中文名；日文原名不显示（封印石页也以中文为主）
-                                Text(
-                                    text = s.cn,
-                                    color = InkSub,
-                                    fontSize = 12.5.sp,
-                                    modifier = Modifier.weight(1f)
-                                )
-                                Text("COST ${s.cost}", color = Gold.copy(alpha = 0.8f), fontSize = 10.5.sp)
-                            }
-                        }
-                    }
-
-                    if (d.einherjar.isNotEmpty()) {
-                        SectionTitle("可招战魂", "EINHERJAR · 需物质化遗物")
-                        for (e in d.einherjar) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth().padding(vertical = 2.5.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = e.cn,
-                                    color = classColor(e.cls),
-                                    fontSize = 12.5.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    modifier = Modifier.width(96.dp)
-                                )
-                                Text(
-                                    text = e.cls,
-                                    color = InkFaint,
-                                    fontSize = 10.sp,
-                                    modifier = Modifier.width(62.dp)
-                                )
-                                Text(
-                                    text = e.relic,
-                                    color = InkDim,
-                                    fontSize = 10.5.sp,
-                                    modifier = Modifier.weight(1f)
-                                )
-                            }
-                        }
-                    }
-
-                    if (!d.verified) {
-                        NoteBox(
-                            "「待核」= 地点、有无商店、Boss 名、封印石、可招战魂五项已核对；" +
-                                "本处暂时不列敌人 HP 与宝箱清单（尚未抓到该迷宫的敌人表，宁缺勿造）。" +
-                                "攻略要点为机制级整理，具体数值请以游戏内为准。"
-                        )
-                    }
-                    if (d.cn == "炽天使之门") {
-                        NoteBox("中文名为直译参考。各层 Boss 与特殊饰品的触发条件仅作提示，完整清单待补。")
                     }
                 }
             }
+
+            if (d.enemies.isNotEmpty()) {
+                SectionTitle("主要敌人", "ENEMY")
+                EnemyHeader()
+                for (e in d.enemies) EnemyRow(e, accent, items, enemies, onEnemy, onItem)
+            }
+
+            if (d.stones.isNotEmpty()) {
+                SectionTitle("本迷宫封印石", "SEALSTONE")
+                for (s in d.stones) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 2.5.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        // 只显示中文名；日文原名不显示（封印石页也以中文为主）
+                        Text(
+                            text = s.cn,
+                            color = InkSub,
+                            fontSize = 12.5.sp,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Text("COST ${s.cost}", color = Gold.copy(alpha = 0.8f), fontSize = 10.5.sp)
+                    }
+                }
+            }
+
+            if (d.einherjar.isNotEmpty()) {
+                SectionTitle("可招战魂", "EINHERJAR · 需物质化遗物")
+                for (e in d.einherjar) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 2.5.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = e.cn,
+                            color = classColor(e.cls),
+                            fontSize = 12.5.sp,
+                            fontWeight = FontWeight.Medium,
+                            modifier = Modifier.width(96.dp)
+                        )
+                        Text(
+                            text = e.cls,
+                            color = InkFaint,
+                            fontSize = 10.sp,
+                            modifier = Modifier.width(62.dp)
+                        )
+                        Text(
+                            text = e.relic,
+                            color = InkDim,
+                            fontSize = 10.5.sp,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+            }
+
+            if (!d.verified) {
+                NoteBox(
+                    "「待核」= 地点、有无商店、Boss 名、封印石、可招战魂五项已核对；" +
+                        "本处暂时不列敌人 HP 与宝箱清单（尚未抓到该迷宫的敌人表，宁缺勿造）。" +
+                        "攻略要点为机制级整理，具体数值请以游戏内为准。"
+                )
+            }
+            if (d.cn == "炽天使之门") {
+                NoteBox("中文名为直译参考。各层 Boss 与特殊饰品的触发条件仅作提示，完整清单待补。")
+            }
+            Spacer(Modifier.height(28.dp))
         }
     }
 }
@@ -353,17 +388,14 @@ private fun BossRow(boss: String, enemies: Map<String, Enemy>, onEnemy: (Enemy) 
             }
         }
     }
-    Row(modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
-        Text("Boss", color = InkFaint, fontSize = 12.5.sp, modifier = Modifier.width(52.dp))
-        androidx.compose.foundation.text.ClickableText(
-            text = annotated,
-            style = androidx.compose.ui.text.TextStyle(color = InkSub, fontSize = 12.5.sp, lineHeight = 18.sp),
-            onClick = { offset ->
-                val anns = annotated.getStringAnnotations("enemy", offset, offset)
-                anns.firstOrNull()?.let { a -> enemies[a.item]?.let(onEnemy) }
-            }
-        )
-    }
+    androidx.compose.foundation.text.ClickableText(
+        text = annotated,
+        style = androidx.compose.ui.text.TextStyle(color = InkSub, fontSize = 12.5.sp, lineHeight = 18.sp),
+        onClick = { offset ->
+            val anns = annotated.getStringAnnotations("enemy", offset, offset)
+            anns.firstOrNull()?.let { a -> enemies[a.item]?.let(onEnemy) }
+        }
+    )
 }
 
 @Composable

@@ -124,23 +124,26 @@ Line #2A3550   InkMain #E8EEF8  InkSub #C6D2E6  InkDim #93A1BD   InkFaint #6E7C9
 - `EquipScreen.kt`：`EquipScreen(doc)` — 分类 Chip（12 类，Chip 颜色取自分类的符文色）+ 全文搜索（名称/效果/入手地点）；卡片显示中文名 + 日文原名 + 符文 Pill + 面板 + 效果 + 入手途径。`runeColor()` 把符文色映射成颜色（赤/青/緑/无色），技能页复用了它。
 - `SkillScreen.kt`：`SkillScreen(doc)` — 顶部系统说明（7 条 k/v）+ CP 上限表 + 类型 Chip 筛选 + 技能卡（CP、可习得章节、符文组合、效果、实战 tip）。
 - `EnemyScreen.kt`：`EnemyScreen(doc)` — 弱点 Chip（6 属性 + 全部）+「只看有 LA 掉落」开关 + 六路搜索（敌名 / LA / 掉落 的中文与日文都能命中 / 迷宫）；标题两行（中文大字 + 日文原名小字），LA 与掉落同样「中文 + 原名」；有 LA 的敌人名与边框用金色，属性按元素配色。
-- `DungeonScreen.kt`：`DungeonScreen(doc)` — 章节 Chip（全部 / 第 1~6 章 / 炽天使之门，带数量）+ 全文搜索（地点、Boss、宝箱、敌人名与掉落、封印石、英灵、攻略要点六路匹配）+ 单开手风琴卡片：折叠态只显示一行摘要（Boss / 宝箱 N / 敌人 N / 石 N / 英 N），展开后只渲染中文：Boss 行、攻略要点、关键宝箱、敌人表（HP／弱点／掉落，含「唯一」标记加粗）、本迷宫封印石、可招战魂（职业配色）。章节色 `chapterColor()` 逐章递进，SG 用橙红。日文原名不再显示：地点的 `jp`、封印石的 `jp`、敌人的日文名与日文掉落都只留在数据里供搜索；Boss、攻略要点、宝箱、弱点的中文由 `tools/dungeon_cn.py` 与 `tools/chest_cn.py` 在导出时生成）。
+- `DungeonScreen.kt`：`DungeonScreen(doc, onDungeon)` — 章节 Chip（全部 / 第 1~6 章 / 炽天使之门，带数量）+ 全文搜索（地点、Boss、宝箱、敌人名与掉落、封印石、英灵、攻略要点六路匹配）+ 列表卡片（一行摘要：Boss / 宝箱 N / 敌人 N / 石 N / 英 N，点卡片进入详情页，不再手风琴展开）。`DungeonDetailScreen(d, items, enemies, onEnemy, onItem, onBack)` 是迷宫详情页：Boss 行、攻略要点、关键宝箱、敌人表（HP／弱点／掉落）、本迷宫封印石、可招战魂，全部只渲染中文；敌人 / 物品名可点进对应详情，返回回到迷宫详情。章节色 `chapterColor()` 逐章递进，SG 用橙红。日文原名不再显示：地点的 `jp`、封印石的 `jp`、敌人的日文名与日文掉落都只留在数据里供搜索；Boss、攻略要点、宝箱、弱点的中文由 `tools/dungeon_cn.py` 与 `tools/chest_cn.py` 在导出时生成）。
 - `StoneScreen.kt`：`StoneScreen(doc)` — 顶部「图鉴 / 机制」两个 Chip 切换视图；图鉴按 14 个迷宫筛选 + 全文搜索，卡片显示 COST（按档位配色：<1000 绿、<4000 蓝、<20000 金、≥20000 橙）、效果栏短标、原产地、三档效果与实战建议。
 - `GuideScreen.kt`：`GuideScreen(title, sub, sections, tabs, tabIndex, onTab)`——后三个参数可选（默认空），传入时在页头下方渲染一排 Chip 做内部分栏，「指南」Tab 就靠它在「战斗与连段 / 系统机制」之间切换而不再占用底部导航。 + `RenderBlock(b)` 把四种 `Block` 落到四种排版（表格类块渲染成「首列加粗 + 其余为 InfoRow」的卡片式表格，窄屏不横向滚动）。
 
 ### 3.3 容器层 `MainActivity.kt`
 
-一个 `ComponentActivity` + `Scaffold`，底部 4 个 `NavigationBarItem`（英灵 / 主角团 / 招式 / 机制），页面状态只有三个：
+一个 `ComponentActivity` + `Scaffold`，底部 6 个 `NavigationBarItem`（角色 / 装备 / 封印石 / 迷宫 / 敌人 / 指南）。页面状态有：
 
 ```kotlin
 var tab by remember { mutableStateOf(0) }
 var einDetail by remember { mutableStateOf<Einherjar?>(null) }
 var partyDetail by remember { mutableStateOf<PartyMember?>(null) }
+var crumbs by remember { mutableStateOf<List<Crumb>>(emptyList()) }   // 迷宫 / 物品 / 敌人 详情栈
 ```
+
+`crumbs` 的每一层是 `Crumb.Dun(cn)` / `Crumb.Item(cn)` / `Crumb.Mob(nameCn)`：从迷宫列表点进去是 `Dun`，再点敌人或物品压入 `Mob` / `Item`，逐层返回用 `dropLast(1)`。
 
 `when` 决定渲染哪个屏幕（详情优先于 Tab）；`BackHandler` 在详情页时接管系统返回键，先退详情再退出。切换 Tab 会清空详情，符合直觉。
 
-**为什么不用 Navigation-Compose？** 两个详情层级、四个平级 Tab，用导航图反而多一层状态同步风险（尤其底部导航 + 返回栈）；三个 `mutableStateOf` 已经完整表达，也给 CI 少了一个依赖点。
+**为什么不用 Navigation-Compose？** 详情层级靠 `crumbs` 列表就能表达（栈顶决定渲染哪个详情页，返回即 `dropLast(1)`），配 `BackHandler` 接管返回键；用导航图反而多一层状态同步风险（尤其底部导航 + 返回栈），也让 CI 多一个依赖点。
 
 > 注：Compose 状态在进程被系统回收后不保留（配置变化已在 Manifest 用 `configChanges` 兜住）。以「查资料」为主的用法里，退到后台重进回到首页是可接受的取舍。
 
