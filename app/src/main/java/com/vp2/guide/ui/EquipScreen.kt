@@ -115,7 +115,8 @@ fun EquipScreen(doc: EquipDoc, embedded: Boolean = false) {
             Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 6.dp)) {
                 Text(extra, color = InkFaint, fontSize = 10.5.sp)
                 // 这一分类的固定符文也用带形状的胶囊画出来（如 剑 = 斩·红）
-                if (cur.rune.isNotEmpty() && cur.rune !in ("任意色", "无色", "素材")) {
+                // 注：Kotlin 的 `!in` 右边要接集合，不能写成括号元组；这里逐个比较
+                if (cur.rune.isNotEmpty() && cur.rune != "任意色" && cur.rune != "无色" && cur.rune != "素材") {
                     Spacer(Modifier.height(3.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("符文 ", color = InkFaint, fontSize = 10.sp)
