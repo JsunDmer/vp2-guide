@@ -222,6 +222,8 @@ data class EquipItem(
     val jp: String = "",
     val cn: String = "",
     val rune: String = "",
+    // 实物形态（戒指 / 护符吊坠 / 宝珠矿石 …），由 tools/item_shape.py 在导出时生成
+    val shape: String = "",
     val stats: String = "",
     val eff: String = "",
     val get: String = ""
@@ -232,6 +234,7 @@ data class EquipItem(
             jp = o.optString("jp"),
             cn = o.optString("cn"),
             rune = o.optString("rune"),
+            shape = o.optString("shape"),
             stats = o.optString("stats"),
             eff = o.optString("eff"),
             get = o.optString("get")
@@ -468,3 +471,30 @@ data class EnemyDoc(
     val elements: List<String> = emptyList(),
     val enemies: List<Enemy> = emptyList()
 )
+
+/** 物品索引里的一条（装备 + 消耗品/素材），供迷宫页的掉落品 / 宝箱点击后查看 */
+data class ItemEntry(
+    val cn: String = "",
+    val jp: String = "",
+    val cat: String = "",        // 装备分类键（sword / acc …）或 素材 / 药水 / 书卷 / 关键道具 / 招式书
+    val kind: String = "",       // 装备 / 消耗品/素材
+    val shape: String = "",
+    val rune: String = "",
+    val stats: String = "",
+    val eff: String = "",
+    val get: String = ""
+) {
+    companion object {
+        fun from(o: JSONObject): ItemEntry = ItemEntry(
+            cn = o.optString("cn"),
+            jp = o.optString("jp"),
+            cat = o.optString("cat"),
+            kind = o.optString("kind"),
+            shape = o.optString("shape"),
+            rune = o.optString("rune"),
+            stats = o.optString("stats"),
+            eff = o.optString("eff"),
+            get = o.optString("get")
+        )
+    }
+}

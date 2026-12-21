@@ -28,20 +28,25 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vp2.guide.data.Enemy
 import com.vp2.guide.data.EnemyDoc
+import com.vp2.guide.data.ItemEntry
 
 /** 弱点属性配色 */
 private fun elementColor(e: String): Color = when (e) {
-    "炎" -> Color(0xFFFF8F6B)
-    "氷" -> Color(0xFF8FD0FF)
+    "火" -> Color(0xFFFF8F6B)
+    "冰" -> Color(0xFF8FD0FF)
     "雷" -> Color(0xFFFFD479)
     "土" -> Color(0xFFA9E08A)
-    "聖" -> Color(0xFFE8EEF8)
-    "闇" -> Color(0xFFC7A6FF)
+    "圣" -> Color(0xFFE8EEF8)
+    "暗" -> Color(0xFFC7A6FF)
     else -> InkFaint
 }
 
 @Composable
-fun EnemyScreen(doc: EnemyDoc) {
+fun EnemyScreen(
+    doc: EnemyDoc,
+    items: Map<String, ItemEntry> = emptyMap(),
+    onItem: (ItemEntry) -> Unit = {}
+) {
     var query by remember { mutableStateOf("") }
     var elem by remember { mutableStateOf("") }        // "" = 全部
     var laOnly by remember { mutableStateOf(false) }
@@ -98,7 +103,7 @@ fun EnemyScreen(doc: EnemyDoc) {
             )
         }
 
-        items(shown, key = { it.name }) { e -> EnemyCard(e) }
+        items(shown, key = { it.name }) { e -> EnemyCard(e, items, onItem) }
 
         item {
             Text(
@@ -115,7 +120,7 @@ fun EnemyScreen(doc: EnemyDoc) {
 }
 
 @Composable
-private fun EnemyCard(e: Enemy) {
+private fun EnemyCard(e: Enemy, items: Map<String, ItemEntry>, onItem: (ItemEntry) -> Unit) {
     Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 3.dp)) {
         Panel(accent = if (e.la.isNotBlank()) Gold.copy(alpha = 0.45f) else Line) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -157,39 +162,39 @@ private fun EnemyCard(e: Enemy) {
             }
 
             if (e.la.isNotBlank()) {
-                Column(modifier = Modifier.padding(top = 4.dp)) {
-                    Text(
-                        text = "LA " + e.laCn.ifBlank { e.la },
-                        color = Gold.copy(alpha = 0.92f),
-                        fontSize = 11.5.sp,
-                        lineHeight = 16.sp
+                Row(modifier = Modifier.padding(top = 4.dp)) {
+                    Text("LA ", color = Gold.copy(alpha = 0.92f), fontSize = 11.5.sp, lineHeight = 16.sp)
+                    LinkedItemText(
+                        text = e.laCn.ifBlank { e.la },
+                        items = items, color = Gold.copy(alpha = 0.92f),
+                        fontSize = 11.5.sp, lineHeight = 16.sp, onItem = onItem
                     )
-                    if (e.laCn.isNotBlank()) {
-                        Text(
-                            text = "　　" + e.la,
-                            color = InkFaint.copy(alpha = 0.8f),
-                            fontSize = 9.sp,
-                            lineHeight = 12.sp
-                        )
-                    }
+                }
+                if (e.laCn.isNotBlank()) {
+                    Text(
+                        text = "　　" + e.la,
+                        color = InkFaint.copy(alpha = 0.8f),
+                        fontSize = 9.sp,
+                        lineHeight = 12.sp
+                    )
                 }
             }
             if (e.drop.isNotBlank()) {
-                Column(modifier = Modifier.padding(top = 2.dp)) {
-                    Text(
-                        text = "掉落 " + e.dropCn.ifBlank { e.drop },
-                        color = InkFaint,
-                        fontSize = 10.5.sp,
-                        lineHeight = 15.sp
+                Row(modifier = Modifier.padding(top = 2.dp)) {
+                    Text("掉落 ", color = InkFaint, fontSize = 10.5.sp, lineHeight = 15.sp)
+                    LinkedItemText(
+                        text = e.dropCn.ifBlank { e.drop },
+                        items = items, color = InkFaint,
+                        fontSize = 10.5.sp, lineHeight = 15.sp, onItem = onItem
                     )
-                    if (e.dropCn.isNotBlank()) {
-                        Text(
-                            text = "　　 " + e.drop,
-                            color = InkFaint.copy(alpha = 0.7f),
-                            fontSize = 9.sp,
-                            lineHeight = 12.sp
-                        )
-                    }
+                }
+                if (e.dropCn.isNotBlank()) {
+                    Text(
+                        text = "　　 " + e.drop,
+                        color = InkFaint.copy(alpha = 0.7f),
+                        fontSize = 9.sp,
+                        lineHeight = 12.sp
+                    )
                 }
             }
             if (e.dungeons.isNotEmpty()) {

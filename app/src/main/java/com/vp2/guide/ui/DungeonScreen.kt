@@ -27,12 +27,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vp2.guide.data.Dungeon
 import com.vp2.guide.data.DungeonDoc
 import com.vp2.guide.data.DungeonEnemy
+import com.vp2.guide.data.Enemy
+import com.vp2.guide.data.ItemEntry
 
 /** 章节配色：越往后越冷，炽天使之门用红 */
 private fun chapterColor(ch: Int): Color = when (ch) {
@@ -52,7 +58,13 @@ private fun kindLabel(kind: String): String = when (kind) {
 }
 
 @Composable
-fun DungeonScreen(doc: DungeonDoc) {
+fun DungeonScreen(
+    doc: DungeonDoc,
+    items: Map<String, ItemEntry> = emptyMap(),
+    enemies: Map<String, Enemy> = emptyMap(),      // 敌人图鉴，按中文名索引，用于点名字跳转
+    onEnemy: (Enemy) -> Unit = {},
+    onItem: (ItemEntry) -> Unit = {}
+) {
     var chFilter by remember { mutableStateOf(-1) }        // -1 = 全部
     var query by remember { mutableStateOf("") }
     var openKey by remember { mutableStateOf("") }         // 展开中的迷宫 cn
@@ -122,7 +134,10 @@ fun DungeonScreen(doc: DungeonDoc) {
         }
 
         items(shown, key = { it.cn }) { d ->
-            DungeonCard(d, expanded = openKey == d.cn) {
+            DungeonCard(
+                d, expanded = openKey == d.cn,
+                items = items, enemies = enemies, onEnemy = onEnemy, onItem = onItem
+            ) {
                 openKey = if (openKey == d.cn) "" else d.cn
             }
         }
@@ -132,7 +147,15 @@ fun DungeonScreen(doc: DungeonDoc) {
 }
 
 @Composable
-private fun DungeonCard(d: Dungeon, expanded: Boolean, onToggle: () -> Unit) {
+private fun DungeonCard(
+    d: Dungeon,
+    expanded: Boolean,
+    items: Map<String, ItemEntry>,
+    enemies: Map<String, Enemy>,
+    onEnemy: (Enemy) -> Unit,
+    onItem: (ItemEntry) -> Unit,
+    onToggle: () -> Unit
+) {
     val accent = chapterColor(d.ch)
     Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp)) {
         Panel(accent = if (expanded) accent.copy(alpha = 0.6f) else Line) {
@@ -189,7 +212,7 @@ private fun DungeonCard(d: Dungeon, expanded: Boolean, onToggle: () -> Unit) {
                 } else {
                     // ── 展开详情 ──
                     if (d.boss.isNotBlank() && d.boss != "-") {
-                        InfoRow("Boss", d.boss, labelWidth = 52)
+                        BossRow(d.boss, enemies, onEnemy)
                     }
 
                     if (d.tips.isNotEmpty()) {
@@ -199,13 +222,21 @@ private fun DungeonCard(d: Dungeon, expanded: Boolean, onToggle: () -> Unit) {
 
                     if (d.chests.isNotEmpty()) {
                         SectionTitle("关键宝箱 / 道具", "ITEMS")
-                        for (c in d.chestsCn) BulletLine(c, accent)
+                        for (c in d.chestsCn) {
+                            Row(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+                                Text("·", color = accent.copy(alpha = 0.8f), fontSize = 12.5.sp, modifier = Modifier.width(10.dp))
+                                LinkedItemText(
+                                    text = c, items = items, color = InkSub,
+                                    fontSize = 12.5.sp, lineHeight = 18.sp, onItem = onItem
+                                )
+                            }
+                        }
                     }
 
                     if (d.enemies.isNotEmpty()) {
                         SectionTitle("主要敌人", "ENEMY")
                         EnemyHeader()
-                        for (e in d.enemies) EnemyRow(e, accent)
+                        for (e in d.enemies) EnemyRow(e, accent, items, enemies, onEnemy, onItem)
                     }
 
                     if (d.stones.isNotEmpty()) {
@@ -297,15 +328,67 @@ private fun EnemyHeader() {
 }
 
 @Composable
-private fun EnemyRow(e: DungeonEnemy, accent: Color) {
+private fun BossRow(boss: String, enemies: Map<String, Enemy>, onEnemy: (Enemy) -> Unit) {
+    // Boss 行可能带「第四层：」「入口：」前缀、多个名字用 / 或 、 分隔；能对上敌人图鉴的名字可点
+    val annotated = buildAnnotatedString {
+        var i = 0
+        while (i < boss.length) {
+            var hit: Enemy? = null
+            var hitLen = 0
+            // 最长优先匹配敌人中文名
+            for ((name, en) in enemies) {
+                if (name.isNotEmpty() && boss.startsWith(name, i) && name.length > hitLen) {
+                    hit = en; hitLen = name.length
+                }
+            }
+            if (hit != null) {
+                pushStringAnnotation("enemy", hit.cn)
+                withStyle(SpanStyle(color = Gold, textDecoration = TextDecoration.Underline)) {
+                    append(boss.substring(i, i + hitLen))
+                }
+                pop()
+                i += hitLen
+            } else {
+                append(boss[i]); i++
+            }
+        }
+    }
+    Row(modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
+        Text("Boss", color = InkFaint, fontSize = 12.5.sp, modifier = Modifier.width(52.dp))
+        androidx.compose.foundation.text.ClickableText(
+            text = annotated,
+            style = androidx.compose.ui.text.TextStyle(color = InkSub, fontSize = 12.5.sp, lineHeight = 18.sp),
+            onClick = { offset ->
+                val anns = annotated.getStringAnnotations("enemy", offset, offset)
+                anns.firstOrNull()?.let { a -> enemies[a.item]?.let(onEnemy) }
+            }
+        )
+    }
+}
+
+@Composable
+private fun EnemyRow(
+    e: DungeonEnemy,
+    accent: Color,
+    items: Map<String, ItemEntry>,
+    enemies: Map<String, Enemy>,
+    onEnemy: (Enemy) -> Unit,
+    onItem: (ItemEntry) -> Unit
+) {
+    val target = enemies[e.nameCn]
     Column(modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f)) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .clickable(enabled = target != null) { target?.let(onEnemy) }
+            ) {
                 Text(
                     // 预检保证每只敌人都有中文名；万一缺失就留空，不回退显示日文
                     text = e.nameCn,
                     color = if (e.la.isNotBlank()) Gold else InkSub,
-                    fontSize = 12.sp
+                    fontSize = 12.sp,
+                    textDecoration = if (target != null) TextDecoration.Underline else null
                 )
             }
             Text(e.hp, color = InkDim, fontSize = 11.sp, modifier = Modifier.width(54.dp))
@@ -317,21 +400,22 @@ private fun EnemyRow(e: DungeonEnemy, accent: Color) {
             )
         }
         if (e.la.isNotBlank()) {
-            Text(
-                text = "LA " + e.laCn,
-                color = Gold.copy(alpha = 0.9f),
-                fontSize = 10.5.sp,
-                lineHeight = 15.sp,
-                modifier = Modifier.padding(top = 1.dp)
-            )
+            Row(modifier = Modifier.padding(top = 1.dp)) {
+                Text("LA ", color = Gold.copy(alpha = 0.9f), fontSize = 10.5.sp, lineHeight = 15.sp)
+                LinkedItemText(
+                    text = e.laCn, items = items, color = Gold.copy(alpha = 0.9f),
+                    fontSize = 10.5.sp, lineHeight = 15.sp, onItem = onItem
+                )
+            }
         }
         if (e.drop.isNotBlank()) {
-            Text(
-                text = "掉落 " + e.dropCn,
-                color = InkFaint,
-                fontSize = 10.5.sp,
-                lineHeight = 15.sp
-            )
+            Row {
+                Text("掉落 ", color = InkFaint, fontSize = 10.5.sp, lineHeight = 15.sp)
+                LinkedItemText(
+                    text = e.dropCn, items = items, color = InkFaint,
+                    fontSize = 10.5.sp, lineHeight = 15.sp, onItem = onItem
+                )
+            }
         }
         if (e.exp.isNotBlank() || e.oth.isNotBlank()) {
             Text(

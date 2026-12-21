@@ -145,6 +145,13 @@ internal object DataParser {
         return list
     }
 
+    fun itemEntries(arr: JSONArray?): List<ItemEntry> {
+        if (arr == null) return emptyList()
+        val list = ArrayList<ItemEntry>(arr.length())
+        for (i in 0 until arr.length()) list.add(ItemEntry.from(arr.getJSONObject(i)))
+        return list
+    }
+
     fun rewards(arr: JSONArray?): List<Reward> {
         if (arr == null) return emptyList()
         val list = ArrayList<Reward>(arr.length())

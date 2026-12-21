@@ -19,6 +19,7 @@ object Repo {
     private var stoneCache: StoneDoc? = null
     private var dungeonCache: DungeonDoc? = null
     private var enemyCache: EnemyDoc? = null
+    private var itemCache: List<ItemEntry>? = null
 
     private fun text(ctx: Context, name: String): String =
         ctx.assets.open("data/$name").bufferedReader().use { it.readText() }
@@ -116,6 +117,14 @@ object Repo {
         )
         enemyCache = doc
         return doc
+    }
+
+    fun items(ctx: Context): List<ItemEntry> {
+        itemCache?.let { return it }
+        val o = JSONObject(text(ctx, "items.json"))
+        val list = DataParser.itemEntries(o.optJSONArray("items"))
+        itemCache = list
+        return list
     }
 
     fun sections(ctx: Context, group: String): List<Section> {

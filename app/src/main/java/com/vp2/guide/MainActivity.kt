@@ -22,17 +22,21 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vp2.guide.data.Einherjar
+import com.vp2.guide.data.Enemy
+import com.vp2.guide.data.ItemEntry
 import com.vp2.guide.data.PartyMember
 import com.vp2.guide.data.Repo
 import com.vp2.guide.ui.Bg
-import com.vp2.guide.ui.EinherjarDetailScreen
 import com.vp2.guide.ui.DungeonScreen
+import com.vp2.guide.ui.EinherjarDetailScreen
+import com.vp2.guide.ui.EnemyDetailScreen
 import com.vp2.guide.ui.EnemyScreen
 import com.vp2.guide.ui.GearScreen
-import com.vp2.guide.ui.RoleScreen
 import com.vp2.guide.ui.GuideScreen
+import com.vp2.guide.ui.ItemDetailScreen
 import com.vp2.guide.ui.PanelBg
 import com.vp2.guide.ui.PartyDetailScreen
+import com.vp2.guide.ui.RoleScreen
 import com.vp2.guide.ui.StoneScreen
 import com.vp2.guide.ui.Vp2Theme
 
@@ -49,6 +53,12 @@ class MainActivity : ComponentActivity() {
 
 private val TAB_LABELS = listOf("角色", "装备", "封印石", "迷宫", "敌人", "指南")
 private val TAB_BADGES = listOf("角", "装", "石", "迷", "敌", "指")
+
+/** 详情页栈里的一层：物品（按中文名）或敌人（按中文名） */
+private sealed class Crumb {
+    data class Item(val cn: String) : Crumb()
+    data class Mob(val name: String) : Crumb()
+}
 
 @Composable
 private fun AppRoot() {
@@ -69,10 +79,30 @@ private fun AppRoot() {
     val stoneDoc = remember { Repo.sealstones(ctx) }
     val dungeonDoc = remember { Repo.dungeons(ctx) }
     val enemyDoc = remember { Repo.enemyDex(ctx) }
+    val itemList = remember { Repo.items(ctx) }
+    val itemMap = remember(itemList) { itemList.associateBy { it.cn } }
+    val enemyByName = remember(enemyDoc) { enemyDoc.enemies.associateBy { it.cn } }
+    // 迷宫 / 敌人页的点击详情：物品详情与敌人详情可互相跳转，栈为空时回到标签页
+    var crumbs by remember { mutableStateOf<List<Crumb>>(emptyList()) }
 
-    BackHandler(enabled = einDetail != null || partyDetail != null) {
-        einDetail = null
-        partyDetail = null
+    fun openItem(cn: String) {
+        if (itemMap[cn] != null) crumbs = crumbs + Crumb.Item(cn)
+    }
+    fun openEnemy(e: Enemy) {
+        if (enemyByName[e.cn] != null) crumbs = crumbs + Crumb.Mob(e.cn)
+    }
+    fun goBack() {
+        crumbs = crumbs.dropLast(1)
+    }
+
+    BackHandler(enabled = einDetail != null || partyDetail != null || crumbs.isNotEmpty()) {
+        when {
+            crumbs.isNotEmpty() -> goBack()
+            else -> {
+                einDetail = null
+                partyDetail = null
+            }
+        }
     }
 
     Scaffold(
@@ -86,6 +116,7 @@ private fun AppRoot() {
                             tab = i
                             einDetail = null
                             partyDetail = null
+                            crumbs = emptyList()
                         },
                         icon = {
                             Text(
@@ -103,9 +134,22 @@ private fun AppRoot() {
         Box(modifier = Modifier.padding(padding).fillMaxSize()) {
             val ed = einDetail
             val pd = partyDetail
+            val top = crumbs.lastOrNull()
+            val topItem = (top as? Crumb.Item)?.let { itemMap[it.cn] }
+            val topMob = (top as? Crumb.Mob)?.let { enemyByName[it.name] }
             when {
                 ed != null -> EinherjarDetailScreen(ed) { einDetail = null }
                 pd != null -> PartyDetailScreen(pd) { partyDetail = null }
+                topItem != null -> ItemDetailScreen(
+                    entry = topItem, enemies = enemyDoc.enemies, items = itemMap,
+                    onEnemy = { openEnemy(it) },
+                    onBack = { goBack() }
+                )
+                topMob != null -> EnemyDetailScreen(
+                    e = topMob, items = itemMap,
+                    onItem = { openItem(it.cn) },
+                    onBack = { goBack() }
+                )
                 tab == 0 -> RoleScreen(
                     tab = roleTab,
                     onTab = { roleTab = it },
@@ -116,8 +160,15 @@ private fun AppRoot() {
                 )
                 tab == 1 -> GearScreen(equipment, skillDoc, gearTab) { gearTab = it }
                 tab == 2 -> StoneScreen(stoneDoc)
-                tab == 3 -> DungeonScreen(dungeonDoc)
-                tab == 4 -> EnemyScreen(enemyDoc)
+                tab == 3 -> DungeonScreen(
+                    doc = dungeonDoc, items = itemMap, enemies = enemyByName,
+                    onEnemy = { openEnemy(it) },
+                    onItem = { openItem(it.cn) }
+                )
+                tab == 4 -> EnemyScreen(
+                    doc = enemyDoc, items = itemMap,
+                    onItem = { openItem(it.cn) }
+                )
                 else -> GuideScreen(
                     title = if (guideTab == 0) "战斗与连段" else "系统机制",
                     sub = if (guideTab == 0) "COMBAT & COMBO" else "SYSTEM",

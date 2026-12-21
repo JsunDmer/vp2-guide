@@ -50,7 +50,8 @@ MainActivity.kt（Tab 容器 + 详情页状态）
 | `Move` | 招式 | `cn / jp / en`（中文为主，日文原名与英文名并列）, `ap`, `lv`（习得 Lv，`SG`＝红莲迷宫宝箱技）, `spec`（热量×段数原文，如 `5×3`）, `heat`（合计热量）, `elem`（自带属性）, `eff`（浮空/击倒/石化…）, `extra`（附加效果）, `note`, `kind`（`通常技`／`菜单魔法`／`大魔法`） |
 | `PartyMember` | 主角团 | `cn/en, cls, join, leave, sc`（Soul Crush）, `note, quote, moves`（通常技 9～10 条）, `spells`（菜单魔法／大魔法，仅阿莉夏 3／鲁法斯 6／雷扎德 15／蕾娜丝 10）, `altTitle / altNote / altMoves`（变身形态，目前只有阿莉夏的「真·瓦尔基里」10 条） |
 | `Reward` | 离队奖励 | `char, whenText, lv, item, spec` |
-| `EquipItem` / `EquipCat` / `EquipDoc` | 装备图鉴 | `EquipItem`：`cat, jp, cn, rune, stats, eff, get`；`EquipCat`：`key, name, sub, note, rune` |
+| `EquipItem` / `EquipCat` / `EquipDoc` | 装备图鉴 | `EquipItem`：`cat, jp, cn, rune, shape, stats, eff, get`（`shape` 由 `tools/item_shape.py` 生成，界面据它画 `ShapeIcon`）；`EquipCat`：`key, name, sub, note, rune` |
+| `ItemEntry` | 物品索引 | `cn, jp, cat, kind, shape, rune, stats, eff, get`（`items.json`：装备 597 + 消耗品/素材 132；迷宫 / 敌人页点击掉落或宝箱里的物品名后按它查详情） |
 | `Skill` / `SkillType` / `SkillDoc` | 技能 | `Skill`：`type(St/At/De/Cr/Re), jp, cn, cp, ch, color, runes, eff, tip`；`SkillDoc` 另带 `cp`（CP 上限表）与 `system`（系统说明）两组 k/v |
 | `Dungeon` / `DungeonDoc` | 迷宫 | `Dungeon`：`jp, cn, ch, kind(town/dg/sg), shop, verified, boss, bossJp, chests[], chestsCn[], enemies[], tips[], stones[], einherjar[]`（`verified=false` 表示该迷宫的敌人表/宝箱清单尚未核对，UI 只渲染已证信息并显示「待核」说明）；`enemies` 是 `DungeonEnemy(name, nameCn, hp, weak, la, laCn, drop, dropCn, exp, oth)`（la＝部位破坏/最后一击掉落；`*Cn` 为空时 UI 自动回退到日文原名），`stones`/`einherjar` 是精简投影（只留展示需要的字段，详情仍去对应 Tab 看） |
 | `Enemy` / `EnemyDoc` | 敌人图鉴 | `Enemy`：`name, nameCn, hp, weak, la, laCn, drop, dropCn, exp, oth, dungeons[], chapters[]`（`*Cn` 由 `tools/enemy_cn.py` 在导出时算好，装备类复用 `equipment.json` 汉化译名，敌名/素材为直译）——由 `dungeons.json` 聚合去重而来（同一敌人在多个迷宫出现只算一条，`dungeons` 记出没地） |
@@ -82,6 +83,7 @@ fun sections(ctx: Context, group: String): List<Section> // guide.json 按 group
 fun equipment(ctx: Context): EquipDoc                   // equipment.json 整包（cats + items）
 fun skills(ctx: Context): SkillDoc                      // skills.json 整包（types + cp + system + skills）
 fun enemyDex(ctx: Context): EnemyDoc                     // enemies.json 整包
+fun items(ctx: Context): List<ItemEntry>                 // items.json 物品索引
 fun dungeons(ctx: Context): DungeonDoc                   // dungeons.json 整包（chapters + dungeons）
 fun sealstones(ctx: Context): StoneDoc                  // sealstones.json 整包（origins + system + stones）
 ```

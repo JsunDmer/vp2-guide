@@ -46,17 +46,24 @@ fun runeColor(rune: String): Color = when {
 fun EquipScreen(doc: EquipDoc, embedded: Boolean = false) {
     var query by remember { mutableStateOf("") }
     var cat by remember { mutableStateOf("all") }
+    var shape by remember { mutableStateOf("all") }   // 仅饰品：按实物形态筛（戒指 / 宝珠矿石 / 牙角爪…）
 
     val shown = doc.items.filter { e ->
-        (cat == "all" || e.cat == cat) && (
+        (cat == "all" || e.cat == cat) &&
+            (shape == "all" || e.shape == shape) && (
             query.isBlank() ||
                 e.cn.contains(query) ||
                 e.jp.contains(query) ||
                 e.eff.contains(query, ignoreCase = true) ||
-                e.get.contains(query, ignoreCase = true)
+                e.get.contains(query, ignoreCase = true) ||
+                shapeLabel(e.shape).contains(query)
             )
     }
     val cur = doc.cats.firstOrNull { it.key == cat }
+    // 当前分类下有那些形态（只有饰品需要按形态筛选；其它分类一种装备对应一种形态）
+    val shapeCounts: Map<String, Int> = if (cat == "acc") {
+        doc.items.filter { it.cat == "acc" }.groupingBy { it.shape }.eachCount()
+    } else emptyMap()
 
     Column(modifier = Modifier.fillMaxSize()) {
         if (!embedded) ScreenHeader("装备图鉴", "EQUIPMENT · ${shown.size} / ${doc.items.size}")
@@ -75,9 +82,27 @@ fun EquipScreen(doc: EquipDoc, embedded: Boolean = false) {
                 .horizontalScroll(rememberScrollState())
                 .padding(start = 16.dp, top = 10.dp, bottom = 6.dp)
         ) {
-            Chip(text = "全部", selected = cat == "all") { cat = "all" }
+            Chip(text = "全部", selected = cat == "all") { cat = "all"; shape = "all" }
             doc.cats.forEach { c ->
-                Chip(text = c.name, selected = cat == c.key, accent = runeColor(c.rune)) { cat = c.key }
+                Chip(text = c.name, selected = cat == c.key, accent = runeColor(c.rune)) {
+                    cat = c.key; shape = "all"
+                }
+            }
+        }
+
+        if (shapeCounts.isNotEmpty()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(start = 16.dp, bottom = 6.dp)
+            ) {
+                Chip(text = "全部形态 ${shapeCounts.values.sum()}", selected = shape == "all") { shape = "all" }
+                for (sh in ACCESSORY_SHAPE_ORDER) {
+                    val n = shapeCounts[sh] ?: 0
+                    if (n == 0) continue
+                    Chip(text = "${shapeLabel(sh)} $n", selected = shape == sh) { shape = sh }
+                }
             }
         }
 
@@ -126,11 +151,21 @@ private fun EquipCard(e: EquipItem) {
     ) {
         Column(modifier = Modifier.padding(11.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                // 实物形状图标：饰品不再只是一个名字（戒指 / 宝珠 / 鳞甲 / 牙角爪…各有轮廓）
+                ShapeIcon(shape = e.shape, tint = c, size = 38.dp)
+                Spacer(Modifier.width(10.dp))
                 Box(modifier = Modifier.weight(1f)) {
                     Column {
                         Text(e.cn, color = InkMain, fontSize = 14.5.sp, fontWeight = FontWeight.Bold)
-                        if (e.jp.isNotEmpty()) {
-                            Text(e.jp, color = InkFaint, fontSize = 9.5.sp)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                shapeLabel(e.shape),
+                                color = c.copy(alpha = 0.9f),
+                                fontSize = 9.5.sp
+                            )
+                            if (e.jp.isNotEmpty()) {
+                                Text("  ${e.jp}", color = InkFaint, fontSize = 9.5.sp)
+                            }
                         }
                     }
                 }

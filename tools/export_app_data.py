@@ -284,6 +284,7 @@ print("einherjar moves:", _em_kinds, "种 /", _em_pairs, "条")
 # accessory_data.py、skill_data.py（三者均为纯数据模块）
 # ─────────────────────────────────────────────────────────────
 from gear_weapons import WEAPONS, WEAPON_CATS
+import item_shape as _ishape
 from gear_armor import ARMOR, ARMOR_CATS
 from accessory_data import ACCESSORIES
 from skill_data import SKILLS, SKILL_TYPES, CP_TABLE, SYSTEM
@@ -293,12 +294,15 @@ WEAPON_RUNE = {k: rune for k, _n, _s, _who, rune in WEAPON_CATS}
 items = []
 for cat, jp, cn, stats, eff, get in WEAPONS:
     items.append({"cat": cat, "jp": jp, "cn": cn, "rune": WEAPON_RUNE[cat],
+                  "shape": _ishape.shape_of(cat, jp, cn),
                   "stats": stats, "eff": eff, "get": get})
 for cat, jp, cn, color, stats, eff, get in ARMOR:
     items.append({"cat": cat, "jp": jp, "cn": cn, "rune": color,
+                  "shape": _ishape.shape_of(cat, jp, cn),
                   "stats": stats, "eff": eff, "get": get})
 for jp, cn, rune, eff, get in ACCESSORIES:
     items.append({"cat": "acc", "jp": jp, "cn": cn, "rune": rune,
+                  "shape": _ishape.shape_of("acc", jp, cn),
                   "stats": "", "eff": eff, "get": get})
 
 cats = [{"key": k, "name": n, "sub": s, "note": who, "rune": rune}
@@ -449,7 +453,7 @@ def _hp_key(e):
     return int(e["hp"]) if str(e["hp"]).isdigit() else 0
 
 enemy_dex = sorted(_dex.values(), key=lambda e: (-_hp_key(e), e["name"]))
-_weak_elems = ["炎", "氷", "雷", "土", "聖", "闇"]
+_weak_elems = ["火", "冰", "雷", "土", "圣", "暗"]   # 与 weak 字段的中文写法一致（v1.12.0 起 weak 已中文化）
 dump("enemies.json", {
     "elements": _weak_elems,
     "enemies": [{"name": e["name"], "cn": e["cn"], "hp": e["hp"], "weak": e["weak"],
@@ -468,3 +472,34 @@ print("dungeons:", len(dungeons), "enemies:", sum(len(d["enemies"]) for d in dun
 _unmatched = [s["jp"] for s in stones if _dun_alias.get(s["origin"], s["origin"]) not in
               [d["cn"] for d in dungeons]]
 print("未被迷宫收录的封印石产地:", sorted(set(_unmatched)) or "无")
+
+
+# ── 物品索引：装备 597 件 + 消耗品/素材（掉落与宝箱里出现的非装备物品）──
+# 界面点掉落品 / 宝箱物品时按中文名查这一份。
+def _used_kind(jp, cn):
+    if "招式书" in cn or any(k in jp for k in ("デッドエンド", "サンダーブレイク")):
+        return "招式书"
+    if any(k in jp for k in ("霊薬", "秘薬", "聖薬", "ポーション", "エリクサー", "アンブロシア")):
+        return "药水"
+    if any(k in jp for k in ("の書", "知識", "経験")):
+        return "书卷"
+    if any(k in jp for k in ("封陣器", "神器", "方位石", "鍵", "お守り")):
+        return "关键道具"
+    return "素材"
+
+_item_index = []
+_seen_cn = set()
+for _it in items:
+    if _it["cn"] in _seen_cn:
+        continue
+    _seen_cn.add(_it["cn"])
+    _item_index.append(dict(_it, kind="装备"))
+for _jp, _cn in list(_ecn.ITEM_CN.items()) + list(_ecn.CHEST_ITEM_CN.items()):
+    if _cn in _seen_cn:
+        continue
+    _seen_cn.add(_cn)
+    _item_index.append({"cn": _cn, "jp": _jp, "cat": _used_kind(_jp, _cn), "kind": "消耗品/素材",
+                        "shape": _ishape.shape_of("acc", _jp, _cn),
+                        "rune": "", "stats": "", "eff": "", "get": ""})
+dump("items.json", {"items": _item_index})
+print("items.json:", len(_item_index), "件（装备 + 消耗品/素材）")

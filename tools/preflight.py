@@ -39,6 +39,7 @@ EXPECT = {
     "sealstones.json": ("dict", None),
     "dungeons.json": ("dict", None),
     "enemies.json": ("dict", None),
+    "items.json": ("dict", None),
 }
 docs = {}
 for name, (kind, count) in EXPECT.items():
@@ -341,6 +342,58 @@ for f in ["EquipScreen.kt", "SkillScreen.kt", "StoneScreen.kt", "GuideScreen.kt"
     for v in re.findall(r"\b(InkMain|InkSub|InkDim|InkFaint|PanelBg|PanelHi|Gold|Bg|BgDeep|Line)\b", sources[rel]):
         if v not in theme_vals:
             err(f"[对齐] {f} 用了未定义的颜色 {v}")
+
+# 装备形状：每件装备都要有 shape，且 shapeLabel（ShapeIcon.kt）里要有对应的中文名
+if isinstance(docs.get("equipment.json"), dict):
+    _eq_items = docs["equipment.json"].get("items", [])
+    _no_shape = [i.get("cn") for i in _eq_items if not i.get("shape")]
+    if _no_shape:
+        err(f"[装备] {len(_no_shape)} 件装备没有形状分类：{'、'.join(_no_shape[:6])}")
+    _shape_src = sources.get(os.path.join("com/vp2/guide/ui", "ShapeIcon.kt"), "")
+    _labeled = set(re.findall(r'"([a-z]+)"\s*->\s*"', _shape_src))
+    for _sh in sorted({i.get("shape") for i in _eq_items if i.get("shape")} - _labeled):
+        err(f"[装备] 形状 {_sh} 在 ShapeIcon.kt 的 shapeLabel 里没有中文名")
+
+# 物品索引：装备 + 消耗品/素材，掉落和宝箱里的物品名都要能在这里查到（界面点击跳转用）
+if isinstance(docs.get("items.json"), dict):
+    _idx = docs["items.json"].get("items", [])
+    if len(_idx) < 700:
+        err(f"[物品] items.json 只有 {len(_idx)} 条，疑似没导出全")
+    _idx_names = {i["cn"] for i in _idx if i.get("cn")}
+
+    def _resolvable(name):
+        return (name in _idx_names or (name + "（异写）") in _idx_names
+                or (name + "（招式书）") in _idx_names)
+
+    _drop_missing = set()
+    _dg2 = os.path.join(DATA, "dungeons.json")
+    if os.path.exists(_dg2):
+        _dd2 = json.load(open(_dg2, encoding="utf-8"))
+
+        def _check(field_text):
+            # 与 Kotlin 的 ItemLinker 同规则：去掉前导序号 / 括号注释 / ×n，再查名字
+            for _seg in re.split(r"[、/]", field_text or ""):
+                _t = re.sub(r"^[\s①-⑳㉑-㉚]+", "", _seg.strip())
+                _t = re.sub(r"^【[^】]*】\s*", "", _t)
+                _t = re.split(r"[（(]", _t, maxsplit=1)[0].strip()
+                _t = re.sub(r"×\d+$", "", _t).strip()
+                if not _t or re.match(r"^\d[\d,]*\s*OTH$", _t) or _t.startswith("…"):
+                    continue
+                if "·" in _t and not _resolvable(_t):
+                    for _sub in _t.split("·"):
+                        if _sub.strip() and not _resolvable(_sub.strip()):
+                            _drop_missing.add(_sub.strip())
+                elif not _resolvable(_t):
+                    _drop_missing.add(_t)
+
+        for _d in _dd2.get("dungeons", []):
+            for _e in _d.get("enemies", []):
+                for _f in ("laCn", "dropCn"):
+                    _check(_e.get(_f, ""))
+            for _c in _d.get("chestsCn", []):
+                _check(_c)
+    if _drop_missing:
+        warn(f"[物品] 掉落/宝箱里有 {len(_drop_missing)} 个词在 items.json 里查不到（点不了）：{'、'.join(sorted(_drop_missing)[:8])}")
 
 # ── 3.5 敌人中文化覆盖率 ─────────────────────────────────
 _enemy_json = os.path.join(ROOT, "app/src/main/assets/data/enemies.json")
