@@ -342,7 +342,7 @@ private fun BossRow(boss: String, enemies: Map<String, Enemy>, onEnemy: (Enemy) 
                 }
             }
             if (hit != null) {
-                pushStringAnnotation("enemy", hit.cn)
+                pushStringAnnotation("enemy", hit.nameCn)
                 withStyle(SpanStyle(color = Gold, textDecoration = TextDecoration.Underline)) {
                     append(boss.substring(i, i + hitLen))
                 }

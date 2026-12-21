@@ -81,7 +81,7 @@ private fun AppRoot() {
     val enemyDoc = remember { Repo.enemyDex(ctx) }
     val itemList = remember { Repo.items(ctx) }
     val itemMap = remember(itemList) { itemList.associateBy { it.cn } }
-    val enemyByName = remember(enemyDoc) { enemyDoc.enemies.associateBy { it.cn } }
+    val enemyByName = remember(enemyDoc) { enemyDoc.enemies.associateBy { it.nameCn } }
     // 迷宫 / 敌人页的点击详情：物品详情与敌人详情可互相跳转，栈为空时回到标签页
     var crumbs by remember { mutableStateOf<List<Crumb>>(emptyList()) }
 
@@ -89,7 +89,7 @@ private fun AppRoot() {
         if (itemMap[cn] != null) crumbs = crumbs + Crumb.Item(cn)
     }
     fun openEnemy(e: Enemy) {
-        if (enemyByName[e.cn] != null) crumbs = crumbs + Crumb.Mob(e.cn)
+        if (enemyByName[e.nameCn] != null) crumbs = crumbs + Crumb.Mob(e.nameCn)
     }
     fun goBack() {
         crumbs = crumbs.dropLast(1)
