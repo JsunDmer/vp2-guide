@@ -86,6 +86,7 @@ private fun AppRoot() {
     val itemMap = remember(itemList) { itemList.associateBy { it.cn } }
     val enemyByName = remember(enemyDoc) { enemyDoc.enemies.associateBy { it.nameCn } }
     val dungeonByCn = remember(dungeonDoc) { dungeonDoc.dungeons.associateBy { it.cn } }
+    val allBossGuides = remember(dungeonDoc) { dungeonDoc.dungeons.flatMap { it.bossGuide } }
     // 迷宫 / 敌人页的点击详情：物品详情与敌人详情可互相跳转，栈为空时回到标签页
     var crumbs by remember { mutableStateOf<List<Crumb>>(emptyList()) }
 
@@ -160,7 +161,7 @@ private fun AppRoot() {
                     onBack = { goBack() }
                 )
                 topMob != null -> EnemyDetailScreen(
-                    e = topMob, items = itemMap,
+                    e = topMob, items = itemMap, bosses = allBossGuides,
                     onItem = { openItem(it.cn) },
                     onBack = { goBack() }
                 )

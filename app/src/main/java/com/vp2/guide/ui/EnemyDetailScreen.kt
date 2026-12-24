@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.vp2.guide.data.BossGuide
 import com.vp2.guide.data.Enemy
 import com.vp2.guide.data.ItemEntry
 
@@ -29,9 +30,12 @@ import com.vp2.guide.data.ItemEntry
 fun EnemyDetailScreen(
     e: Enemy,
     items: Map<String, ItemEntry>,
+    bosses: List<BossGuide> = emptyList(),
     onItem: (ItemEntry) -> Unit,
     onBack: () -> Unit
 ) {
+    // 这个敌人如果是迷宫 Boss，就带出对应的打法手册
+    val guides = bosses.filter { it.enemy == e.nameCn }
     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         BackBar("返回", onBack)
         Column(modifier = Modifier.padding(horizontal = 16.dp)) {
@@ -67,6 +71,38 @@ fun EnemyDetailScreen(
                 )
                 if (e.dropCn.isNotBlank()) {
                     Text(e.drop, color = InkFaint, fontSize = 10.sp, lineHeight = 14.sp)
+                }
+            }
+            for (g in guides) {
+                SectionTitle("Boss 打法 · ${g.round}", "BOSS GUIDE")
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("HP ${g.hp}", color = InkDim, fontSize = 12.sp)
+                    if (g.weak.isNotBlank()) {
+                        Spacer(Modifier.width(10.dp))
+                        Text("弱点 ${g.weak}", color = Gold, fontSize = 12.sp)
+                    }
+                }
+                if (g.resist.isNotBlank()) {
+                    Text("耐性 ${g.resist}", color = InkDim, fontSize = 11.sp, modifier = Modifier.padding(top = 1.dp))
+                }
+                if (g.drops.isNotBlank()) {
+                    Text("掉落 ${g.drops}", color = InkFaint, fontSize = 11.sp, lineHeight = 16.sp,
+                        modifier = Modifier.padding(top = 2.dp))
+                }
+                if (g.phases.isNotEmpty()) {
+                    Text("血量 / 阶段", color = Gold.copy(alpha = 0.9f), fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(top = 6.dp))
+                    for (p in g.phases) Text("· $p", color = InkSub, fontSize = 12.sp, lineHeight = 18.sp)
+                }
+                if (g.tips.isNotEmpty()) {
+                    Text("打法", color = Gold.copy(alpha = 0.9f), fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(top = 6.dp))
+                    for (t in g.tips) Text("· $t", color = InkSub, fontSize = 12.sp, lineHeight = 18.sp)
+                }
+                if (g.notes.isNotEmpty()) {
+                    Text("坑 / 备注", color = Gold.copy(alpha = 0.9f), fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(top = 6.dp))
+                    for (n in g.notes) Text("· $n", color = InkDim, fontSize = 11.5.sp, lineHeight = 17.sp)
                 }
             }
             Spacer(Modifier.height(28.dp))

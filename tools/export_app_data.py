@@ -464,8 +464,16 @@ dump("enemies.json", {
 })
 print("enemies.json:", len(enemy_dex), "条（去重后）")
 
+# ── Boss 打法手册：按迷宫挂到每个 dungeons 条目（bossGuide），另存一份 bosses.json 供搜索用 ──
+from boss_data import BOSSES as _BOSSES
+
+for _d in dungeons:
+    _d["bossGuide"] = [b for b in _BOSSES if _d["cn"] in b["dungeons"]]
+
 dump("dungeons.json", {"chapters": [{"no": n, "name": nm, "en": en} for n, nm, en in CHAPTERS],
                        "dungeons": dungeons})
+dump("bosses.json", {"bosses": _BOSSES})
+print("bosses.json:", len(_BOSSES), "场（含打法的 Boss 手册）")
 print("dungeons:", len(dungeons), "enemies:", sum(len(d["enemies"]) for d in dungeons),
       "stones:", sum(len(d["stones"]) for d in dungeons),
       "einherjar:", sum(len(d["einherjar"]) for d in dungeons))

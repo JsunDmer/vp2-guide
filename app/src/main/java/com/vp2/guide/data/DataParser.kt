@@ -124,6 +124,13 @@ internal object DataParser {
         return list
     }
 
+    fun bossGuides(arr: JSONArray?): List<BossGuide> {
+        if (arr == null) return emptyList()
+        val list = ArrayList<BossGuide>(arr.length())
+        for (i in 0 until arr.length()) list.add(BossGuide.from(arr.getJSONObject(i)))
+        return list
+    }
+
     fun dungeons(arr: JSONArray?): List<Dungeon> {
         if (arr == null) return emptyList()
         val list = ArrayList<Dungeon>(arr.length())

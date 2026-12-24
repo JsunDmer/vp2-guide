@@ -393,6 +393,37 @@ data class DungeonEin(
     }
 }
 
+/** Boss 打法手册里的一场（来自 BOSSES.md，已中文化） */
+data class BossGuide(
+    val name: String = "",
+    val jp: String = "",
+    val round: String = "",           // 首轮 / 复访 / 隐藏 / 最终
+    val hp: String = "",
+    val weak: String = "",
+    val resist: String = "",
+    val drops: String = "",
+    val phases: List<String> = emptyList(),
+    val tips: List<String> = emptyList(),
+    val notes: List<String> = emptyList(),
+    val enemy: String = ""            // 对应敌人图鉴的中文名，点 Boss 名可跳敌人详情
+) {
+    companion object {
+        fun from(o: JSONObject): BossGuide = BossGuide(
+            name = o.optString("name"),
+            jp = o.optString("jp"),
+            round = o.optString("round"),
+            hp = o.optString("hp"),
+            weak = o.optString("weak"),
+            resist = o.optString("resist"),
+            drops = o.optString("drops"),
+            phases = DataParser.stringList(o.optJSONArray("phases")),
+            tips = DataParser.stringList(o.optJSONArray("tips")),
+            notes = DataParser.stringList(o.optJSONArray("notes")),
+            enemy = o.optString("enemy")
+        )
+    }
+}
+
 /** 迷宫 */
 data class Dungeon(
     val jp: String = "",
@@ -402,6 +433,8 @@ data class Dungeon(
     val shop: Boolean = false,
     val verified: Boolean = false,    // 敌人表 / 宝箱清单是否已逐条核对
     val boss: String = "",
+    // Boss 打法手册：按该迷宫过滤出来的条目（同一迷宫可能有复访、隐藏或分层的多场）
+    val bossGuide: List<BossGuide> = emptyList(),
     val chests: List<String> = emptyList(),
     // 宝箱的中文版，与 chests 逐条对应；旧数据没有这个字段时为空，界面退回显示日文
     val chestsCn: List<String> = emptyList(),
@@ -419,6 +452,7 @@ data class Dungeon(
             shop = o.optBoolean("shop"),
             verified = o.optBoolean("verified"),
             boss = o.optString("boss"),
+            bossGuide = DataParser.bossGuides(o.optJSONArray("bossGuide")),
             chests = DataParser.stringList(o.optJSONArray("chests")),
             chestsCn = DataParser.stringList(o.optJSONArray("chestsCn")),
             enemies = DataParser.dungeonEnemies(o.optJSONArray("enemies")),

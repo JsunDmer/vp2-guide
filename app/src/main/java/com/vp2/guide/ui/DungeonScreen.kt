@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.vp2.guide.data.BossGuide
 import com.vp2.guide.data.Dungeon
 import com.vp2.guide.data.DungeonDoc
 import com.vp2.guide.data.DungeonEnemy
@@ -246,9 +247,11 @@ fun DungeonDetailScreen(
                 )
             }
 
-            if (d.boss.isNotBlank() && d.boss != "-") {
+            if (d.boss.isNotBlank() && d.boss != "-" || d.bossGuide.isNotEmpty()) {
                 SectionTitle("Boss", "BOSS")
-                BossRow(d.boss, enemies, onEnemy)
+                if (d.boss.isNotBlank() && d.boss != "-") BossRow(d.boss, enemies, onEnemy)
+                // Boss 打法手册（来自 BOSSES.md）：每场一张卡，中文，日文原名不显示
+                for (g in d.bossGuide) BossGuideCard(g, accent, enemies, onEnemy)
             }
 
             if (d.tips.isNotEmpty()) {
@@ -344,6 +347,66 @@ private fun BulletLine(text: String, accent: Color) {
     Row(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
         Text("·", color = accent.copy(alpha = 0.8f), fontSize = 12.5.sp, modifier = Modifier.width(10.dp))
         Text(text, color = InkSub, fontSize = 12.5.sp, lineHeight = 18.sp)
+    }
+}
+
+/** Boss 打法手册卡片：名字 / 类型 / 血量 / 弱点 / 耐性 / 掉落 / 血量阶段 / 打法 / 坑备注 */
+@Composable
+private fun BossGuideCard(
+    g: BossGuide,
+    accent: Color,
+    enemies: Map<String, Enemy>,
+    onEnemy: (Enemy) -> Unit
+) {
+    val target = enemies[g.enemy]
+    Column(modifier = Modifier.padding(vertical = 4.dp)) {
+        Panel(accent = accent.copy(alpha = 0.45f)) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = g.name,
+                        color = if (target != null) Gold else InkMain,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        textDecoration = if (target != null) TextDecoration.Underline else null,
+                        modifier = Modifier
+                            .weight(1f)
+                            .clickable(enabled = target != null) { target?.let(onEnemy) }
+                    )
+                    Pill(g.round, accent)
+                }
+                // 血量 / 弱点 / 耐性
+                Row(modifier = Modifier.padding(top = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("HP ${g.hp}", color = InkDim, fontSize = 11.sp)
+                    if (g.weak.isNotBlank()) {
+                        Spacer(Modifier.width(10.dp))
+                        Text("弱点 ${g.weak}", color = accent, fontSize = 11.sp)
+                    }
+                }
+                if (g.resist.isNotBlank()) {
+                    Text("耐性 ${g.resist}", color = InkDim, fontSize = 10.5.sp, modifier = Modifier.padding(top = 1.dp))
+                }
+                if (g.drops.isNotBlank()) {
+                    Text("掉落 ${g.drops}", color = InkFaint, fontSize = 10.5.sp, lineHeight = 15.sp,
+                        modifier = Modifier.padding(top = 2.dp))
+                }
+                if (g.phases.isNotEmpty()) {
+                    Text("血量 / 阶段", color = Gold.copy(alpha = 0.9f), fontSize = 10.5.sp, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(top = 5.dp))
+                    for (p in g.phases) Text("· $p", color = InkSub, fontSize = 11.5.sp, lineHeight = 17.sp)
+                }
+                if (g.tips.isNotEmpty()) {
+                    Text("打法", color = Gold.copy(alpha = 0.9f), fontSize = 10.5.sp, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(top = 5.dp))
+                    for (t in g.tips) Text("· $t", color = InkSub, fontSize = 11.5.sp, lineHeight = 17.sp)
+                }
+                if (g.notes.isNotEmpty()) {
+                    Text("坑 / 备注", color = Gold.copy(alpha = 0.9f), fontSize = 10.5.sp, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(top = 5.dp))
+                    for (n in g.notes) Text("· $n", color = InkDim, fontSize = 11.sp, lineHeight = 16.sp)
+                }
+            }
+        }
     }
 }
 

@@ -40,6 +40,7 @@ EXPECT = {
     "dungeons.json": ("dict", None),
     "enemies.json": ("dict", None),
     "items.json": ("dict", None),
+    "bosses.json": ("dict", None),
 }
 docs = {}
 for name, (kind, count) in EXPECT.items():
@@ -422,6 +423,37 @@ if isinstance(docs.get("items.json"), dict):
                 _check(_c)
     if _drop_missing:
         warn(f"[物品] 掉落/宝箱里有 {len(_drop_missing)} 个词在 items.json 里查不到（点不了）：{'、'.join(sorted(_drop_missing)[:8])}")
+
+# Boss 打法手册：33 场，字段齐全、纯中文（jp 字段除外）
+if isinstance(docs.get("bosses.json"), dict):
+    _bl = docs["bosses.json"].get("bosses", [])
+    if len(_bl) != 33:
+        err(f"[Boss] bosses.json 应为 33 场，实际 {len(_bl)}")
+    _bkana = re.compile(r"[ぁ-んァ-ヶー]")
+    _bmiss = []
+    for _b in _bl:
+        for _k in ("name", "round", "hp", "weak", "dungeons"):
+            if not _b.get(_k):
+                _bmiss.append(f"{_b.get('name')}/{_k}")
+        for _f in ("phases", "tips"):
+            if not _b.get(_f):
+                _bmiss.append(f"{_b.get('name')}/{_f}")
+        for _s in [_b.get("name", ""), _b.get("resist", ""), _b.get("drops", "")] + _b.get("phases", []) + _b.get("tips", []) + _b.get("notes", []):
+            if _bkana.search(_s):
+                _bmiss.append(f"{_b.get('name')}/日文残留")
+                break
+    if _bmiss:
+        err(f"[Boss] 手册字段缺失或含日文：{'、'.join(_bmiss[:6])}")
+    _bdun = {d["cn"] for d in docs.get("dungeons.json", {}).get("dungeons", [])}
+    for _b in _bl:
+        for _d in _b.get("dungeons", []):
+            if _d not in _bdun:
+                err(f"[Boss] 手册 {_b.get('name')} 指向不存在的迷宫：{_d}")
+    # 每个有 Boss 的迷宫都要能挂到手册（或至少 boss 字段非空）
+    _dg_all = docs.get("dungeons.json", {}).get("dungeons", [])
+    _noguide = [d["cn"] for d in _dg_all if d.get("boss") not in ("", "-") and not d.get("bossGuide")]
+    if _noguide:
+        warn(f"[Boss] 这些迷宫有 Boss 但没有打法手册：{'、'.join(_noguide[:6])}")
 
 # ── 3.5 敌人中文化覆盖率 ─────────────────────────────────
 _enemy_json = os.path.join(ROOT, "app/src/main/assets/data/enemies.json")

@@ -51,6 +51,7 @@ MainActivity.kt（Tab 容器 + 详情页状态）
 | `PartyMember` | 主角团 | `cn/en, cls, join, leave, sc`（Soul Crush）, `note, quote, moves`（通常技 9～10 条）, `spells`（菜单魔法／大魔法，仅阿莉夏 3／鲁法斯 6／雷扎德 15／蕾娜丝 10）, `altTitle / altNote / altMoves`（变身形态，目前只有阿莉夏的「真·瓦尔基里」10 条） |
 | `Reward` | 离队奖励 | `char, whenText, lv, item, spec` |
 | `EquipItem` / `EquipCat` / `EquipDoc` | 装备图鉴 | `EquipItem`：`cat, jp, cn, rune, shape, stats, eff, get`（`shape` 由 `tools/item_shape.py` 生成，界面据它画 `ShapeIcon`）；`EquipCat`：`key, name, sub, note, rune` |
+| `BossGuide` | Boss 打法手册 | `name, jp, round, hp, weak, resist, drops, phases[], tips[], notes[], enemy`（来自 `tools/boss_data.py`，按迷宫挂到 `Dungeon.bossGuide`；`enemy` 对应敌人图鉴中文名） |
 | `ItemEntry` | 物品索引 | `cn, jp, cat, kind, shape, rune, stats, eff, get`（`items.json`：装备 597 + 消耗品/素材 132；迷宫 / 敌人页点击掉落或宝箱里的物品名后按它查详情） |
 | `Skill` / `SkillType` / `SkillDoc` | 技能 | `Skill`：`type(St/At/De/Cr/Re), jp, cn, cp, ch, color, runes, eff, tip`；`SkillDoc` 另带 `cp`（CP 上限表）与 `system`（系统说明）两组 k/v |
 | `Dungeon` / `DungeonDoc` | 迷宫 | `Dungeon`：`jp, cn, ch, kind(town/dg/sg), shop, verified, boss, bossJp, chests[], chestsCn[], enemies[], tips[], stones[], einherjar[]`（`verified=false` 表示该迷宫的敌人表/宝箱清单尚未核对，UI 只渲染已证信息并显示「待核」说明）；`enemies` 是 `DungeonEnemy(name, nameCn, hp, weak, la, laCn, drop, dropCn, exp, oth)`（la＝部位破坏/最后一击掉落；`*Cn` 为空时 UI 自动回退到日文原名），`stones`/`einherjar` 是精简投影（只留展示需要的字段，详情仍去对应 Tab 看） |
@@ -84,6 +85,7 @@ fun equipment(ctx: Context): EquipDoc                   // equipment.json 整包
 fun skills(ctx: Context): SkillDoc                      // skills.json 整包（types + cp + system + skills）
 fun enemyDex(ctx: Context): EnemyDoc                     // enemies.json 整包
 fun items(ctx: Context): List<ItemEntry>                 // items.json 物品索引
+// Boss 打法手册随 dungeons.json 的 bossGuide 一起读入（BossGuide.from）
 fun dungeons(ctx: Context): DungeonDoc                   // dungeons.json 整包（chapters + dungeons）
 fun sealstones(ctx: Context): StoneDoc                  // sealstones.json 整包（origins + system + stones）
 ```
