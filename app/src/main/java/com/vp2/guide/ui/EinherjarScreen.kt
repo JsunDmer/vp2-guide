@@ -209,6 +209,58 @@ fun EinherjarDetailScreen(e: Einherjar, onBack: () -> Unit) {
                 )
             }
 
+            if (e.spells.isNotEmpty()) {
+                SectionTitle("菜单魔法", "MAGIC · 按习得 Lv 排序")
+                Panel(accent = c.copy(alpha = 0.25f)) {
+                    for (m in e.spells) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
+                            verticalAlignment = Alignment.Top
+                        ) {
+                            Text(
+                                "Lv " + m.lv,
+                                color = Gold,
+                                fontSize = 10.sp,
+                                modifier = Modifier.width(42.dp).padding(top = 1.dp)
+                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(
+                                        m.cn,
+                                        color = InkMain,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Medium
+                                    )
+                                    if (m.elem.isNotBlank()) {
+                                        Spacer(modifier = Modifier.width(5.dp))
+                                        Pill(m.elem, c)
+                                    }
+                                }
+                                Text(
+                                    m.en + " · " + m.jp,
+                                    color = InkFaint,
+                                    fontSize = 10.sp,
+                                    lineHeight = 14.sp
+                                )
+                                Text(m.desc, color = InkSub, fontSize = 10.5.sp, lineHeight = 14.sp)
+                                if (m.note.isNotBlank()) {
+                                    Text(m.note, color = InkDim, fontSize = 10.sp, lineHeight = 14.sp)
+                                }
+                            }
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("AP " + m.ap, color = Gold.copy(alpha = 0.85f), fontSize = 10.sp)
+                        }
+                    }
+                }
+                Text(
+                    "只有魔术师英灵会菜单魔法；同一魔法各人习得等级不同，Lv 越小越早学会。",
+                    color = InkFaint,
+                    fontSize = 10.sp,
+                    lineHeight = 14.sp,
+                    modifier = Modifier.padding(top = 5.dp)
+                )
+            }
+
             SectionTitle("解放回馈", "RELEASE REWARD")
             Panel {
                 InfoRow("第 4 章前", e.itemA, 84)

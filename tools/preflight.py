@@ -191,6 +191,22 @@ if isinstance(docs.get("einherjar.json"), list):
             _own = {m.get("jp") for m in (_e.get("moves") or [])}
             if not _own <= _names:
                 err(f"[数据] {_c} 招式集合异常: {_e.get('cn')}")
+    # 魔术师英灵必须有菜单魔法（其余职业为空）；字段齐全、lv 合法
+    for _e in _eh:
+        _sp = _e.get("spells") or []
+        if _e.get("cls") == "魔术师" and not _sp:
+            err(f"[数据] 魔术师英灵缺菜单魔法: {_e.get('cn')}")
+        if _e.get("cls") != "魔术师" and _sp:
+            err(f"[数据] 非魔术师英灵不应有菜单魔法: {_e.get('cn')}")
+        for _m in _sp:
+            for _f in ("jp", "en", "cn", "ap", "desc", "lv"):
+                if not str(_m.get(_f, "")).strip():
+                    err(f"[数据] 英灵菜单魔法缺字段 {_f}: {_e.get('cn')} / {_m.get('jp')}")
+            if not str(_m.get("lv", "")).isdigit():
+                err(f"[数据] 英灵菜单魔法习得 Lv 非法: {_e.get('cn')} / {_m.get('jp')} = {_m.get('lv')}")
+    _sp_all = sum(len(_e.get("spells") or []) for _e in _eh)
+    if _sp_all < 100:
+        err(f"[数据] 英灵菜单魔法条目仅 {_sp_all} 条，疑似没导出")
 
 # ── 2. Kotlin 静态检查 ───────────────────────────────────
 files = sorted(glob.glob(os.path.join(KT, "**/*.kt"), recursive=True))

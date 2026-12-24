@@ -22,7 +22,9 @@ data class Einherjar(
     val itemC: String = "",
     val conv: String = "",
     val note: String = "",
-    val moves: List<AtkMove> = emptyList()
+    val moves: List<AtkMove> = emptyList(),
+    /** 魔术师英灵的菜单魔法（其余职业为空）；结构与通常技一致，gauge 留空 */
+    val spells: List<AtkMove> = emptyList()
 ) {
     companion object {
         fun from(o: JSONObject): Einherjar = Einherjar(
@@ -44,7 +46,8 @@ data class Einherjar(
             itemC = o.optString("itemC"),
             conv = o.optString("conv"),
             note = o.optString("note"),
-            moves = DataParser.atkMoves(o.optJSONArray("moves"))
+            moves = DataParser.atkMoves(o.optJSONArray("moves")),
+            spells = DataParser.atkMoves(o.optJSONArray("spells"))
         )
     }
 }

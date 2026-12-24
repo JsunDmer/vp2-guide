@@ -282,6 +282,63 @@ def totals():
     return kinds, pairs
 
 
+
+# ══════════════════════════════════════════════════════════════════
+# 魔术师菜单魔法（辅助・回复系；只有魔术师英灵能学，逐人习得 Lv 不同）
+#   来源：青珠之星 各英灵页；lv 0 ＝ 加入时已习得（导出时记为 1）
+# ══════════════════════════════════════════════════════════════════
+MENU_SPELLS = [
+    dict(en='Might Reinforce', jp='マイトレインフォース', cn='力量强化', ap='18', elem='', desc='我方一人 STR ×1.5', note='不可叠加'),
+    dict(en='Guard Reinforce', jp='ガードレインフォース', cn='守护强化', ap='15', elem='', desc='我方一人 RDM・RST ×1.5', note='不可叠加'),
+    dict(en='Spell Reinforce', jp='スペルレインフォース', cn='法术强化', ap='18', elem='', desc='我方一人 MAG ×1.5', note='不可叠加'),
+    dict(en='Sap Power', jp='レデュースパワー', cn='削弱力量', ap='15', elem='', desc='以目标为中心范围内敌人 ATK 下降', note=''),
+    dict(en='Sap Guard', jp='レデュースガード', cn='削弱防御', ap='15', elem='', desc='范围内敌人 RDM 下降', note=''),
+    dict(en='Prevent Sorcery', jp='プリベントソーサリー', cn='封咒', ap='15', elem='', desc='封住敌人咏唱（一定几率沉默）', note=''),
+    dict(en='Reflect Sorcery', jp='リフレクトソーサリー', cn='反射术法', ap='22', elem='', desc='把魔法反射回施术者', note='只反射一次'),
+    dict(en='Heal', jp='キュアプラムス', cn='治愈之泉', ap='35', elem='', desc='回复我方一人 HP（最大值的 80%）', note=''),
+    dict(en='Invoke Feather', jp='エヴォークフェザー', cn='唤魂之羽', ap='40', elem='', desc='复活我方一人', note=''),
+    dict(en='Glacial Blizzard', jp='グラシアルブリザード', cn='冰河暴雪', ap='20', elem='氷', desc='范围内敌人冰属性伤害', note='吃术者 Lv'),
+    dict(en='Thunder Storm', jp='サンダーストーム', cn='雷暴', ap='20', elem='雷', desc='范围内敌人雷属性伤害', note='会心率高'),
+    dict(en='Explosion', jp='エクスプロージョン', cn='爆裂', ap='20', elem='炎', desc='范围内敌人炎属性伤害', note='吃 MAG 与目标 RST'),
+    dict(en='Earth Grave', jp='アースグレイブ', cn='大地之墓', ap='20', elem='土', desc='范围内敌人土属性伤害', note='伤害稳定'),
+    dict(en='Normalize', jp='オーディナリーシェイプ', cn='复原', ap='12', elem='', desc='解除我方一人全部状态异常', note=''),
+    dict(en='Astral Maze', jp='アストラルメイズ', cn='星界迷宫', ap='24', elem='', desc='把范围内敌人传送出场（从战斗中消失）', note=''),
+    dict(en='Spiritual Thorn', jp='スピリテュアルソーン', cn='灵魂荆棘', ap='28', elem='', desc='单体即死', note=''),
+    dict(en='Chaotic Rune', jp='カオティックルーン', cn='混沌符文', ap='24', elem='', desc='范围内敌人 ATK・MAG・HIT・AVD・RDM・RST 全部 −20%', note=''),
+]
+
+MENU_LEARN = {
+    '米特拉': {'Normalize': 5, 'Glacial Blizzard': 10, 'Might Reinforce': 12, 'Thunder Storm': 18, 'Heal': 20, 'Sap Power': 22, 'Guard Reinforce': 25, 'Invoke Feather': 30, 'Spell Reinforce': 32, 'Explosion': 34, 'Prevent Sorcery': 36, 'Sap Guard': 38, 'Earth Grave': 41, 'Astral Maze': 45, 'Spiritual Thorn': 48, 'Reflect Sorcery': 51},
+    '阿尔姆': {'Sap Power': 0, 'Thunder Storm': 10, 'Sap Guard': 12, 'Explosion': 18, 'Guard Reinforce': 20, 'Spell Reinforce': 22, 'Might Reinforce': 25, 'Normalize': 30, 'Heal': 32, 'Earth Grave': 34, 'Prevent Sorcery': 36, 'Chaotic Rune': 38, 'Glacial Blizzard': 41, 'Spiritual Thorn': 48, 'Reflect Sorcery': 51, 'Astral Maze': 55},
+    '沃尔塔': {'Normalize': 5, 'Earth Grave': 10, 'Heal': 12, 'Thunder Storm': 18, 'Spell Reinforce': 20, 'Guard Reinforce': 22, 'Might Reinforce': 25, 'Invoke Feather': 30, 'Sap Power': 32, 'Explosion': 34, 'Prevent Sorcery': 36, 'Sap Guard': 38, 'Glacial Blizzard': 41, 'Astral Maze': 43, 'Reflect Sorcery': 51, 'Spiritual Thorn': 55},
+    '卡农': {'Guard Reinforce': 5, 'Earth Grave': 10, 'Sap Power': 12, 'Explosion': 18, 'Heal': 20, 'Spell Reinforce': 22, 'Sap Guard': 25, 'Might Reinforce': 30, 'Normalize': 32, 'Glacial Blizzard': 34, 'Prevent Sorcery': 36, 'Chaotic Rune': 38, 'Thunder Storm': 41, 'Spiritual Thorn': 43, 'Astral Maze': 48, 'Reflect Sorcery': 51},
+    '普索隆': {'Guard Reinforce': 0, 'Explosion': 10, 'Sap Guard': 12, 'Earth Grave': 18, 'Sap Power': 20, 'Might Reinforce': 22, 'Heal': 25, 'Normalize': 30, 'Spell Reinforce': 32, 'Thunder Storm': 34, 'Invoke Feather': 38, 'Prevent Sorcery': 40, 'Glacial Blizzard': 41, 'Astral Maze': 43, 'Spiritual Thorn': 48, 'Reflect Sorcery': 55},
+    '法兰特': {'Normalize': 5, 'Explosion': 10, 'Guard Reinforce': 12, 'Glacial Blizzard': 18, 'Heal': 20, 'Sap Power': 22, 'Sap Guard': 25, 'Might Reinforce': 30, 'Spell Reinforce': 32, 'Earth Grave': 34, 'Prevent Sorcery': 36, 'Invoke Feather': 38, 'Thunder Storm': 41, 'Astral Maze': 43, 'Reflect Sorcery': 51, 'Spiritual Thorn': 55},
+    '塞尔维亚': {'Normalize': 5, 'Explosion': 10, 'Heal': 12, 'Thunder Storm': 18, 'Guard Reinforce': 20, 'Invoke Feather': 22, 'Sap Power': 25, 'Might Reinforce': 30, 'Spell Reinforce': 32, 'Glacial Blizzard': 34, 'Prevent Sorcery': 36, 'Sap Guard': 38, 'Earth Grave': 41, 'Astral Maze': 43, 'Spiritual Thorn': 48, 'Reflect Sorcery': 51},
+    '泽农': {'Heal': 5, 'Explosion': 9, 'Normalize': 12, 'Earth Grave': 17, 'Guard Reinforce': 20, 'Might Reinforce': 22, 'Spell Reinforce': 25, 'Invoke Feather': 30, 'Sap Power': 32, 'Thunder Storm': 33, 'Prevent Sorcery': 35, 'Sap Guard': 38, 'Glacial Blizzard': 40, 'Spiritual Thorn': 44, 'Astral Maze': 47, 'Reflect Sorcery': 50, 'Chaotic Rune': 52},
+    '魔智': {'Sap Guard': 5, 'Earth Grave': 10, 'Sap Power': 12, 'Glacial Blizzard': 18, 'Spell Reinforce': 20, 'Heal': 22, 'Normalize': 25, 'Guard Reinforce': 30, 'Might Reinforce': 32, 'Explosion': 34, 'Prevent Sorcery': 36, 'Chaotic Rune': 38, 'Thunder Storm': 41, 'Spiritual Thorn': 43, 'Reflect Sorcery': 51, 'Astral Maze': 55},
+    '伊吉斯': {'Normalize': 5, 'Thunder Storm': 10, 'Guard Reinforce': 12, 'Glacial Blizzard': 18, 'Heal': 20, 'Sap Power': 22, 'Sap Guard': 25, 'Spell Reinforce': 30, 'Might Reinforce': 32, 'Explosion': 34, 'Prevent Sorcery': 36, 'Invoke Feather': 38, 'Earth Grave': 41, 'Astral Maze': 43, 'Reflect Sorcery': 51, 'Spiritual Thorn': 55},
+}
+
+
+def spells_for(cn):
+    """返回某位英灵的菜单魔法列表（仅魔术师有），按习得 Lv 升序；lv=1 表示加入时已习得。"""
+    lvmap = MENU_LEARN.get(cn)
+    if not lvmap:
+        return []
+    out = []
+    for mv in MENU_SPELLS:
+        if mv['en'] not in lvmap:
+            continue
+        lv = lvmap[mv['en']]
+        out.append({
+            'jp': mv['jp'], 'en': mv['en'], 'cn': mv['cn'], 'ap': mv['ap'],
+            'elem': mv['elem'], 'desc': mv['desc'], 'note': mv['note'],
+            'lv': '1' if lv == 0 else str(lv),  # 0＝加入时已习得，统一记作 1（与主角团 spells 一致）
+        })
+    out.sort(key=lambda m: (int(m['lv']) if m['lv'].isdigit() else 9999))
+    return out
+
 if __name__ == "__main__":
     k, p = totals()
     print("职业数 %d / 招式种类 %d / 角色-招式条目 %d" % (len(MOVES), k, p))

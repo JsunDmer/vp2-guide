@@ -40,6 +40,10 @@ for _e in einherjar:
 if _missing:
     raise SystemExit("英灵通常技缺数据：" + "、".join(_missing))
 
+# ── 魔术师英灵的菜单魔法（其余职业为空表）─────────────────────
+for _e in einherjar:
+    _e["spells"] = EM.spells_for(_e["cn"])
+
 def mv(lst):
     return [{"cn": m[0], "en": m[1], "ap": str(m[2]), "spec": m[3],
              "heat": str(B.heat_total(m[3])), "eff": m[4], "extra": m[5], "note": m[6]} for m in lst]
