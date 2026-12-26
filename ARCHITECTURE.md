@@ -46,7 +46,7 @@ MainActivity.kt（Tab 容器 + 详情页状态）
 
 | 类 | 用途 | 关键字段 |
 | --- | --- | --- |
-| `Einherjar` | 英灵/战魂 | `id, cn/en/jp, cls, dungeon, relic, prob, years, skill, resist, gm, after, itemA/B/C, conv, note, moves[], spells[]`（`spells` 仅魔术师英灵有，来自 `einherjar_moves.MENU_SPELLS/MENU_LEARN`） |
+| `Einherjar` | 英灵/战魂 | `id, cn/en/jp, cls, dungeon, relic, prob, years, skill, resist, gm, after（解放后重逢地点）, itemA/B/C（解放回馈：第4章前/第5章后/红莲开放后）, conv, note, moves[], spells[]`（`spells` 仅魔术师英灵有，来自 `einherjar_moves.MENU_SPELLS/MENU_LEARN`） |
 | `Move` | 招式 | `cn / jp / en`（中文为主，日文原名与英文名并列）, `ap`, `lv`（习得 Lv，`SG`＝红莲迷宫宝箱技）, `spec`（热量×段数原文，如 `5×3`）, `heat`（合计热量）, `elem`（自带属性）, `eff`（浮空/击倒/石化…）, `extra`（附加效果）, `note`, `kind`（`通常技`／`菜单魔法`／`大魔法`） |
 | `PartyMember` | 主角团 | `cn/en, cls, join, leave, sc`（Soul Crush）, `note, quote, moves`（通常技 9～10 条）, `spells`（菜单魔法／大魔法，仅阿莉夏 3／鲁法斯 6／雷扎德 15／蕾娜丝 10）, `altTitle / altNote / altMoves`（变身形态，目前只有阿莉夏的「真·瓦尔基里」10 条） |
 | `Reward` | 离队奖励 | `char, whenText, lv, item, spec` |

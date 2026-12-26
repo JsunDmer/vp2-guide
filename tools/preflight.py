@@ -191,6 +191,13 @@ if isinstance(docs.get("einherjar.json"), list):
             _own = {m.get("jp") for m in (_e.get("moves") or [])}
             if not _own <= _names:
                 err(f"[数据] {_c} 招式集合异常: {_e.get('cn')}")
+    # 「解放后所在」的地名部分必须与迷宫表一致（先按「・」取地点前缀）
+    _dun_names = {d["cn"] for d in docs.get("dungeons.json", {}).get("dungeons", [])}
+    for _e in _eh:
+        _loc = (_e.get("after") or "").split("・")[0].strip()
+        if _loc and _loc not in _dun_names:
+            err(f"[数据] 英灵「{_e.get('cn')}」的解放后所在「{_loc}」不在迷宫表里（疑似旧译名）")
+
     # 魔术师英灵必须有菜单魔法（其余职业为空）；字段齐全、lv 合法
     for _e in _eh:
         _sp = _e.get("spells") or []

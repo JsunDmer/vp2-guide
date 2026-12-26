@@ -150,7 +150,6 @@ fun EinherjarDetailScreen(e: Einherjar, onBack: () -> Unit) {
                 InfoRow("初始技能", e.skill, 66)
                 InfoRow("属性抗性", e.resist, 66)
                 InfoRow("大魔法", e.gm, 66)
-                InfoRow("解放后所在", e.after, 66)
                 InfoRow("战斗对话", e.conv, 66)
             }
 
@@ -262,11 +261,47 @@ fun EinherjarDetailScreen(e: Einherjar, onBack: () -> Unit) {
             }
 
             SectionTitle("解放回馈", "RELEASE REWARD")
+            // 领回馈的地方与规则：解放后去「解放后所在」找 TA 交谈，按解放时所在章节的档位领一次
+            val hasAnyReward = listOf(e.itemA, e.itemB, e.itemC).any { it.isNotBlank() && it != "—" }
             Panel {
-                InfoRow("第 4 章前", e.itemA, 84)
-                InfoRow("第 5 章后", e.itemB, 84)
-                InfoRow("红莲开放后", e.itemC, 84)
+                Row(modifier = Modifier.padding(bottom = 4.dp), verticalAlignment = Alignment.Top) {
+                    Text("重逢地点", color = InkFaint, fontSize = 12.5.sp, modifier = Modifier.width(84.dp))
+                    Column {
+                        Text(
+                            text = e.after,
+                            color = Gold,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "解放后到上面这处「解放后所在」找 TA 交谈领取；按解放时所在的章节阶段领其中一栏，同一阶段只能领一次",
+                            color = InkDim,
+                            fontSize = 10.5.sp,
+                            lineHeight = 15.sp,
+                            modifier = Modifier.padding(top = 2.dp)
+                        )
+                    }
+                }
+                if (hasAnyReward) {
+                    InfoRow("第 4 章前", e.itemA, 84)
+                    InfoRow("第 5 章后", e.itemB, 84)
+                    InfoRow("红莲开放后", e.itemC, 84)
+                } else {
+                    Text(
+                        text = "这位英灵解放后没有回馈道具（到重逢地点交谈也不给东西）",
+                        color = InkFaint,
+                        fontSize = 12.sp,
+                        modifier = Modifier.padding(top = 2.dp)
+                    )
+                }
             }
+            Text(
+                text = "同一时期只能领一次；装备（饰品除外）会被带走。解放条件：等级达到「加入等级＋5」。",
+                color = InkFaint,
+                fontSize = 10.sp,
+                lineHeight = 14.sp,
+                modifier = Modifier.padding(top = 4.dp)
+            )
 
             Text("点评", color = Gold, fontSize = 13.sp, modifier = Modifier.padding(top = 16.dp))
             NoteBox(e.note)
