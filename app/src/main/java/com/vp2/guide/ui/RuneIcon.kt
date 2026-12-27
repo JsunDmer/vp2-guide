@@ -192,13 +192,20 @@ fun RuneChip(token: String, accent: Color = Gold, modifier: Modifier = Modifier,
     }
 }
 
-/** 一串符文（「赤·斩」「体·炎·氷·土·雷」）逐 token 画成胶囊 */
+/**
+ * 一串符文（「赤·斩」「体·炎·氷·土·雷」）逐 token 画成胶囊。
+ *
+ * 先用全部 token 推断色系（纯色 token 如「赤/青/緑/无色/素材」只承担色系上下文，不单独成图标），
+ * 再只渲染能映射到 ffsky 原版 GIF 的 token：颜色信息已被对应图标本身表达，重复画色块会造成冗余；
+ * 而纯色/素材类装备本就没有符号图标，强行画色块反而误导为“有符文”。无可渲染 token 时整行留空。
+ */
 @Composable
 fun RuneRow(runes: String, accent: Color = Gold, modifier: Modifier = Modifier) {
     val tokens = runes.split("·", "　", " ").map { it.trim() }.filter { it.isNotEmpty() }
     val ctxColor = inferRuneColor(tokens, accent)
+    val renderable = tokens.filter { runeAssetPath(runeDisplayName(it), ctxColor) != null }
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-        tokens.forEachIndexed { i, tok ->
+        renderable.forEachIndexed { i, tok ->
             if (i > 0) Spacer(Modifier.width(4.dp))
             RuneChip(tok, accent, contextColor = ctxColor)
         }
