@@ -96,7 +96,11 @@ object ItemLinker {
         return out
     }
 
-    /** 按顶层的顿号、斜杠切分；括号里的不切 */
+    /**
+     * 按顶层的顿号、斜杠切分；括号里的不切。
+     * 分隔符本身也作为独立片段保留（而不是丢弃），这样 LinkedItemText 拼回去时
+     * 才能还原原文；否则相邻物品名会被直接拼在一起（如 "A、B" 变成 "AB"）。
+     */
     private fun splitTop(s: String): List<String> {
         val out = ArrayList<String>()
         val buf = StringBuilder()
@@ -105,7 +109,9 @@ object ItemLinker {
             if (ch == '（' || ch == '(') depth++
             else if ((ch == '）' || ch == ')') && depth > 0) depth--
             if (depth == 0 && (ch == '、' || ch == '/')) {
-                out.add(buf.toString()); buf.setLength(0)
+                out.add(buf.toString())
+                out.add(ch.toString())
+                buf.setLength(0)
             } else {
                 buf.append(ch)
             }

@@ -162,11 +162,6 @@ private fun DungeonCard(d: Dungeon, onOpen: () -> Unit) {
                     Pill(text = if (d.ch == 0) "SG" else "CH${d.ch}", color = accent)
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(d.cn, color = InkMain, fontSize = 15.5.sp, fontWeight = FontWeight.Bold)
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Pill(
-                        text = if (d.verified) "已核" else "待核",
-                        color = if (d.verified) Color(0xFFA9E08A) else InkFaint
-                    )
                     Spacer(modifier = Modifier.weight(1f))
                     Text(
                         text = "详情 ›",
@@ -215,16 +210,11 @@ fun DungeonDetailScreen(
         BackBar("返回迷宫清单", onBack)
 
         Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-            // 标题：章节 Pill + 地点名 + 已核/待核
+            // 标题：章节 Pill + 地点名
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Pill(text = if (d.ch == 0) "SG" else "CH${d.ch}", color = accent)
                 Spacer(Modifier.width(8.dp))
                 Text(d.cn, color = InkMain, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.width(6.dp))
-                Pill(
-                    text = if (d.verified) "已核" else "待核",
-                    color = if (d.verified) Color(0xFFA9E08A) else InkFaint
-                )
             }
             val tags = ArrayList<String>(2)
             if (d.kind != "dg") tags.add(kindLabel(d.kind))
