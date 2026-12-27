@@ -35,6 +35,8 @@ class StoneState {
 
 class DungeonListState {
     var ch by mutableStateOf(-1)
+    /** all / dg（迷宫）/ town（城镇）/ sg（隐藏迷宫） */
+    var kind by mutableStateOf("all")
     var query by mutableStateOf("")
 }
 

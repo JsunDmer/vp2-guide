@@ -76,9 +76,11 @@ fun DungeonScreen(
     state: DungeonListState = remember { DungeonListState() }
 ) {
     val chFilter = state.ch                            // -1 = 全部
+    val kind = state.kind                              // all / dg / town / sg
     val query = state.query
 
-    val shown = doc.dungeons.filter { d ->
+    val kindShown = doc.dungeons.filter { d -> kind == "all" || d.kind == kind }
+    val shown = kindShown.filter { d ->
         (chFilter == -1 || d.ch == chFilter) && (
             query.isBlank() ||
                 d.cn.contains(query) || d.jp.contains(query) ||
@@ -97,9 +99,9 @@ fun DungeonScreen(
             )
     }
 
-    // 顶部吸顶：标题、搜索、章节筛选固定在列表上方，滚动中也能随时改条件
+    // 顶部吸顶：标题、搜索、类型与章节筛选固定在列表上方，滚动中也能随时改条件
     Column(modifier = Modifier.fillMaxSize()) {
-        ScreenHeader("迷宫清单", "DUNGEON · ${doc.dungeons.size}")
+        ScreenHeader("迷宫清单", "DUNGEON ${doc.dungeons.count { it.kind == "dg" }} · TOWN ${doc.dungeons.count { it.kind == "town" }}")
 
         // 搜索
         OutlinedTextField(
@@ -120,20 +122,36 @@ fun DungeonScreen(
                 .padding(horizontal = 16.dp)
         )
 
-        // 章节筛选
+        // 类型筛选：城镇 / 迷宫 / 隐藏迷宫 分开列
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .horizontalScroll(rememberScrollState())
-                .padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 4.dp)
+                .padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 2.dp)
         ) {
-            Chip(text = "全部", selected = chFilter == -1) { state.ch = -1 }
+            Chip(text = "全部 ${doc.dungeons.size}", selected = kind == "all") { state.kind = "all" }
+            Chip(text = "城镇 ${doc.dungeons.count { it.kind == "town" }}", selected = kind == "town") { state.kind = "town" }
+            Chip(text = "迷宫 ${doc.dungeons.count { it.kind == "dg" }}", selected = kind == "dg") { state.kind = "dg" }
+            val sgAll = doc.dungeons.count { it.kind == "sg" }
+            if (sgAll > 0) {
+                Chip(text = "隐藏迷宫 $sgAll", selected = kind == "sg") { state.kind = "sg" }
+            }
+        }
+
+        // 章节筛选（按当前类型计数）
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 4.dp)
+        ) {
+            Chip(text = "全部章节", selected = chFilter == -1) { state.ch = -1 }
             for (i in 1..6) {
-                val n = doc.dungeons.count { it.ch == i }
+                val n = kindShown.count { it.ch == i }
                 if (n == 0) continue
                 Chip(text = "第${i}章 ($n)", selected = chFilter == i) { state.ch = i }
             }
-            val sg = doc.dungeons.count { it.ch == 0 }
+            val sg = kindShown.count { it.ch == 0 }
             if (sg > 0) Chip(text = "炽天使之门 ($sg)", selected = chFilter == 0) { state.ch = 0 }
         }
 
@@ -146,8 +164,33 @@ fun DungeonScreen(
 
         LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth()) {
             if (shown.isEmpty()) item { EmptyState("没有符合条件的迷宫") }
-            items(shown, key = { it.cn }) { d ->
-                DungeonCard(d) { onDungeon(d) }
+            if (kind == "all") {
+                // 「全部」时按 城镇 / 迷宫 / 隐藏迷宫 分段，一眼分清
+                val groups = listOf(
+                    "town" to "城镇",
+                    "dg" to "迷宫",
+                    "sg" to "隐藏迷宫"
+                )
+                for ((k, label) in groups) {
+                    val itemsIn = shown.filter { it.kind == k }
+                    if (itemsIn.isEmpty()) continue
+                    item(key = "h_" + k) {
+                        Text(
+                            text = "$label · ${itemsIn.size}",
+                            color = Gold.copy(alpha = 0.9f),
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(start = 16.dp, top = 10.dp, bottom = 2.dp)
+                        )
+                    }
+                    items(itemsIn, key = { it.cn }) { d ->
+                        DungeonCard(d) { onDungeon(d) }
+                    }
+                }
+            } else {
+                items(shown, key = { it.cn }) { d ->
+                    DungeonCard(d) { onDungeon(d) }
+                }
             }
             item { Spacer(modifier = Modifier.height(24.dp)) }
         }
