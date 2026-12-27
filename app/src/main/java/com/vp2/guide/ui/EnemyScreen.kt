@@ -99,7 +99,14 @@ fun EnemyScreen(
                 text = "${shown.size} 只 · 黄色名字＝有 LA 掉落 · 中文名为直译参考，日文原名并列",
                 color = InkFaint,
                 fontSize = 11.sp,
-                modifier = Modifier.padding(start = 16.dp, bottom = 6.dp)
+                modifier = Modifier.padding(start = 16.dp, bottom = 2.dp)
+            )
+            Text(
+                text = "掉落配色：赤 / 青 / 绿 / 无色 / 素材＝物品符文色（可凑技能），金色＝消耗品 / 素材，⚔ 粗体＝武器",
+                color = InkFaint,
+                fontSize = 10.sp,
+                lineHeight = 14.sp,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 6.dp)
             )
         }
 

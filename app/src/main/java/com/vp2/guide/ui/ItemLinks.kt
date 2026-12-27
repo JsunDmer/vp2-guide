@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.TextUnit
@@ -121,7 +122,14 @@ object ItemLinker {
     }
 }
 
-/** 可点击物品名的文字：可点的部分用金色下划线标出 */
+/** 武器分类键（与 equipment.json 的 cats 对应）：掉落里用 ⚔ 标出来 */
+private val WEAPON_CATS = setOf("sword", "great", "bow", "staff", "spear", "knuckle", "ether")
+
+/**
+ * 可点击物品名的文字：可点的部分用下划线标出。
+ * 装备按符文色着色（赤 / 青 / 绿 / 无色 / 素材），消耗品与素材保持金色；
+ * 武器加粗并在前面标 ⚔，这样扫一眼掉落就能分清颜色和哪些是武器。
+ */
 @Composable
 fun LinkedItemText(
     text: String,
@@ -133,15 +141,29 @@ fun LinkedItemText(
     modifier: Modifier = Modifier
 ) {
     val pieces = remember(text, items) { ItemLinker.split(text, items) }
-    val annotated = remember(pieces) {
+    val annotated = remember(pieces, items) {
         buildAnnotatedString {
             for (p in pieces) {
                 val target = p.item
                 if (target != null) {
+                    val entry = items[target]
+                    val isWeapon = entry?.cat?.let { it in WEAPON_CATS } == true
+                    val rune = entry?.rune.orEmpty()
+                    val itemColor = if (rune.isNotBlank()) runeColor(rune) else Gold
                     pushStringAnnotation("item", target)
-                    withStyle(
-                        SpanStyle(color = Gold, textDecoration = TextDecoration.Underline)
-                    ) { append(p.text) }
+                    val style = if (isWeapon) {
+                        SpanStyle(
+                            color = itemColor,
+                            textDecoration = TextDecoration.Underline,
+                            fontWeight = FontWeight.Bold
+                        )
+                    } else {
+                        SpanStyle(color = itemColor, textDecoration = TextDecoration.Underline)
+                    }
+                    withStyle(style) {
+                        if (isWeapon) append("⚔")
+                        append(p.text)
+                    }
                     pop()
                 } else {
                     append(p.text)

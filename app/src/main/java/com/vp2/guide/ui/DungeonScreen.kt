@@ -272,6 +272,13 @@ fun DungeonDetailScreen(
 
             if (d.enemies.isNotEmpty()) {
                 SectionTitle("主要敌人", "ENEMY")
+                Text(
+                    "掉落配色：赤 / 青 / 绿 / 无色 ＝符文色，金色＝消耗品 / 素材，⚔ 粗体＝武器",
+                    color = InkFaint,
+                    fontSize = 10.sp,
+                    lineHeight = 14.sp,
+                    modifier = Modifier.padding(bottom = 4.dp)
+                )
                 EnemyHeader()
                 for (e in d.enemies) EnemyRow(e, accent, items, enemies, onEnemy, onItem)
             }
