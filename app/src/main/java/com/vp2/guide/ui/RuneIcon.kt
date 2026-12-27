@@ -1,7 +1,8 @@
 package com.vp2.guide.ui
 
+import android.graphics.BitmapFactory
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
@@ -11,40 +12,114 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlin.math.cos
-import kotlin.math.sin
 
 /**
- * 符文的形状：装备的「赤·斩」「体·炎」这类标签原来只有文字，这里给每个符文 token
- * 画一个对应轮廓（斩＝弯刀弧、穿＝箭穿竖线、治＝十字、强/弱＝上/下箭头、属性＝火焰/冰晶/山/雷/圣光/月牙…），
- * 让颜色、种类、属性一眼可分。不依赖图片资源。
+ * 符文图标：基于 ffsky VP2 符文一览页 (rone.htm) 的原版 28x28 图标。
+ * 三色系（青/赤/緑）× 20 类（斩/殴/穿/头/体/足/腕/炎/冰/雷/土/圣/暗/治/强/弱/发/炼/反/创），
+ * 资源放在 assets/runes/<编号>.gif。
  */
 
-// 同一符文在不同数据源里有不同写法：武器用「红/蓝」，饰品用「赤/青/緑/聖/闇」，
-// 技能里「圣」是简体。界面统一成简体中文写法（红→赤、蓝→青、緑→绿、聖→圣、炎→火、氷→冰、闇→暗）。
 private val RUNE_ALIAS = mapOf(
     "红" to "赤", "蓝" to "青", "緑" to "绿", "聖" to "圣",
-    "炎" to "火", "氷" to "冰", "闇" to "暗"
+    "炎" to "火", "氷" to "冰", "闇" to "暗",
+    "頭" to "头", "腳" to "脚", "發" to "发", "強" to "强", "弱" to "弱",
+    "煉" to "炼", "創" to "创"
 )
 
-/** 统一后的符文名（简体中文写法），用于显示与形状分派 */
 fun runeDisplayName(token: String): String = RUNE_ALIAS[token.trim()] ?: token.trim()
 
-/** 单个符文 token 的颜色：颜色类 / 属性类各有固定色，种类类用传入的强调色 */
+/** 颜色系 key：青/赤/绿（统一后） */
+private fun colorKey(token: String): String? = when (runeDisplayName(token)) {
+    "青" -> "青"
+    "赤" -> "赤"
+    "绿" -> "绿"
+    else -> null
+}
+
+/** 类目 key（统一后）-> 页面图标编号后缀查表用的规范名 */
+private fun catKey(token: String): String? = when (runeDisplayName(token)) {
+    "斩" -> "斩"
+    "殴" -> "殴"
+    "穿" -> "穿"
+    "头" -> "头"
+    "体" -> "体"
+    "足", "脚" -> "足"
+    "腕" -> "腕"
+    "火" -> "火"
+    "冰" -> "冰"
+    "雷" -> "雷"
+    "土" -> "土"
+    "圣" -> "圣"
+    "暗" -> "暗"
+    "治" -> "治"
+    "强" -> "强"
+    "弱" -> "弱"
+    "发" -> "发"
+    "炼" -> "炼"
+    "反" -> "反"
+    "创" -> "创"
+    else -> null
+}
+
+// ffsky rone.htm: (color, category) -> gif number
+private val RUNE_GIF: Map<String, Map<String, String>> = mapOf(
+    "青" to mapOf(
+        "斩" to "10", "殴" to "16", "穿" to "19", "头" to "05", "体" to "06", "足" to "04",
+        "腕" to "03", "火" to "08", "冰" to "13", "雷" to "09", "土" to "18", "圣" to "12",
+        "暗" to "17", "治" to "01", "强" to "07", "弱" to "02", "发" to "11", "炼" to "14",
+        "反" to "15", "创" to "20"
+    ),
+    "赤" to mapOf(
+        "斩" to "22", "殴" to "39", "穿" to "23", "头" to "32", "体" to "21", "足" to "24",
+        "腕" to "33", "火" to "30", "冰" to "37", "雷" to "27", "土" to "38", "圣" to "34",
+        "暗" to "29", "治" to "26", "强" to "28", "弱" to "40", "发" to "25", "炼" to "36",
+        "反" to "31", "创" to "35"
+    ),
+    "绿" to mapOf(
+        "斩" to "60", "殴" to "45", "穿" to "52", "头" to "47", "体" to "44", "足" to "49",
+        "腕" to "42", "火" to "43", "冰" to "55", "雷" to "56", "土" to "58", "圣" to "59",
+        "暗" to "57", "治" to "54", "强" to "41", "弱" to "46", "发" to "53", "炼" to "50",
+        "反" to "48", "创" to "51"
+    )
+)
+
+/** 从一串符文 token 里推断色系（用于技能：token 只有类目，颜色由技能 color 提供） */
+fun inferRuneColor(tokens: List<String>, fallbackAccent: Color? = null): String? {
+    for (t in tokens) {
+        colorKey(t)?.let { return it }
+    }
+    // fallback by accent color
+    return when (fallbackAccent) {
+        Color(0xFF8FD0FF) -> "青"
+        Color(0xFFFF8F6B) -> "赤"
+        Color(0xFFA9E08A) -> "绿"
+        else -> null
+    }
+}
+
+/** 解析单个 token 的图标资源路径（assets/runes/NN.gif），若无法对应则 null */
+fun runeAssetPath(token: String, contextColor: String?): String? {
+    val name = runeDisplayName(token)
+    val ck = colorKey(name)
+    val cat = catKey(name)
+    if (cat != null) {
+        val color = ck ?: contextColor
+        val num = color?.let { RUNE_GIF[it]?.get(cat) } ?: return null
+        return "runes/$num.gif"
+    }
+    // 纯颜色 token：没有单独图标，返回 null（用色块表示）
+    return null
+}
+
 fun runeTokenColor(token: String, accent: Color = Gold): Color = when (runeDisplayName(token)) {
     "赤" -> Color(0xFFFF8F6B)
     "青" -> Color(0xFF8FD0FF)
@@ -59,19 +134,48 @@ fun runeTokenColor(token: String, accent: Color = Gold): Color = when (runeDispl
     else -> accent
 }
 
-/** 单个符文的形状图标 */
+/** 单个符文图标：优先用 ffsky 原版 gif，纯颜色/未知则用色块圆点 */
 @Composable
-fun RuneIcon(token: String, tint: Color, size: Dp = 13.dp, modifier: Modifier = Modifier) {
-    Canvas(modifier = modifier.size(size)) {
-        drawRuneGlyph(token, tint)
+fun RuneIcon(
+    token: String,
+    tint: Color,
+    size: Dp = 14.dp,
+    modifier: Modifier = Modifier,
+    contextColor: String? = null
+) {
+    val path = remember(token, contextColor) { runeAssetPath(token, contextColor) }
+    val context = LocalContext.current
+    val bitmap = remember(path) {
+        if (path == null) null else try {
+            context.assets.open(path).use { BitmapFactory.decodeStream(it)?.asImageBitmap() }
+        } catch (_: Throwable) { null }
+    }
+    if (bitmap != null) {
+        Image(
+            bitmap = bitmap,
+            contentDescription = runeDisplayName(token),
+            modifier = modifier.size(size)
+        )
+    } else {
+        // 纯颜色 token / 无色 / 素材：小色块
+        val name = runeDisplayName(token)
+        Surface(
+            shape = RoundedCornerShape(3.dp),
+            color = tint.copy(alpha = 0.85f),
+            border = BorderStroke(1.dp, tint.copy(alpha = 0.95f)),
+            modifier = modifier.size(size)
+        ) {
+            // empty colored square as color indicator
+        }
     }
 }
 
-/** 一个符文胶囊：形状图标 + 中文名 */
+/** 一个符文胶囊：图标 + 中文名 */
 @Composable
-fun RuneChip(token: String, accent: Color = Gold, modifier: Modifier = Modifier) {
+fun RuneChip(token: String, accent: Color = Gold, modifier: Modifier = Modifier, contextColor: String? = null) {
     val name = runeDisplayName(token)
     val t = runeTokenColor(name, accent)
+    val resolvedContext = contextColor ?: colorKey(name)
     Surface(
         shape = RoundedCornerShape(50),
         color = t.copy(alpha = 0.12f),
@@ -82,7 +186,7 @@ fun RuneChip(token: String, accent: Color = Gold, modifier: Modifier = Modifier)
             modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.5.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            RuneIcon(token = name, tint = t, size = 13.dp)
+            RuneIcon(token = name, tint = t, size = 14.dp, contextColor = resolvedContext)
             Spacer(Modifier.width(3.dp))
             Text(text = name, color = t, fontSize = 10.sp)
         }
@@ -93,217 +197,11 @@ fun RuneChip(token: String, accent: Color = Gold, modifier: Modifier = Modifier)
 @Composable
 fun RuneRow(runes: String, accent: Color = Gold, modifier: Modifier = Modifier) {
     val tokens = runes.split("·", "　", " ").map { it.trim() }.filter { it.isNotEmpty() }
+    val ctxColor = inferRuneColor(tokens, accent)
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         tokens.forEachIndexed { i, tok ->
             if (i > 0) Spacer(Modifier.width(4.dp))
-            RuneChip(tok, accent)
-        }
-    }
-}
-
-private fun DrawScope.drawRuneGlyph(token: String, tint: Color) {
-    val s = size.minDimension
-    val fill = tint.copy(alpha = 0.24f)
-    val sw = s * 0.10f
-    val stroke = Stroke(width = sw, cap = StrokeCap.Round, join = StrokeJoin.Round)
-    fun o(x: Float, y: Float) = Offset(x * s, y * s)
-    fun sz(w: Float, h: Float) = Size(w * s, h * s)
-    fun line(x1: Float, y1: Float, x2: Float, y2: Float, color: Color = tint, w: Float = sw) {
-        drawLine(color, o(x1, y1), o(x2, y2), strokeWidth = w, cap = StrokeCap.Round)
-    }
-    fun path(block: Path.() -> Unit): Path = Path().apply(block)
-    fun fillStroke(p: Path) {
-        drawPath(p, fill)
-        drawPath(p, tint, style = stroke)
-    }
-    fun diamond(): Path = path {
-        moveTo(0.5f * s, 0.08f * s); lineTo(0.90f * s, 0.5f * s)
-        lineTo(0.5f * s, 0.92f * s); lineTo(0.10f * s, 0.5f * s); close()
-    }
-    fun rays(cx: Float, cy: Float, r1: Float, r2: Float, count: Int, startDeg: Float = 0f) {
-        for (k in 0 until count) {
-            val a = Math.toRadians((startDeg + 360f * k / count).toDouble())
-            val c = cos(a).toFloat(); val sn = sin(a).toFloat()
-            line(cx + c * r1, cy + sn * r1, cx + c * r2, cy + sn * r2, w = sw * 0.8f)
-        }
-    }
-
-    when (runeDisplayName(token)) {
-        // ── 颜色：菱形宝石 ──────────────────────────────
-        "赤", "青", "绿" -> drawPath(diamond(), tint.copy(alpha = 0.85f))
-        "无色" -> drawPath(diamond(), tint, style = stroke)
-        "素材" -> {
-            drawPath(diamond(), tint, style = stroke)
-            drawCircle(tint, radius = s * 0.09f, center = o(0.5f, 0.5f))
-        }
-        // ── 种类 ──────────────────────────────────────
-        "斩" -> {
-            // 弯刀弧：一撇弧形刀光
-            val p = path {
-                moveTo(0.82f * s, 0.10f * s)
-                quadraticBezierTo(0.22f * s, 0.28f * s, 0.20f * s, 0.88f * s)
-                quadraticBezierTo(0.52f * s, 0.46f * s, 0.82f * s, 0.10f * s)
-                close()
-            }
-            drawPath(p, tint.copy(alpha = 0.85f))
-        }
-        "穿" -> {
-            // 一支箭穿过竖线
-            line(0.10f, 0.50f, 0.88f, 0.50f, w = sw * 0.9f)
-            line(0.68f, 0.30f, 0.90f, 0.50f, w = sw * 0.9f)
-            line(0.68f, 0.70f, 0.90f, 0.50f, w = sw * 0.9f)
-            line(0.28f, 0.18f, 0.28f, 0.82f, w = sw * 0.8f)
-        }
-        "殴" -> {
-            // 打击：中心实心圆 + 放射冲击线
-            drawCircle(tint, radius = s * 0.17f, center = o(0.5f, 0.5f))
-            rays(0.5f, 0.5f, 0.30f, 0.47f, 8, 0f)
-        }
-        "体" -> {
-            // 躯干 / 铠甲轮廓
-            val p = path {
-                moveTo(0.30f * s, 0.10f * s); lineTo(0.70f * s, 0.10f * s)
-                lineTo(0.80f * s, 0.38f * s); lineTo(0.66f * s, 0.90f * s)
-                lineTo(0.34f * s, 0.90f * s); lineTo(0.20f * s, 0.38f * s); close()
-            }
-            fillStroke(p)
-            line(0.22f, 0.42f, 0.78f, 0.42f, w = sw * 0.7f)
-        }
-        "头" -> {
-            // 头盔：圆 + 面甲开口
-            drawCircle(tint, radius = s * 0.34f, center = o(0.5f, 0.52f), style = stroke)
-            line(0.16f, 0.52f, 0.84f, 0.52f, w = sw * 0.9f)
-            line(0.5f, 0.18f, 0.5f, 0.52f, w = sw * 0.7f)
-        }
-        "腕" -> {
-            // 手臂 + 拳头
-            drawRoundRect(fill, o(0.10f, 0.40f), sz(0.46f, 0.26f), CornerRadius(s * 0.10f))
-            drawRoundRect(tint, o(0.10f, 0.40f), sz(0.46f, 0.26f), CornerRadius(s * 0.10f), style = stroke)
-            drawCircle(fill, radius = s * 0.20f, center = o(0.74f, 0.53f))
-            drawCircle(tint, radius = s * 0.20f, center = o(0.74f, 0.53f), style = stroke)
-        }
-        "脚" -> {
-            // 靴子
-            val p = path {
-                moveTo(0.30f * s, 0.10f * s); lineTo(0.60f * s, 0.10f * s)
-                lineTo(0.60f * s, 0.56f * s); lineTo(0.88f * s, 0.70f * s)
-                lineTo(0.88f * s, 0.88f * s); lineTo(0.30f * s, 0.88f * s); close()
-            }
-            fillStroke(p)
-        }
-        "发" -> {
-            // 三缕飘发
-            for (dx in listOf(-0.22f, 0f, 0.22f)) {
-                val p = path {
-                    moveTo((0.5f + dx) * s, 0.12f * s)
-                    cubicTo((0.5f + dx - 0.10f) * s, 0.36f * s,
-                        (0.5f + dx + 0.10f) * s, 0.60f * s,
-                        (0.5f + dx) * s, 0.88f * s)
-                }
-                drawPath(p, tint, style = stroke)
-            }
-        }
-        "治" -> {
-            // 十字
-            line(0.50f, 0.16f, 0.50f, 0.84f, w = sw * 1.5f)
-            line(0.16f, 0.50f, 0.84f, 0.50f, w = sw * 1.5f)
-        }
-        "强" -> {
-            // 双上箭头
-            line(0.50f, 0.86f, 0.50f, 0.22f)
-            line(0.28f, 0.42f, 0.50f, 0.20f); line(0.72f, 0.42f, 0.50f, 0.20f)
-            line(0.28f, 0.66f, 0.50f, 0.48f); line(0.72f, 0.66f, 0.50f, 0.48f)
-        }
-        "弱" -> {
-            // 双下箭头
-            line(0.50f, 0.14f, 0.50f, 0.78f)
-            line(0.28f, 0.58f, 0.50f, 0.80f); line(0.72f, 0.58f, 0.50f, 0.80f)
-            line(0.28f, 0.34f, 0.50f, 0.52f); line(0.72f, 0.34f, 0.50f, 0.52f)
-        }
-        "反" -> {
-            // 镜面 + 折返箭头
-            line(0.52f, 0.10f, 0.52f, 0.90f, w = sw * 0.8f)
-            line(0.14f, 0.26f, 0.42f, 0.50f); line(0.42f, 0.50f, 0.14f, 0.74f)
-            line(0.86f, 0.26f, 0.62f, 0.50f); line(0.62f, 0.50f, 0.86f, 0.74f)
-        }
-        "炼" -> {
-            // 炼金三角 + 液面线
-            val p = path {
-                moveTo(0.50f * s, 0.10f * s); lineTo(0.88f * s, 0.86f * s)
-                lineTo(0.12f * s, 0.86f * s); close()
-            }
-            fillStroke(p)
-            line(0.30f, 0.58f, 0.70f, 0.58f, w = sw * 0.8f)
-        }
-        "创" -> {
-            // 四角星（创造）
-            val p = path {
-                moveTo(0.5f * s, 0.04f * s)
-                quadraticBezierTo(0.56f * s, 0.44f * s, 0.96f * s, 0.5f * s)
-                quadraticBezierTo(0.56f * s, 0.56f * s, 0.5f * s, 0.96f * s)
-                quadraticBezierTo(0.44f * s, 0.56f * s, 0.04f * s, 0.5f * s)
-                quadraticBezierTo(0.44f * s, 0.44f * s, 0.5f * s, 0.04f * s); close()
-            }
-            drawPath(p, tint.copy(alpha = 0.9f))
-        }
-        // ── 属性 ──────────────────────────────────────
-        "火" -> {
-            val p = path {
-                moveTo(0.52f * s, 0.06f * s)
-                cubicTo(0.74f * s, 0.30f * s, 0.84f * s, 0.46f * s, 0.76f * s, 0.68f * s)
-                cubicTo(0.70f * s, 0.86f * s, 0.56f * s, 0.94f * s, 0.46f * s, 0.92f * s)
-                cubicTo(0.22f * s, 0.86f * s, 0.14f * s, 0.62f * s, 0.30f * s, 0.42f * s)
-                cubicTo(0.38f * s, 0.34f * s, 0.42f * s, 0.30f * s, 0.42f * s, 0.20f * s)
-                cubicTo(0.46f * s, 0.28f * s, 0.48f * s, 0.32f * s, 0.52f * s, 0.06f * s); close()
-            }
-            fillStroke(p)
-        }
-        "冰" -> {
-            // 六角雪花
-            for (k in 0 until 3) {
-                val a = Math.toRadians(60.0 * k)
-                val c = cos(a).toFloat(); val sn = sin(a).toFloat()
-                line(0.5f - c * 0.42f, 0.5f - sn * 0.42f, 0.5f + c * 0.42f, 0.5f + sn * 0.42f)
-            }
-            drawCircle(tint, radius = s * 0.09f, center = o(0.5f, 0.5f))
-        }
-        "土" -> {
-            // 双峰山
-            val p = path {
-                moveTo(0.06f * s, 0.86f * s); lineTo(0.34f * s, 0.30f * s)
-                lineTo(0.50f * s, 0.60f * s); lineTo(0.68f * s, 0.22f * s)
-                lineTo(0.94f * s, 0.86f * s); close()
-            }
-            fillStroke(p)
-        }
-        "雷" -> {
-            // 闪电
-            val p = path {
-                moveTo(0.60f * s, 0.04f * s); lineTo(0.24f * s, 0.56f * s)
-                lineTo(0.46f * s, 0.56f * s); lineTo(0.36f * s, 0.96f * s)
-                lineTo(0.76f * s, 0.42f * s); lineTo(0.54f * s, 0.42f * s)
-                lineTo(0.68f * s, 0.04f * s); close()
-            }
-            drawPath(p, tint.copy(alpha = 0.9f))
-        }
-        "圣" -> {
-            // 光轮：实心日 + 光芒
-            drawCircle(tint, radius = s * 0.16f, center = o(0.5f, 0.5f))
-            rays(0.5f, 0.5f, 0.28f, 0.46f, 8, 0f)
-        }
-        "暗" -> {
-            // 月牙
-            val p = path {
-                moveTo(0.64f * s, 0.10f * s)
-                cubicTo(0.18f * s, 0.24f * s, 0.18f * s, 0.76f * s, 0.64f * s, 0.90f * s)
-                cubicTo(0.40f * s, 0.74f * s, 0.40f * s, 0.26f * s, 0.64f * s, 0.10f * s)
-                close()
-            }
-            drawPath(p, tint.copy(alpha = 0.9f))
-        }
-        else -> {
-            drawCircle(fill, radius = s * 0.34f, center = o(0.5f, 0.5f))
-            drawCircle(tint, radius = s * 0.34f, center = o(0.5f, 0.5f), style = stroke)
+            RuneChip(tok, accent, contextColor = ctxColor)
         }
     }
 }

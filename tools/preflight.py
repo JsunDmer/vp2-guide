@@ -379,32 +379,65 @@ if isinstance(docs.get("equipment.json"), dict):
     for _sh in sorted({i.get("shape") for i in _eq_items if i.get("shape")} - _labeled):
         err(f"[装备] 形状 {_sh} 在 ShapeIcon.kt 的 shapeLabel 里没有中文名")
 
-# 符文形状：装备 / 技能数据里出现的每个符文 token 都要能在 RuneIcon.kt 里找到图形分支
 _rune_src = sources.get(os.path.join("com/vp2/guide/ui", "RuneIcon.kt"), "")
-_rune_alias = dict(re.findall(r'"([^"]+)"\s*to\s*"([^"]+)"', _rune_src))
-_rune_drawn = set()
-for _ln in re.findall(r'^\s{8}"([^"]+)"(?:,\s*"[^"]+")*\s*->', _rune_src, re.M):
-    pass
-for _m in re.finditer(r'^\s{8}((?:"[^"]+"(?:,\s*)?)+)\s*->', _rune_src, re.M):
-    _rune_drawn.update(re.findall(r'"([^"]+)"', _m.group(1)))
+_alias_block = re.search(r'RUNE_ALIAS\s*=\s*mapOf\((.*?)\)', _rune_src, re.S)
+_rune_alias = dict(re.findall(r'"([^"]+)"\s*to\s*"([^"]+)"', _alias_block.group(1))) if _alias_block else {}
+_rune_alias.setdefault("脚", "足")
+_rune_gif = {}
+for _cm in re.finditer(r'"(青|赤|绿)"\s*to\s*mapOf\((.*?)\)', _rune_src, re.S):
+    _rune_gif[_cm.group(1)] = dict(re.findall(r'"([^"]+)"\s*to\s*"(\d+)"', _cm.group(2)))
+_color_tokens = {"赤", "青", "绿", "无色", "素材"}
+_cat_tokens = set()
+for _m in _rune_gif.values():
+    _cat_tokens.update(_m.keys())
+
 _rune_missing = set()
+_rune_missing_asset = []
 if isinstance(docs.get("equipment.json"), dict):
     for _it in docs["equipment.json"].get("items", []):
-        for _tok in re.split(r"[·\s]+", _it.get("rune", "") or ""):
-            if _tok:
-                _n = _rune_alias.get(_tok, _tok)
-                if _n not in _rune_drawn:
+        _raw = (_it.get("rune", "") or "").strip()
+        _parts = [p.strip() for p in re.split(r"[·\s]+", _raw) if p.strip()]
+        _ctx = None
+        for _p in _parts:
+            _n = _rune_alias.get(_p, _p)
+            if _n in _rune_gif:
+                _ctx = _n
+        for _tok in _parts:
+            _n = _rune_alias.get(_tok, _tok)
+            if _n in _color_tokens:
+                continue
+            if _n in _cat_tokens:
+                if _ctx is None or _n not in _rune_gif.get(_ctx, {}):
                     _rune_missing.add(_tok)
+                else:
+                    _asset = os.path.join(ROOT, "app/src/main/assets/runes", _rune_gif[_ctx][_n] + ".gif")
+                    if not os.path.exists(_asset):
+                        _rune_missing_asset.append(_rune_gif[_ctx][_n] + ".gif")
+            else:
+                _rune_missing.add(_tok)
 if isinstance(docs.get("skills.json"), dict):
     for _sk in docs["skills.json"].get("skills", []):
+        _ctx = _rune_alias.get((_sk.get("color", "") or "").strip(), (_sk.get("color", "") or "").strip())
         for _tok in (_sk.get("runes", "") or "").split("·"):
             _tok = _tok.strip()
-            if _tok:
-                _n = _rune_alias.get(_tok, _tok)
-                if _n not in _rune_drawn:
+            if not _tok:
+                continue
+            _n = _rune_alias.get(_tok, _tok)
+            if _n in _color_tokens:
+                continue
+            if _n in _cat_tokens:
+                if _ctx not in _rune_gif or _n not in _rune_gif.get(_ctx, {}):
                     _rune_missing.add(_tok)
+                else:
+                    _asset = os.path.join(ROOT, "app/src/main/assets/runes", _rune_gif[_ctx][_n] + ".gif")
+                    if not os.path.exists(_asset):
+                        _rune_missing_asset.append(_rune_gif[_ctx][_n] + ".gif")
+            else:
+                _rune_missing.add(_tok)
 if _rune_missing:
-    err(f"[符文] 有 {len(_rune_missing)} 种符文在 RuneIcon.kt 里没有图形分支：{'、'.join(sorted(_rune_missing))}")
+    err(f"[符文] 有 {len(_rune_missing)} 种符文无法映射到原版图标：{'、'.join(sorted(_rune_missing))}")
+if _rune_missing_asset:
+    err(f"[符文] 缺少图标资源：{'、'.join(sorted(set(_rune_missing_asset))[:8])}")
 
 # 物品索引：装备 + 消耗品/素材，掉落和宝箱里的物品名都要能在这里查到（界面点击跳转用）
 if isinstance(docs.get("items.json"), dict):

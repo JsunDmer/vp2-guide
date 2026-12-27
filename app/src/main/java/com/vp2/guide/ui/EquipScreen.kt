@@ -33,13 +33,17 @@ import androidx.compose.ui.unit.sp
 import com.vp2.guide.data.EquipDoc
 import com.vp2.guide.data.EquipItem
 
-/** 符文配色：赤 / 青 / 緑 / 无色 */
-fun runeColor(rune: String): Color = when {
-    rune.startsWith("赤") -> Color(0xFFFF8F6B)
-    rune.startsWith("青") -> Color(0xFF8FD0FF)
-    rune.startsWith("緑") -> Color(0xFFA9E08A)
-    rune == "无色" || rune == "素材" -> Color(0xFFB9A6D8)
-    else -> InkDim
+fun runeColor(rune: String): Color {
+    val tokens = rune.split("·", "　", " ").map { it.trim() }
+    fun mapOne(t: String): Color? = when (runeDisplayName(t)) {
+        "赤" -> Color(0xFFFF8F6B)
+        "青" -> Color(0xFF8FD0FF)
+        "绿" -> Color(0xFFA9E08A)
+        "无色", "素材" -> Color(0xFFB9A6D8)
+        else -> null
+    }
+    for (t in tokens) mapOne(t)?.let { return it }
+    return InkDim
 }
 
 @Composable
