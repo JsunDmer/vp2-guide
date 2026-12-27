@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.vp2.guide.data.EquipDoc
+import com.vp2.guide.data.EquipItem
 import com.vp2.guide.data.SkillDoc
 
 /** 装备与技能：两者的符文组合本来就是同一套系统，合到一个 Tab 内部切换 */
@@ -17,7 +18,8 @@ fun GearScreen(
     equip: EquipDoc,
     skills: SkillDoc,
     tab: Int,
-    onTab: (Int) -> Unit
+    onTab: (Int) -> Unit,
+    onItem: (EquipItem) -> Unit = {}
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 2.dp)) {
@@ -26,7 +28,7 @@ fun GearScreen(
         }
         Box(modifier = Modifier.weight(1f)) {
             if (tab == 0) EquipScreen(equip, embedded = true)
-            else SkillScreen(skills, equip = equip, embedded = true)
+            else SkillScreen(skills, equip = equip, embedded = true, onItem = onItem)
         }
     }
 }

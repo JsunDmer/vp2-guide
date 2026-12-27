@@ -179,7 +179,8 @@ fun RuneChip(
     accent: Color = Gold,
     modifier: Modifier = Modifier,
     contextColor: String? = null,
-    onClick: (() -> Unit)? = null
+    onClick: (() -> Unit)? = null,
+    iconSize: Dp = 14.dp
 ) {
     val name = runeDisplayName(token)
     val t = runeTokenColor(name, accent)
@@ -194,7 +195,7 @@ fun RuneChip(
             modifier = Modifier.padding(horizontal = 3.dp, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            RuneIcon(token = name, tint = t, size = 14.dp, contextColor = resolvedContext)
+            RuneIcon(token = name, tint = t, size = iconSize, contextColor = resolvedContext)
         }
     }
 }
@@ -211,7 +212,8 @@ fun RuneRow(
     runes: String,
     accent: Color = Gold,
     modifier: Modifier = Modifier,
-    onToken: ((String) -> Unit)? = null
+    onToken: ((String) -> Unit)? = null,
+    iconSize: Dp = 14.dp
 ) {
     val tokens = runes.split("·", "　", " ").map { it.trim() }.filter { it.isNotEmpty() }
     val ctxColor = inferRuneColor(tokens, accent)
@@ -221,7 +223,8 @@ fun RuneRow(
             if (i > 0) Spacer(Modifier.width(4.dp))
             RuneChip(
                 tok, accent, contextColor = ctxColor,
-                onClick = onToken?.let { cb -> { cb(tok) } }
+                onClick = onToken?.let { cb -> { cb(tok) } },
+                iconSize = iconSize
             )
         }
     }

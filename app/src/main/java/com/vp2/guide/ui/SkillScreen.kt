@@ -46,7 +46,12 @@ private fun typeColor(type: String): Color = when (type) {
 }
 
 @Composable
-fun SkillScreen(doc: SkillDoc, equip: EquipDoc? = null, embedded: Boolean = false) {
+fun SkillScreen(
+    doc: SkillDoc,
+    equip: EquipDoc? = null,
+    embedded: Boolean = false,
+    onItem: (EquipItem) -> Unit = {}
+) {
     var type by remember { mutableStateOf("all") }
     val shown = doc.skills.filter { type == "all" || it.type == type }
     val typeName = doc.types.associate { it.key to it.name }
@@ -135,7 +140,11 @@ fun SkillScreen(doc: SkillDoc, equip: EquipDoc? = null, embedded: Boolean = fals
             color = pick.first,
             token = pick.second,
             equip = equip,
-            onDismiss = { runePick = null }
+            onDismiss = { runePick = null },
+            onItem = {
+                runePick = null
+                onItem(it)
+            }
         )
     }
 }
@@ -156,7 +165,13 @@ private fun armorCatForKey(token: String): String? = when (runeDisplayName(token
 }
 
 @Composable
-private fun RuneMatchDialog(color: String, token: String, equip: EquipDoc, onDismiss: () -> Unit) {
+private fun RuneMatchDialog(
+    color: String,
+    token: String,
+    equip: EquipDoc,
+    onDismiss: () -> Unit,
+    onItem: (EquipItem) -> Unit
+) {
     val c = runeDisplayName(color)
     val t = runeDisplayName(token)
     val accessories = equip.items.filter {
@@ -203,7 +218,7 @@ private fun RuneMatchDialog(color: String, token: String, equip: EquipDoc, onDis
                         modifier = Modifier.padding(vertical = 16.dp))
                 } else {
                     LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp)) {
-                        items(list) { e -> RuneMatchRow(e, accent) }
+                        items(list) { e -> RuneMatchRow(e, accent, onItem) }
                     }
                 }
             }
@@ -212,9 +227,12 @@ private fun RuneMatchDialog(color: String, token: String, equip: EquipDoc, onDis
 }
 
 @Composable
-private fun RuneMatchRow(e: EquipItem, accent: Color) {
+private fun RuneMatchRow(e: EquipItem, accent: Color, onItem: (EquipItem) -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onItem(e) }
+            .padding(vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         ShapeIcon(shape = e.shape, tint = accent, size = 30.dp)
@@ -232,6 +250,7 @@ private fun RuneMatchRow(e: EquipItem, accent: Color) {
                 Text(e.get, color = InkDim, fontSize = 10.sp, lineHeight = 15.sp)
             }
         }
+        Text("详情 ›", color = InkFaint, fontSize = 10.5.sp)
     }
 }
 
@@ -263,7 +282,7 @@ private fun SkillCard(s: Skill, typeName: String, onRune: ((String) -> Unit)? = 
 
             Column(modifier = Modifier.padding(top = 5.dp)) {
                 // 符文：每个 token 画成带形状的胶囊（体＝铠甲、炎＝火焰、氷＝雪花…）；可点击查对应装备
-                RuneRow(runes = s.runes, accent = runeColor(s.color), onToken = onRune)
+                RuneRow(runes = s.runes, accent = runeColor(s.color), onToken = onRune, iconSize = 20.dp)
                 Spacer(Modifier.height(3.dp))
                 Text(
                     "${runeDisplayName(s.color)}色・第 ${s.ch} 章起" +

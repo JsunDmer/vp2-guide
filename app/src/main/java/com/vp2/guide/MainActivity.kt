@@ -173,7 +173,13 @@ private fun AppRoot() {
                     onSelectEin = { einDetail = it },
                     onSelectParty = { partyDetail = it }
                 )
-                tab == 1 -> GearScreen(equipment, skillDoc, gearTab) { gearTab = it }
+                tab == 1 -> GearScreen(
+                    equip = equipment,
+                    skills = skillDoc,
+                    tab = gearTab,
+                    onTab = { gearTab = it },
+                    onItem = { openItem(it.cn) }
+                )
                 tab == 2 -> StoneScreen(stoneDoc)
                 tab == 3 -> DungeonScreen(
                     doc = dungeonDoc,
