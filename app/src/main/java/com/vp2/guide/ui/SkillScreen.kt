@@ -282,7 +282,7 @@ private fun SkillCard(s: Skill, typeName: String, onRune: ((String) -> Unit)? = 
 
             Column(modifier = Modifier.padding(top = 5.dp)) {
                 // 符文：每个 token 画成带形状的胶囊（体＝铠甲、炎＝火焰、氷＝雪花…）；可点击查对应装备
-                RuneRow(runes = s.runes, accent = runeColor(s.color), onToken = onRune, iconSize = 20.dp)
+                RuneRow(runes = s.runes, accent = runeColor(s.color), onToken = onRune, iconSize = 28.dp)
                 Spacer(Modifier.height(3.dp))
                 Text(
                     "${runeDisplayName(s.color)}色・第 ${s.ch} 章起" +
