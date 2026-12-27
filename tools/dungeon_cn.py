@@ -4,7 +4,7 @@
 译名不新造，全部取自项目里已有的表：
   * Boss / 敌人名 → enemy_cn.ENEMY_CN（敌人图鉴用的同一套直译）
   * 封印石名      → sealstones.json（封印石页显示的中文）
-少数只当 Boss 出现、敌人图鉴里没有的名字（乌尔、狗头人王等）补在 BOSS_EXTRA，
+少数只当 Boss 出现、敌人图鉴里没有的名字（乌尔、皮皮熊王等）补在 BOSS_EXTRA，
 英文名对照 Valkyrie Profile Wiki，口径与敌人名一致：直译参考。
 """
 import io
@@ -17,7 +17,7 @@ import enemy_cn as _ecn
 # 只作为 Boss 出现、敌人译名表里没有的名字（含攻略站图表里的简写）
 BOSS_EXTRA = {
     "ウル": "乌尔",                 # Ull（复访丧失之森／王家地下道时的 Boss）
-    "コボルトキング": "狗头人王",    # Kobold King（复访苍枯之森）
+    "コボルトキング": "皮皮熊王",    # Kobold King（复访苍枯之森）
     "ギガントワスプ": "巨型胡蜂",    # Gigantic Wasp（复访图尔根矿山）
     "ワイバーン": "飞龙",           # Wyvern（塞尔德贝鲁克山岳遗迹）
     "エヴォルヴ": "进化体",         # Evolve（斯鲁斯火山洞窟；敌表里只有 エヴォルヴ(1)/(2)）

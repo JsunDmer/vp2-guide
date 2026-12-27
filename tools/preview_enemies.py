@@ -145,7 +145,7 @@ input:focus{border-color:#3a4453}
   <b>敌人名与素材名是直译参考</b>，不是汉化版原文，认不出时看下面那行日文。
 </div>
 <div class="chips">__CHIPS__</div>
-<input id="q" placeholder="搜敌人 / LA / 掉落 / 迷宫（中日文都可，如 巴哈姆特、屠龙剑）">
+<input id="q" placeholder="搜敌人 / LA / 掉落 / 迷宫（中日文都可，如 巴哈姆特、屠龙刀）">
 <div class="count" id="cnt"></div>
 <div class="list" id="list">__CARDS__</div>
 <script>
