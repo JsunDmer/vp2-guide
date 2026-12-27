@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -20,7 +19,6 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 /**
  * 符文图标：基于 ffsky VP2 符文一览页 (rone.htm) 的原版 28x28 图标。
@@ -170,7 +168,10 @@ fun RuneIcon(
     }
 }
 
-/** 一个符文胶囊：图标 + 中文名 */
+/**
+ * 一个符文胶囊：仅显示原版图标（ffsky GIF / 色块回退）。
+ * 文本标签已去掉，因为原版图标本身已足够辨识，且同一行并列多枚时更紧凑；可访问性名称仍由 RuneIcon.contentDescription 保留。
+ */
 @Composable
 fun RuneChip(token: String, accent: Color = Gold, modifier: Modifier = Modifier, contextColor: String? = null) {
     val name = runeDisplayName(token)
@@ -183,12 +184,10 @@ fun RuneChip(token: String, accent: Color = Gold, modifier: Modifier = Modifier,
         modifier = modifier
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.5.dp),
+            modifier = Modifier.padding(horizontal = 3.dp, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             RuneIcon(token = name, tint = t, size = 14.dp, contextColor = resolvedContext)
-            Spacer(Modifier.width(3.dp))
-            Text(text = name, color = t, fontSize = 10.sp)
         }
     }
 }
