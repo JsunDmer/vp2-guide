@@ -124,7 +124,7 @@ fun EquipScreen(doc: EquipDoc, embedded: Boolean = false) {
                     Spacer(Modifier.height(3.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("符文 ", color = InkFaint, fontSize = 10.sp)
-                        RuneRow(runes = cur.rune, accent = runeColor(cur.rune))
+                        RuneRow(runes = cur.rune, accent = runeColor(cur.rune), iconSize = 22.dp)
                     }
                 }
             }
@@ -180,7 +180,7 @@ private fun EquipCard(e: EquipItem) {
                 }
                 if (e.rune.isNotEmpty()) {
                     // 符文：颜色 / 种类各带一个形状图标（斩＝弯刀弧、穿＝箭穿、治＝十字…）
-                    RuneRow(runes = e.rune, accent = c)
+                    RuneRow(runes = e.rune, accent = c, iconSize = 28.dp)
                 }
             }
             if (e.stats.isNotEmpty()) {
