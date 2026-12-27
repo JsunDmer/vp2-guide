@@ -20,10 +20,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -47,10 +44,10 @@ fun runeColor(rune: String): Color {
 }
 
 @Composable
-fun EquipScreen(doc: EquipDoc, embedded: Boolean = false) {
-    var query by remember { mutableStateOf("") }
-    var cat by remember { mutableStateOf("all") }
-    var shape by remember { mutableStateOf("all") }   // 仅饰品：按实物形态筛（戒指 / 宝珠矿石 / 牙角爪…）
+fun EquipScreen(doc: EquipDoc, embedded: Boolean = false, state: EquipState = remember { EquipState() }) {
+    val query = state.query
+    val cat = state.cat
+    val shape = state.shape
 
     val shown = doc.items.filter { e ->
         (cat == "all" || e.cat == cat) &&
@@ -68,15 +65,24 @@ fun EquipScreen(doc: EquipDoc, embedded: Boolean = false) {
     val shapeCounts: Map<String, Int> = if (cat == "acc") {
         doc.items.filter { it.cat == "acc" }.groupingBy { it.shape }.eachCount()
     } else emptyMap()
+    val shapeFiltered = shape != "all"
 
     Column(modifier = Modifier.fillMaxSize()) {
         if (!embedded) ScreenHeader("装备图鉴", "EQUIPMENT · ${shown.size} / ${doc.items.size}")
 
         OutlinedTextField(
             value = query,
-            onValueChange = { query = it },
+            onValueChange = { state.query = it },
             singleLine = true,
             placeholder = { Text("搜索名称 / 效果 / 入手地点", fontSize = 13.sp, color = InkFaint) },
+            trailingIcon = {
+                if (query.isNotEmpty()) {
+                    Text(
+                        "清除", color = Gold, fontSize = 12.sp,
+                        modifier = Modifier.padding(end = 8.dp).clickable { state.query = "" }
+                    )
+                }
+            },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
         )
 
@@ -84,28 +90,50 @@ fun EquipScreen(doc: EquipDoc, embedded: Boolean = false) {
             modifier = Modifier
                 .fillMaxWidth()
                 .horizontalScroll(rememberScrollState())
-                .padding(start = 16.dp, top = 10.dp, bottom = 6.dp)
+                .padding(start = 16.dp, top = 8.dp, bottom = 4.dp)
         ) {
-            Chip(text = "全部", selected = cat == "all") { cat = "all"; shape = "all" }
+            Chip(text = "全部", selected = cat == "all") { state.cat = "all"; state.shape = "all" }
             doc.cats.forEach { c ->
                 Chip(text = c.name, selected = cat == c.key, accent = runeColor(c.rune)) {
-                    cat = c.key; shape = "all"
+                    state.cat = c.key; state.shape = "all"
                 }
             }
         }
 
-        if (shapeCounts.isNotEmpty()) {
+        // 次级筛选（饰品形态）默认折叠成一行入口，点开才展开 26 个形态 Chip，给列表让出高度
+        if (shapeCounts.isNotEmpty() || shapeFiltered) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 16.dp, bottom = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = if (shapeFiltered) "形态：${shapeLabel(shape)}" else "形态筛选",
+                    color = if (shapeFiltered) Gold else InkDim,
+                    fontSize = 11.5.sp,
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    text = if (state.more) "收起 ▴" else "展开 ${shapeCounts.size} 种 ▾",
+                    color = InkDim,
+                    fontSize = 11.5.sp,
+                    modifier = Modifier.clickable { state.more = !state.more }
+                )
+            }
+        }
+        if (state.more && shapeCounts.isNotEmpty()) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .horizontalScroll(rememberScrollState())
-                    .padding(start = 16.dp, bottom = 6.dp)
+                    .padding(start = 16.dp, bottom = 4.dp)
             ) {
-                Chip(text = "全部形态 ${shapeCounts.values.sum()}", selected = shape == "all") { shape = "all" }
+                Chip(text = "全部形态 ${shapeCounts.values.sum()}", selected = shape == "all") { state.shape = "all" }
                 for (sh in ACCESSORY_SHAPE_ORDER) {
                     val n = shapeCounts[sh] ?: 0
                     if (n == 0) continue
-                    Chip(text = "${shapeLabel(sh)} $n", selected = shape == sh) { shape = sh }
+                    Chip(text = "${shapeLabel(sh)} $n", selected = shape == sh) { state.shape = sh }
                 }
             }
         }
@@ -117,13 +145,13 @@ fun EquipScreen(doc: EquipDoc, embedded: Boolean = false) {
                 if (cur.note.isNotEmpty()) append("　·　${cur.note}")
             }
             Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 6.dp)) {
-                Text(extra, color = InkFaint, fontSize = 10.5.sp)
+                Text(extra, color = InkFaint, fontSize = 11.5.sp)
                 // 这一分类的固定符文也用带形状的胶囊画出来（如 剑 = 斩·红）
                 // 注：Kotlin 的 `!in` 右边要接集合，不能写成括号元组；这里逐个比较
                 if (cur.rune.isNotEmpty() && cur.rune != "任意色" && cur.rune != "无色" && cur.rune != "素材") {
                     Spacer(Modifier.height(3.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("符文 ", color = InkFaint, fontSize = 10.sp)
+                        Text("符文 ", color = InkFaint, fontSize = 11.sp)
                         RuneRow(runes = cur.rune, accent = runeColor(cur.rune), iconSize = 22.dp)
                     }
                 }
@@ -135,12 +163,13 @@ fun EquipScreen(doc: EquipDoc, embedded: Boolean = false) {
                 androidx.compose.material3.Text(
                     "${shown.size} / ${doc.items.size} 件",
                     color = InkFaint,
-                    fontSize = 10.5.sp
+                    fontSize = 11.5.sp
                 )
             }
         }
 
         LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            if (shown.isEmpty()) item { EmptyState("没有符合条件的装备") }
             items(shown) { e -> EquipCard(e) }
             item { Spacer(Modifier.height(20.dp)) }
         }
@@ -170,10 +199,10 @@ private fun EquipCard(e: EquipItem) {
                             Text(
                                 shapeLabel(e.shape),
                                 color = c.copy(alpha = 0.9f),
-                                fontSize = 9.5.sp
+                                fontSize = 11.sp
                             )
                             if (e.jp.isNotEmpty()) {
-                                Text("  ${e.jp}", color = InkFaint, fontSize = 9.5.sp)
+                                Text("  ${e.jp}", color = InkFaint, fontSize = 11.sp)
                             }
                         }
                     }
@@ -204,7 +233,7 @@ private fun EquipCard(e: EquipItem) {
                 Text(
                     e.get,
                     color = InkDim,
-                    fontSize = 10.5.sp,
+                    fontSize = 11.5.sp,
                     lineHeight = 16.sp,
                     modifier = Modifier.padding(top = 3.dp)
                 )

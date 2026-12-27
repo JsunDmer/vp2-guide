@@ -60,7 +60,7 @@ fun EnemyDetailScreen(
                     color = Gold, fontSize = 13.sp, lineHeight = 19.sp, onItem = onItem
                 )
                 if (e.laCn.isNotBlank()) {
-                    Text(e.la, color = InkFaint, fontSize = 10.sp, lineHeight = 14.sp)
+                    Text(e.la, color = InkFaint, fontSize = 11.sp, lineHeight = 16.sp)
                 }
             }
             if (e.drop.isNotBlank()) {
@@ -70,7 +70,7 @@ fun EnemyDetailScreen(
                     color = InkSub, fontSize = 13.sp, lineHeight = 19.sp, onItem = onItem
                 )
                 if (e.dropCn.isNotBlank()) {
-                    Text(e.drop, color = InkFaint, fontSize = 10.sp, lineHeight = 14.sp)
+                    Text(e.drop, color = InkFaint, fontSize = 11.sp, lineHeight = 16.sp)
                 }
             }
             for (g in guides) {

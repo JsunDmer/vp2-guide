@@ -18,10 +18,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -32,6 +29,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
 import com.vp2.guide.data.BossGuide
 import com.vp2.guide.data.Dungeon
 import com.vp2.guide.data.DungeonDoc
@@ -74,10 +72,11 @@ private fun summaryBits(d: Dungeon): List<String> {
 @Composable
 fun DungeonScreen(
     doc: DungeonDoc,
-    onDungeon: (Dungeon) -> Unit = {}
+    onDungeon: (Dungeon) -> Unit = {},
+    state: DungeonListState = remember { DungeonListState() }
 ) {
-    var chFilter by remember { mutableStateOf(-1) }        // -1 = 全部
-    var query by remember { mutableStateOf("") }
+    val chFilter = state.ch                            // -1 = 全部
+    val query = state.query
 
     val shown = doc.dungeons.filter { d ->
         (chFilter == -1 || d.ch == chFilter) && (
@@ -98,56 +97,60 @@ fun DungeonScreen(
             )
     }
 
-    LazyColumn(modifier = Modifier.fillMaxSize()) {
-        item {
-            ScreenHeader("迷宫清单", "DUNGEON · ${doc.dungeons.size}")
-        }
-
-        // 章节筛选
-        item {
-            Row(
-                modifier = Modifier
-                    .horizontalScroll(rememberScrollState())
-                    .padding(start = 16.dp, end = 16.dp, bottom = 4.dp)
-            ) {
-                Chip(text = "全部", selected = chFilter == -1) { chFilter = -1 }
-                for (i in 1..6) {
-                    val n = doc.dungeons.count { it.ch == i }
-                    if (n == 0) continue
-                    Chip(text = "第${i}章 ($n)", selected = chFilter == i) { chFilter = i }
-                }
-                val sg = doc.dungeons.count { it.ch == 0 }
-                if (sg > 0) Chip(text = "炽天使之门 ($sg)", selected = chFilter == 0) { chFilter = 0 }
-            }
-        }
+    // 顶部吸顶：标题、搜索、章节筛选固定在列表上方，滚动中也能随时改条件
+    Column(modifier = Modifier.fillMaxSize()) {
+        ScreenHeader("迷宫清单", "DUNGEON · ${doc.dungeons.size}")
 
         // 搜索
-        item {
-            OutlinedTextField(
-                value = query,
-                onValueChange = { query = it },
-                singleLine = true,
-                placeholder = { Text("搜地点 / Boss / 宝箱 / 敌人 / 英灵", fontSize = 12.5.sp) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 6.dp)
-            )
+        OutlinedTextField(
+            value = query,
+            onValueChange = { state.query = it },
+            singleLine = true,
+            placeholder = { Text("搜地点 / Boss / 宝箱 / 敌人 / 英灵", fontSize = 12.5.sp) },
+            trailingIcon = {
+                if (query.isNotEmpty()) {
+                    Text(
+                        "清除", color = Gold, fontSize = 12.sp,
+                        modifier = Modifier.padding(end = 8.dp).clickable { state.query = "" }
+                    )
+                }
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+        )
+
+        // 章节筛选
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 4.dp)
+        ) {
+            Chip(text = "全部", selected = chFilter == -1) { state.ch = -1 }
+            for (i in 1..6) {
+                val n = doc.dungeons.count { it.ch == i }
+                if (n == 0) continue
+                Chip(text = "第${i}章 ($n)", selected = chFilter == i) { state.ch = i }
+            }
+            val sg = doc.dungeons.count { it.ch == 0 }
+            if (sg > 0) Chip(text = "炽天使之门 ($sg)", selected = chFilter == 0) { state.ch = 0 }
         }
 
-        item {
-            Text(
-                text = "共 ${shown.size} 处地点 · 点卡片进入详情",
-                color = InkFaint,
-                fontSize = 11.sp,
-                modifier = Modifier.padding(start = 16.dp, top = 2.dp, bottom = 6.dp)
-            )
-        }
+        Text(
+            text = "共 ${shown.size} 处地点 · 点卡片进入详情",
+            color = InkFaint,
+            fontSize = 11.sp,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 4.dp)
+        )
 
-        items(shown, key = { it.cn }) { d ->
-            DungeonCard(d) { onDungeon(d) }
+        LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            if (shown.isEmpty()) item { EmptyState("没有符合条件的迷宫") }
+            items(shown, key = { it.cn }) { d ->
+                DungeonCard(d) { onDungeon(d) }
+            }
+            item { Spacer(modifier = Modifier.height(24.dp)) }
         }
-
-        item { Spacer(modifier = Modifier.height(24.dp)) }
     }
 }
 
@@ -180,7 +183,7 @@ private fun DungeonCard(d: Dungeon, onOpen: () -> Unit) {
                     Text(
                         text = tags.joinToString(" · "),
                         color = InkDim,
-                        fontSize = 10.5.sp,
+                        fontSize = 11.5.sp,
                         modifier = Modifier.padding(top = 2.dp)
                     )
                 }
@@ -189,7 +192,7 @@ private fun DungeonCard(d: Dungeon, onOpen: () -> Unit) {
                     Text(
                         text = bits.joinToString("　"),
                         color = InkDim,
-                        fontSize = 10.5.sp,
+                        fontSize = 11.5.sp,
                         modifier = Modifier.padding(top = 5.dp)
                     )
                 }
@@ -209,10 +212,67 @@ fun DungeonDetailScreen(
     onBack: () -> Unit
 ) {
     val accent = chapterColor(d.ch)
-    Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+    // 分段导航：各段默认全部展开，点顶部 Chip 滚到对应锚点，长页面不用来回翻
+    val sections = buildList {
+        if (d.boss.isNotBlank() && d.boss != "-" || d.bossGuide.isNotEmpty()) add("Boss" to 0)
+        if (d.tips.isNotEmpty()) add("攻略" to 1)
+        if (d.shops.isNotEmpty()) add("商店" to 2)
+        if (d.chests.isNotEmpty()) add("宝箱" to 3)
+        if (d.enemies.isNotEmpty()) add("敌人" to 4)
+        if (d.stones.isNotEmpty()) add("封印石" to 5)
+        if (d.einherjar.isNotEmpty()) add("战魂" to 6)
+    }
+    val scroll = rememberScrollState()
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    // 各段在滚动内容里的估算 Y 坐标：按内容量累计，锚点不需要像素级精确，能滚到附近即可
+    fun sectionOffset(key: Int): Int {
+        val bossH = if (d.boss.isNotBlank() && d.boss != "-") 60 else 0
+        val bossGuideH = d.bossGuide.size * 220
+        val tipsH = d.tips.size * 34
+        val shopH = d.shops.sumOf { sh ->
+            90 + sh.goods.size * 28 + sh.recipes.sumOf { 34 + it.mats.size * 18 }
+        }
+        val chestH = d.chests.size * 28
+        val enemyH = d.enemies.sumOf { 52 + (if (it.la.isNotBlank()) 20 else 0) + (if (it.drop.isNotBlank()) 20 else 0) }
+        val stoneH = d.stones.size * 30
+        val base = 190
+        var y = base
+        fun add(h: Int) { y += h }
+        return when (key) {
+            0 -> base
+            1 -> { add(40 + bossH + bossGuideH); y }
+            2 -> { add(40 + bossH + bossGuideH + 40 + tipsH); y }
+            3 -> { add(40 + bossH + bossGuideH + 40 + tipsH + 40 + shopH); y }
+            4 -> { add(40 + bossH + bossGuideH + 40 + tipsH + 40 + shopH + 40 + chestH); y }
+            5 -> { add(40 + bossH + bossGuideH + 40 + tipsH + 40 + shopH + 40 + chestH + 40 + enemyH); y }
+            else -> { add(40 + bossH + bossGuideH + 40 + tipsH + 40 + shopH + 40 + chestH + 40 + enemyH + 40 + stoneH); y }
+        }
+    }
+    Column(modifier = Modifier.fillMaxSize()) {
         BackBar("返回迷宫清单", onBack)
-
-        Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+        if (sections.isNotEmpty()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(start = 16.dp, end = 16.dp, bottom = 4.dp)
+            ) {
+                for ((name, key) in sections) {
+                    Chip(text = name, selected = false) {
+                        val px = with(density) { sectionOffset(key).dp.roundToPx() }
+                        // 滚动位置超出内容时会自动停在底部
+                        scope.launch { scroll.animateScrollTo(px) }
+                    }
+                }
+            }
+        }
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(scroll)
+                .padding(horizontal = 16.dp)
+        ) {
             // 标题：章节 Pill + 地点名
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Pill(text = if (d.ch == 0) "SG" else "CH${d.ch}", color = accent)
@@ -235,7 +295,7 @@ fun DungeonDetailScreen(
                 Text(
                     text = bits.joinToString("　"),
                     color = InkFaint,
-                    fontSize = 10.5.sp,
+                    fontSize = 11.5.sp,
                     modifier = Modifier.padding(top = 2.dp)
                 )
             }
@@ -275,8 +335,8 @@ fun DungeonDetailScreen(
                 Text(
                     "掉落配色：赤 / 青 / 绿 / 无色 ＝符文色，金色＝消耗品 / 素材，⚔ 粗体＝武器",
                     color = InkFaint,
-                    fontSize = 10.sp,
-                    lineHeight = 14.sp,
+                    fontSize = 11.sp,
+                    lineHeight = 16.sp,
                     modifier = Modifier.padding(bottom = 4.dp)
                 )
                 EnemyHeader()
@@ -297,7 +357,7 @@ fun DungeonDetailScreen(
                             fontSize = 12.5.sp,
                             modifier = Modifier.weight(1f)
                         )
-                        Text("COST ${s.cost}", color = Gold.copy(alpha = 0.8f), fontSize = 10.5.sp)
+                        Text("COST ${s.cost}", color = Gold.copy(alpha = 0.8f), fontSize = 11.5.sp)
                     }
                 }
             }
@@ -319,13 +379,13 @@ fun DungeonDetailScreen(
                         Text(
                             text = e.cls,
                             color = InkFaint,
-                            fontSize = 10.sp,
+                            fontSize = 11.sp,
                             modifier = Modifier.width(62.dp)
                         )
                         Text(
                             text = e.relic,
                             color = InkDim,
-                            fontSize = 10.5.sp,
+                            fontSize = 11.5.sp,
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -389,24 +449,24 @@ private fun BossGuideCard(
                     }
                 }
                 if (g.resist.isNotBlank()) {
-                    Text("耐性 ${g.resist}", color = InkDim, fontSize = 10.5.sp, modifier = Modifier.padding(top = 1.dp))
+                    Text("耐性 ${g.resist}", color = InkDim, fontSize = 11.5.sp, modifier = Modifier.padding(top = 1.dp))
                 }
                 if (g.drops.isNotBlank()) {
-                    Text("掉落 ${g.drops}", color = InkFaint, fontSize = 10.5.sp, lineHeight = 15.sp,
+                    Text("掉落 ${g.drops}", color = InkFaint, fontSize = 11.5.sp, lineHeight = 15.sp,
                         modifier = Modifier.padding(top = 2.dp))
                 }
                 if (g.phases.isNotEmpty()) {
-                    Text("血量 / 阶段", color = Gold.copy(alpha = 0.9f), fontSize = 10.5.sp, fontWeight = FontWeight.Bold,
+                    Text("血量 / 阶段", color = Gold.copy(alpha = 0.9f), fontSize = 11.5.sp, fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(top = 5.dp))
                     for (p in g.phases) Text("· $p", color = InkSub, fontSize = 11.5.sp, lineHeight = 17.sp)
                 }
                 if (g.tips.isNotEmpty()) {
-                    Text("打法", color = Gold.copy(alpha = 0.9f), fontSize = 10.5.sp, fontWeight = FontWeight.Bold,
+                    Text("打法", color = Gold.copy(alpha = 0.9f), fontSize = 11.5.sp, fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(top = 5.dp))
                     for (t in g.tips) Text("· $t", color = InkSub, fontSize = 11.5.sp, lineHeight = 17.sp)
                 }
                 if (g.notes.isNotEmpty()) {
-                    Text("坑 / 备注", color = Gold.copy(alpha = 0.9f), fontSize = 10.5.sp, fontWeight = FontWeight.Bold,
+                    Text("坑 / 备注", color = Gold.copy(alpha = 0.9f), fontSize = 11.5.sp, fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(top = 5.dp))
                     for (n in g.notes) Text("· $n", color = InkDim, fontSize = 11.sp, lineHeight = 16.sp)
                 }
@@ -418,9 +478,9 @@ private fun BossGuideCard(
 @Composable
 private fun EnemyHeader() {
     Row(modifier = Modifier.fillMaxWidth().padding(bottom = 3.dp)) {
-        Text("名称", color = InkFaint, fontSize = 9.5.sp, modifier = Modifier.weight(1f))
-        Text("HP", color = InkFaint, fontSize = 9.5.sp, modifier = Modifier.width(54.dp))
-        Text("弱点", color = InkFaint, fontSize = 9.5.sp, modifier = Modifier.width(58.dp))
+        Text("名称", color = InkFaint, fontSize = 11.sp, modifier = Modifier.weight(1f))
+        Text("HP", color = InkFaint, fontSize = 11.sp, modifier = Modifier.width(54.dp))
+        Text("弱点", color = InkFaint, fontSize = 11.sp, modifier = Modifier.width(58.dp))
     }
     Column(
         modifier = Modifier
@@ -501,19 +561,19 @@ private fun EnemyRow(
         }
         if (e.la.isNotBlank()) {
             Row(modifier = Modifier.padding(top = 1.dp)) {
-                Text("LA ", color = Gold.copy(alpha = 0.9f), fontSize = 10.5.sp, lineHeight = 15.sp)
+                Text("LA ", color = Gold.copy(alpha = 0.9f), fontSize = 11.5.sp, lineHeight = 15.sp)
                 LinkedItemText(
                     text = e.laCn, items = items, color = Gold.copy(alpha = 0.9f),
-                    fontSize = 10.5.sp, lineHeight = 15.sp, onItem = onItem
+                    fontSize = 11.5.sp, lineHeight = 15.sp, onItem = onItem
                 )
             }
         }
         if (e.drop.isNotBlank()) {
             Row {
-                Text("掉落 ", color = InkFaint, fontSize = 10.5.sp, lineHeight = 15.sp)
+                Text("掉落 ", color = InkFaint, fontSize = 11.5.sp, lineHeight = 15.sp)
                 LinkedItemText(
                     text = e.dropCn, items = items, color = InkFaint,
-                    fontSize = 10.5.sp, lineHeight = 15.sp, onItem = onItem
+                    fontSize = 11.5.sp, lineHeight = 15.sp, onItem = onItem
                 )
             }
         }
@@ -521,7 +581,7 @@ private fun EnemyRow(
             Text(
                 text = "EXP " + e.exp + "　OTH " + othNum(e.oth),
                 color = InkFaint.copy(alpha = 0.75f),
-                fontSize = 9.5.sp
+                fontSize = 11.sp
             )
         }
     }
@@ -580,7 +640,7 @@ private fun ShopGoodRow(g: ShopGood, items: Map<String, ItemEntry>, onItem: (Ite
             modifier = Modifier.weight(1f)
         )
         if (g.price.isNotBlank()) {
-            Text("${g.price} OTH", color = InkFaint, fontSize = 10.5.sp)
+            Text("${g.price} OTH", color = InkFaint, fontSize = 11.5.sp)
         }
     }
 }
@@ -595,15 +655,15 @@ private fun ShopRecipeRow(r: ShopRecipe, items: Map<String, ItemEntry>, onItem: 
                 modifier = Modifier.weight(1f)
             )
             if (r.price.isNotBlank()) {
-                Text("${r.price} OTH", color = InkFaint, fontSize = 10.5.sp)
+                Text("${r.price} OTH", color = InkFaint, fontSize = 11.5.sp)
             }
         }
         if (r.mats.isNotEmpty()) {
             Row(modifier = Modifier.padding(top = 1.dp)) {
-                Text("材料 ", color = InkFaint, fontSize = 10.sp, modifier = Modifier.padding(end = 4.dp))
+                Text("材料 ", color = InkFaint, fontSize = 11.sp, modifier = Modifier.padding(end = 4.dp))
                 LinkedItemText(
                     text = r.mats.joinToString("、"), items = items, color = InkDim,
-                    fontSize = 10.5.sp, lineHeight = 15.sp, onItem = onItem,
+                    fontSize = 11.5.sp, lineHeight = 15.sp, onItem = onItem,
                     modifier = Modifier.weight(1f)
                 )
             }

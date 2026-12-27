@@ -105,7 +105,7 @@ Line #2A3550   InkMain #E8EEF8  InkSub #C6D2E6  InkDim #93A1BD   InkFaint #6E7C9
 
 外加 `classColor(cls)`：轻战士=蓝、重战士=橙、弓战士=绿、魔术师=紫，四类身份在列表用 3dp 色条 + 圆角 Pill 一眼分辨。
 
-**`Common.kt`** — 6 个可复用组件，全部无状态：
+**`Common.kt`** — 7 个可复用组件（新增 `EmptyState` 空结果提示），全部无状态：
 
 | 组件 | 作用 |
 | --- | --- |
@@ -119,20 +119,22 @@ Line #2A3550   InkMain #E8EEF8  InkSub #C6D2E6  InkDim #93A1BD   InkFaint #6E7C9
 
 **三个 Screen 文件** — 都是「接收数据 → 渲染」，不自己取数据：
 
-- `RoleScreen.kt`：`RoleScreen(tab, onTab, einherjar, party, onSelectEin, onSelectParty)` — 「角色」Tab 的外壳：自己画页头 + 三个内部分栏（英灵 / 主角团 / 招式），子列表用 `embedded = true` 关掉各自的页头。`MoveLibraryScreen(party, einherjar)` 是招式表，内部再分两套：**主角团**（按角色分段，每人专属 Soul Crush；通常技、变身形态与菜单魔法合成一个可搜索清单，标题注明各表条数）与**英灵通常技**（职业 Chip → 角色 Chip 两级筛选，「全部」时用 `LinkedHashMap` 按招式名聚合出该职业总表，`lrnSummary()` 把「习得者 N / Lv 区间 / SG 人数」压成一行）。`AtkMoveRow` 渲染单招（英文名 + 属性 Pill + AP + 段数，次行日文原名／中文直译／习得 Lv）。
-- `GearScreen.kt`：`GearScreen(equip, skills, tab, onTab)` — 「装备」Tab 外壳，Chip 切换 `EquipScreen` / `SkillScreen`（两者都支持 `embedded` 以复用同一份实现）；`SkillScreen` 额外接收 `equip` 用于符文点击查询。
+- `RoleScreen.kt`：`RoleScreen(tab, onTab, einherjar, party, onSelectEin, onSelectParty, state)` — 「角色」Tab 的外壳：自己画页头 + 三个内部分栏（英灵 / 主角团 / 招式），子列表用 `embedded = true` 关掉各自的页头。`MoveLibraryScreen(party, einherjar)` 是招式表，内部再分两套：**主角团**（按角色分段，每人专属 Soul Crush；通常技、变身形态与菜单魔法合成一个可搜索清单，标题注明各表条数）与**英灵通常技**（职业 Chip → 角色 Chip 两级筛选，「全部」时用 `LinkedHashMap` 按招式名聚合出该职业总表，`lrnSummary()` 把「习得者 N / Lv 区间 / SG 人数」压成一行）。`AtkMoveRow` 渲染单招（英文名 + 属性 Pill + AP + 段数，次行日文原名／中文直译／习得 Lv）。
+- `GearScreen.kt`：`GearScreen(equip, skills, stones, tab, onTab, onItem, equipState, skillState, stoneState)` — 「装备」Tab 外壳，Chip 切换 `EquipScreen` / `SkillScreen` / `StoneScreen`（三者都支持 `embedded` 以复用同一份实现，封印石由原独立 Tab 并入为第三个子页）；`SkillScreen` 额外接收 `equip` 用于符文点击查询。
 - `EinherjarScreen.kt`：`EinherjarListScreen(list, onSelect, embedded)` 里用 `remember` 保存 `query` 与 `cls`，本地过滤（中/英/日/迷宫四路匹配 + 职业精确匹配）；`EinherjarDetailScreen(e, onBack)` 四段：基本资料 / 通常技（按 `lv` 升序，含 AP・段数・属性，末尾一行说明「按职业通用」）/ 解放回馈 / 点评。
 - `PartyScreen.kt`：`PartyListScreen(members, onSelect, embedded)`（离队奖励已并进 `PartyMember.rewards`，列表只显示一个 Lv 标记，详情页单独一段） 一个 LazyColumn 里混排成员卡和离队奖励卡；`PartyDetailScreen(m, onBack)` 渲染档案 + 招式卡列表。
-- `EquipScreen.kt`：`EquipScreen(doc)` — 分类 Chip（12 类，Chip 颜色取自分类的符文色）+ 全文搜索（名称/效果/入手地点）；卡片显示中文名 + 日文原名 + 符文 Pill + 面板 + 效果 + 入手途径。`runeColor()` 把符文色映射成颜色（赤/青/緑/无色），技能页复用了它。
-- `SkillScreen.kt`：`SkillScreen(doc, equip, onItem)` — 顶部系统说明（7 条 k/v）+ CP 上限表 + 类型 Chip 筛选 + 技能卡（CP、可习得章节、符文组合、效果、实战 tip）。符文图标（20dp）可点击：`RuneRow(onToken, iconSize)` 回调后按「技能颜色 + 符文类目」在 `equip.items` 里筛饰品（`cat == "acc"` 且 `色·类目` 精确匹配），`头/体/腕/脚` 改找同色 `head/body/arm/leg` 防具，结果在 `RuneMatchDialog` 列表中展示；列表行可点击，关闭弹窗后调用 `onItem`（MainActivity 里走 `openItem(cn)` 进 `ItemDetailScreen`）。
-- `EnemyScreen.kt`：`EnemyScreen(doc)` — 弱点 Chip（6 属性 + 全部）+「只看有 LA 掉落」开关 + 六路搜索（敌名 / LA / 掉落 的中文与日文都能命中 / 迷宫）；标题两行（中文大字 + 日文原名小字），LA 与掉落同样「中文 + 原名」；有 LA 的敌人名与边框用金色，属性按元素配色。
-- `DungeonScreen.kt`：`DungeonScreen(doc, onDungeon)` — 章节 Chip（全部 / 第 1~6 章 / 炽天使之门，带数量）+ 全文搜索（地点、Boss、宝箱、敌人名与掉落、封印石、英灵、攻略要点六路匹配）+ 列表卡片（一行摘要：Boss / 宝箱 N / 敌人 N / 石 N / 英 N，点卡片进入详情页，不再手风琴展开）。`DungeonDetailScreen(d, items, enemies, onEnemy, onItem, onBack)` 是迷宫详情页：Boss 行、攻略要点、关键宝箱、敌人表（HP／弱点／掉落）、本迷宫封印石、可招战魂，全部只渲染中文；敌人 / 物品名可点进对应详情，返回回到迷宫详情。章节色 `chapterColor()` 逐章递进，SG 用橙红。日文原名不再显示：地点的 `jp`、封印石的 `jp`、敌人的日文名与日文掉落都只留在数据里供搜索；Boss、攻略要点、宝箱、弱点的中文由 `tools/dungeon_cn.py` 与 `tools/chest_cn.py` 在导出时生成）。
-- `StoneScreen.kt`：`StoneScreen(doc)` — 顶部「图鉴 / 机制」两个 Chip 切换视图；图鉴按 14 个迷宫筛选 + 全文搜索，卡片显示 COST（按档位配色：<1000 绿、<4000 蓝、<20000 金、≥20000 橙）、效果栏短标、原产地、三档效果与实战建议。
+- `EquipScreen.kt`：`EquipScreen(doc, embedded, state)` — 搜索框（名称/效果/入手地点）+ 分类 Chip（12 类，Chip 颜色取自分类的符文色）+ 可折叠的饰品形态筛选；卡片显示中文名 + 日文原名 + 符文 Pill + 面板 + 效果 + 入手途径。`runeColor()` 把符文色映射成颜色（赤/青/緑/无色），技能页复用了它。
+- `SkillScreen.kt`：`SkillScreen(doc, equip, embedded, state, onItem)` — 顶部「技能 / 技能系统」两个 Chip 视图：技能视图是类型 Chip 筛选 + 技能卡（CP、可习得章节、符文组合、效果、实战 tip）；技能系统视图放 7 条系统说明 + CP 上限表。符文图标（28dp）可点击：`RuneRow(onToken, iconSize)` 回调后按「技能颜色 + 符文类目」在 `equip.items` 里筛饰品（`cat == "acc"` 且 `色·类目` 精确匹配），`头/体/腕/脚` 改找同色 `head/body/arm/leg` 防具，结果在 `RuneMatchDialog` 列表中展示；列表行可点击，关闭弹窗后调用 `onItem`（MainActivity 里走 `openItem(cn)` 进 `ItemDetailScreen`）。
+- `EnemyScreen.kt`：`EnemyScreen(doc, items, onItem, state)` — 顶部搜索框 + 弱点 Chip（固定吸顶）（6 属性 + 全部）+「只看有 LA 掉落」开关 + 六路搜索（敌名 / LA / 掉落 的中文与日文都能命中 / 迷宫）；标题两行（中文大字 + 日文原名小字），LA 与掉落同样「中文 + 原名」；有 LA 的敌人名与边框用金色，属性按元素配色。
+- `DungeonScreen.kt`：`DungeonScreen(doc, onDungeon, state)` — 章节 Chip（全部 / 第 1~6 章 / 炽天使之门，带数量）+ 全文搜索（地点、Boss、宝箱、敌人名与掉落、封印石、英灵、攻略要点六路匹配）+ 列表卡片（一行摘要：Boss / 宝箱 N / 敌人 N / 石 N / 英 N，点卡片进入详情页，不再手风琴展开）。`DungeonDetailScreen(d, items, enemies, onEnemy, onItem, onBack)` 是迷宫详情页：顶部锚点 Chip 可滚到 Boss / 攻略 / 商店 / 宝箱 / 敌人 / 封印石 / 战魂；内容含 Boss 行、攻略要点、关键宝箱、敌人表（HP／弱点／掉落）、本迷宫封印石、可招战魂，全部只渲染中文；敌人 / 物品名可点进对应详情，返回回到迷宫详情。章节色 `chapterColor()` 逐章递进，SG 用橙红。日文原名不再显示：地点的 `jp`、封印石的 `jp`、敌人的日文名与日文掉落都只留在数据里供搜索；Boss、攻略要点、宝箱、弱点的中文由 `tools/dungeon_cn.py` 与 `tools/chest_cn.py` 在导出时生成）。
+- `StoneScreen.kt`：`StoneScreen(doc, embedded, state)` — 顶部「图鉴 / 机制」两个 Chip 切换视图；图鉴按原产地筛选（默认前 6 个，可展开全部 14 个）+ 全文搜索，卡片显示 COST（按档位配色：<1000 绿、<4000 蓝、<20000 金、≥20000 橙）、效果栏短标、原产地、三档效果与实战建议。
 - `GuideScreen.kt`：`GuideScreen(title, sub, sections, tabs, tabIndex, onTab)`——后三个参数可选（默认空），传入时在页头下方渲染一排 Chip 做内部分栏，「指南」Tab 就靠它在「战斗与连段 / 系统机制」之间切换而不再占用底部导航。 + `RenderBlock(b)` 把四种 `Block` 落到四种排版（表格类块渲染成「首列加粗 + 其余为 InfoRow」的卡片式表格，窄屏不横向滚动）。
 
 ### 3.3 容器层 `MainActivity.kt`
 
-一个 `ComponentActivity` + `Scaffold`，底部 6 个 `NavigationBarItem`（角色 / 装备 / 封印石 / 迷宫 / 敌人 / 指南）。页面状态有：
+各列表页筛选/搜索状态集中在 `ui/ScreenState.kt`（`EquipState` / `SkillState` / `StoneState` / `DungeonListState` / `EnemyState` / `RoleState`），由 `MainActivity` `remember` 后传入屏幕，切 Tab 回来不丢。
+
+一个 `ComponentActivity` + `Scaffold`，底部 5 个 `NavigationBarItem`（角色 / 装备 / 迷宫 / 敌人 / 指南；封印石并入装备页）。页面状态有：
 
 ```kotlin
 var tab by remember { mutableStateOf(0) }

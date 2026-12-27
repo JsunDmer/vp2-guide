@@ -117,7 +117,7 @@ fun ItemDetailScreen(
                         Text(
                             e.dungeons.joinToString("／"),
                             color = InkFaint,
-                            fontSize = 10.5.sp
+                            fontSize = 11.5.sp
                         )
                     }
                 }

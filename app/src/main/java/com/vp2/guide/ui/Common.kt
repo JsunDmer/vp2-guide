@@ -26,17 +26,34 @@ fun othNum(s: String): String = s.substringBefore("/").trim()
 @Composable
 fun ScreenHeader(title: String, sub: String, right: String = "") {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 22.dp, bottom = 10.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 6.dp),
         verticalAlignment = androidx.compose.ui.Alignment.Bottom,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(title, color = Gold, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-            Text(sub, color = InkFaint, fontSize = 10.sp, letterSpacing = 2.sp)
+            Text(title, color = Gold, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            if (sub.isNotEmpty()) {
+                Text(sub, color = InkFaint, fontSize = 11.sp, letterSpacing = 1.2.sp)
+            }
         }
         if (right.isNotEmpty()) {
             Text(right, color = InkDim, fontSize = 12.sp)
         }
+    }
+}
+
+/** 统一的空结果提示：列表筛完没有命中时显示，避免出现一片空白 */
+@Composable
+fun EmptyState(text: String) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 28.dp),
+        horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally
+    ) {
+        Text(text, color = InkFaint, fontSize = 13.sp)
+        Text("换个关键词或清除筛选再试", color = InkFaint.copy(alpha = 0.75f), fontSize = 11.sp,
+            modifier = Modifier.padding(top = 4.dp))
     }
 }
 
@@ -69,7 +86,7 @@ fun Pill(text: String, color: Color) {
         Text(
             text = text,
             color = color,
-            fontSize = 10.5.sp,
+            fontSize = 11.5.sp,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 1.5.dp)
         )
     }
@@ -129,7 +146,7 @@ fun SectionTitle(text: String, sub: String = "") {
     Column(modifier = Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 8.dp)) {
         Text(text, color = Gold, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         if (sub.isNotEmpty()) {
-            Text(sub, color = InkFaint, fontSize = 9.5.sp, letterSpacing = 1.6.sp)
+            Text(sub, color = InkFaint, fontSize = 11.sp, letterSpacing = 1.6.sp)
         }
         Column(
             modifier = Modifier
@@ -151,7 +168,7 @@ fun BackBar(text: String, onBack: () -> Unit) {
             text = "←  $text",
             color = Gold,
             fontSize = 13.sp,
-            modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 6.dp)
+            modifier = Modifier.padding(start = 16.dp, top = 10.dp, bottom = 4.dp)
         )
     }
 }

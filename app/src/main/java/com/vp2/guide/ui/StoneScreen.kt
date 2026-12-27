@@ -20,10 +20,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -45,10 +42,14 @@ private fun costColor(cost: String): Color {
 }
 
 @Composable
-fun StoneScreen(doc: StoneDoc) {
-    var view by remember { mutableStateOf(0) }   // 0 图鉴 / 1 机制
-    var origin by remember { mutableStateOf("all") }
-    var query by remember { mutableStateOf("") }
+fun StoneScreen(
+    doc: StoneDoc,
+    embedded: Boolean = false,
+    state: StoneState = remember { StoneState() }
+) {
+    val view = state.view
+    val origin = state.origin
+    val query = state.query
 
     val shown = doc.stones.filter { s ->
         (origin == "all" || s.origin == origin) && (
@@ -62,12 +63,12 @@ fun StoneScreen(doc: StoneDoc) {
     }
 
     LazyColumn(modifier = Modifier.fillMaxSize()) {
-        item { ScreenHeader("封印石", "SEALSTONE · ${doc.stones.size}") }
+        if (!embedded) item { ScreenHeader("封印石", "SEALSTONE · ${doc.stones.size}") }
 
         item {
             Row(modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 4.dp)) {
-                Chip(text = "图鉴", selected = view == 0) { view = 0 }
-                Chip(text = "机制", selected = view == 1) { view = 1 }
+                Chip(text = "图鉴 ${doc.stones.size}", selected = view == 0) { state.view = 0 }
+                Chip(text = "机制", selected = view == 1) { state.view = 1 }
             }
         }
 
@@ -94,24 +95,38 @@ fun StoneScreen(doc: StoneDoc) {
             item {
                 OutlinedTextField(
                     value = query,
-                    onValueChange = { query = it },
+                    onValueChange = { state.query = it },
                     singleLine = true,
                     placeholder = { Text("搜索名称 / 效果", fontSize = 13.sp, color = InkFaint) },
+                    trailingIcon = {
+                        if (query.isNotEmpty()) {
+                            Text(
+                                "清除", color = Gold, fontSize = 12.sp,
+                                modifier = Modifier.padding(end = 8.dp).clickable { state.query = "" }
+                            )
+                        }
+                    },
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
                 )
             }
 
+            // 原产地有 14 个，先显示常用（全部 + 前 6 个），其余收在「更多」里，避免一排 Chip 占满屏
+            val originChips = if (state.more) doc.origins else doc.origins.take(6)
             item {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .horizontalScroll(rememberScrollState())
-                        .padding(start = 16.dp, top = 10.dp, bottom = 8.dp)
+                        .padding(start = 16.dp, top = 8.dp, bottom = 4.dp)
                 ) {
-                    Chip(text = "全部", selected = origin == "all") { origin = "all" }
-                    doc.origins.forEach { o ->
-                        Chip(text = o, selected = origin == o) { origin = o }
+                    Chip(text = "全部", selected = origin == "all") { state.origin = "all" }
+                    originChips.forEach { o ->
+                        Chip(text = o, selected = origin == o) { state.origin = o }
                     }
+                    Chip(
+                        text = if (state.more) "收起 ▴" else "更多 ▾",
+                        selected = false
+                    ) { state.more = !state.more }
                 }
             }
 
@@ -120,11 +135,12 @@ fun StoneScreen(doc: StoneDoc) {
                     if (origin == "all") "共 ${shown.size} 颗　·　有利石自己背，不利石放台座给敌人"
                     else "「$origin」共 ${shown.size} 颗",
                     color = InkFaint,
-                    fontSize = 10.5.sp,
+                    fontSize = 11.sp,
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 6.dp)
                 )
             }
 
+            if (shown.isEmpty()) item { EmptyState("没有符合条件的封印石") }
             items(shown) { s -> StoneCard(s) }
             item { Spacer(Modifier.height(20.dp)) }
         }
@@ -147,7 +163,7 @@ private fun StoneCard(s: SealStone) {
                     Column {
                         Text(s.cn, color = InkMain, fontSize = 14.5.sp, fontWeight = FontWeight.Bold)
                         if (s.jp.isNotEmpty()) {
-                            Text(s.jp, color = InkFaint, fontSize = 9.5.sp)
+                            Text(s.jp, color = InkFaint, fontSize = 11.sp)
                         }
                     }
                 }
@@ -157,7 +173,7 @@ private fun StoneCard(s: SealStone) {
             Row(modifier = Modifier.padding(top = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(s.tag, color = Gold, fontSize = 11.5.sp)
                 Spacer(Modifier.width(8.dp))
-                Text(s.origin, color = InkFaint, fontSize = 10.5.sp)
+                Text(s.origin, color = InkFaint, fontSize = 11.5.sp)
             }
 
             if (s.eff.isNotEmpty()) {

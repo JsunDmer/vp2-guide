@@ -23,10 +23,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -40,10 +37,11 @@ private val CLASS_TABS = listOf("全部", "轻战士", "重战士", "弓战士",
 fun EinherjarListScreen(
     list: List<Einherjar>,
     onSelect: (Einherjar) -> Unit,
-    embedded: Boolean = false
+    embedded: Boolean = false,
+    state: EinherjarState = remember { EinherjarState() }
 ) {
-    var query by remember { mutableStateOf("") }
-    var cls by remember { mutableStateOf("\u5168\u90e8") }
+    val query = state.query
+    val cls = state.cls
 
     val shown = list.filter { e ->
         (cls == "\u5168\u90e8" || e.cls == cls) && (
@@ -60,9 +58,17 @@ fun EinherjarListScreen(
 
         OutlinedTextField(
             value = query,
-            onValueChange = { query = it },
+            onValueChange = { state.query = it },
             singleLine = true,
             placeholder = { Text("搜索名字 / 英文 / 迷宫", fontSize = 13.sp, color = InkFaint) },
+            trailingIcon = {
+                if (query.isNotEmpty()) {
+                    Text(
+                        "清除", color = Gold, fontSize = 12.sp,
+                        modifier = Modifier.padding(end = 8.dp).clickable { state.query = "" }
+                    )
+                }
+            },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
         )
 
@@ -73,11 +79,12 @@ fun EinherjarListScreen(
                 .padding(start = 16.dp, top = 10.dp, bottom = 8.dp)
         ) {
             CLASS_TABS.forEach { t ->
-                Chip(text = t, selected = cls == t) { cls = t }
+                Chip(text = t, selected = cls == t) { state.cls = t }
             }
         }
 
         LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            if (shown.isEmpty()) item { EmptyState("没有符合条件的英灵") }
             items(shown) { e ->
                 EinherjarCard(e) { onSelect(e) }
             }
@@ -117,11 +124,11 @@ private fun EinherjarCard(e: Einherjar, onClick: () -> Unit) {
                     Pill(e.cls, c)
                 }
                 Spacer(Modifier.height(2.dp))
-                Text("${e.en}／${e.jp}", color = InkFaint, fontSize = 10.5.sp)
+                Text("${e.en}／${e.jp}", color = InkFaint, fontSize = 11.5.sp)
             }
             Column(horizontalAlignment = Alignment.End) {
                 Text(e.prob, color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                Text(e.dungeon, color = InkDim, fontSize = 10.5.sp)
+                Text(e.dungeon, color = InkDim, fontSize = 11.5.sp)
             }
         }
     }
@@ -164,7 +171,7 @@ fun EinherjarDetailScreen(e: Einherjar, onBack: () -> Unit) {
                             Text(
                                 "Lv " + m.lv,
                                 color = Gold,
-                                fontSize = 10.sp,
+                                fontSize = 11.sp,
                                 modifier = Modifier.width(42.dp).padding(top = 1.dp)
                             )
                             Column(modifier = Modifier.weight(1f)) {
@@ -183,18 +190,18 @@ fun EinherjarDetailScreen(e: Einherjar, onBack: () -> Unit) {
                                 Text(
                                     m.jp + " · 直译 " + m.cn,
                                     color = InkFaint,
-                                    fontSize = 10.sp,
-                                    lineHeight = 14.sp
+                                    fontSize = 11.sp,
+                                    lineHeight = 16.sp
                                 )
-                                Text(m.desc, color = InkSub, fontSize = 10.5.sp, lineHeight = 14.sp)
+                                Text(m.desc, color = InkSub, fontSize = 11.5.sp, lineHeight = 16.sp)
                                 if (m.note.isNotBlank()) {
-                                    Text(m.note, color = InkDim, fontSize = 10.sp, lineHeight = 14.sp)
+                                    Text(m.note, color = InkDim, fontSize = 11.sp, lineHeight = 16.sp)
                                 }
                             }
                             Spacer(modifier = Modifier.width(6.dp))
                             Column(horizontalAlignment = Alignment.End) {
-                                Text("AP " + m.ap, color = Gold.copy(alpha = 0.85f), fontSize = 10.sp)
-                                Text(m.gauge, color = c, fontSize = 10.sp)
+                                Text("AP " + m.ap, color = Gold.copy(alpha = 0.85f), fontSize = 11.sp)
+                                Text(m.gauge, color = c, fontSize = 11.sp)
                             }
                         }
                     }
@@ -202,8 +209,8 @@ fun EinherjarDetailScreen(e: Einherjar, onBack: () -> Unit) {
                 Text(
                     "通常技与决之技按职业通用（本站仅习得 Lv 因人而异）；SG＝红莲迷宫取得同名道具后习得。",
                     color = InkFaint,
-                    fontSize = 10.sp,
-                    lineHeight = 14.sp,
+                    fontSize = 11.sp,
+                    lineHeight = 16.sp,
                     modifier = Modifier.padding(top = 5.dp)
                 )
             }
@@ -219,7 +226,7 @@ fun EinherjarDetailScreen(e: Einherjar, onBack: () -> Unit) {
                             Text(
                                 "Lv " + m.lv,
                                 color = Gold,
-                                fontSize = 10.sp,
+                                fontSize = 11.sp,
                                 modifier = Modifier.width(42.dp).padding(top = 1.dp)
                             )
                             Column(modifier = Modifier.weight(1f)) {
@@ -238,24 +245,24 @@ fun EinherjarDetailScreen(e: Einherjar, onBack: () -> Unit) {
                                 Text(
                                     m.en + " · " + m.jp,
                                     color = InkFaint,
-                                    fontSize = 10.sp,
-                                    lineHeight = 14.sp
+                                    fontSize = 11.sp,
+                                    lineHeight = 16.sp
                                 )
-                                Text(m.desc, color = InkSub, fontSize = 10.5.sp, lineHeight = 14.sp)
+                                Text(m.desc, color = InkSub, fontSize = 11.5.sp, lineHeight = 16.sp)
                                 if (m.note.isNotBlank()) {
-                                    Text(m.note, color = InkDim, fontSize = 10.sp, lineHeight = 14.sp)
+                                    Text(m.note, color = InkDim, fontSize = 11.sp, lineHeight = 16.sp)
                                 }
                             }
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("AP " + m.ap, color = Gold.copy(alpha = 0.85f), fontSize = 10.sp)
+                            Text("AP " + m.ap, color = Gold.copy(alpha = 0.85f), fontSize = 11.sp)
                         }
                     }
                 }
                 Text(
                     "只有魔术师英灵会菜单魔法；同一魔法各人习得等级不同，Lv 越小越早学会。",
                     color = InkFaint,
-                    fontSize = 10.sp,
-                    lineHeight = 14.sp,
+                    fontSize = 11.sp,
+                    lineHeight = 16.sp,
                     modifier = Modifier.padding(top = 5.dp)
                 )
             }
@@ -276,7 +283,7 @@ fun EinherjarDetailScreen(e: Einherjar, onBack: () -> Unit) {
                         Text(
                             text = "解放后到上面这处「解放后所在」找 TA 交谈领取；按解放时所在的章节阶段领其中一栏，同一阶段只能领一次",
                             color = InkDim,
-                            fontSize = 10.5.sp,
+                            fontSize = 11.5.sp,
                             lineHeight = 15.sp,
                             modifier = Modifier.padding(top = 2.dp)
                         )
@@ -298,8 +305,8 @@ fun EinherjarDetailScreen(e: Einherjar, onBack: () -> Unit) {
             Text(
                 text = "同一时期只能领一次；装备（饰品除外）会被带走。解放条件：等级达到「加入等级＋5」。",
                 color = InkFaint,
-                fontSize = 10.sp,
-                lineHeight = 14.sp,
+                fontSize = 11.sp,
+                lineHeight = 16.sp,
                 modifier = Modifier.padding(top = 4.dp)
             )
 

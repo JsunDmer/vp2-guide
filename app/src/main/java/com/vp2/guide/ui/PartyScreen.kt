@@ -67,7 +67,7 @@ fun PartyListScreen(
                         Spacer(Modifier.height(4.dp))
                         Pill(m.cls, c)
                         Spacer(Modifier.height(3.dp))
-                        Text(m.en, color = InkFaint, fontSize = 10.5.sp)
+                        Text(m.en, color = InkFaint, fontSize = 11.5.sp)
                     }
                     Spacer(Modifier.width(10.dp))
                     // 右列比左列窄：最长的离队说明约 21 个字，这样分行后两行放得下。
@@ -80,8 +80,8 @@ fun PartyListScreen(
                         Text(
                             text = m.leave,
                             color = InkDim,
-                            fontSize = 10.sp,
-                            lineHeight = 14.sp,
+                            fontSize = 11.sp,
+                            lineHeight = 16.sp,
                             textAlign = TextAlign.End
                         )
                         if (m.rewards.isNotEmpty()) {
@@ -89,7 +89,7 @@ fun PartyListScreen(
                             Text(
                                 "Lv" + m.rewards.first().lv.filter { it.isDigit() } + " 奖励",
                                 color = Gold.copy(alpha = 0.85f),
-                                fontSize = 9.5.sp
+                                fontSize = 11.sp
                             )
                         }
                     }
@@ -143,7 +143,7 @@ fun PartyDetailScreen(m: PartyMember, onBack: () -> Unit) {
                             Spacer(Modifier.width(8.dp))
                             Text(r.item, color = InkMain, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                             Spacer(Modifier.weight(1f))
-                            Text(r.whenText, color = InkFaint, fontSize = 10.5.sp)
+                            Text(r.whenText, color = InkFaint, fontSize = 11.5.sp)
                         }
                         Text(
                             r.spec,
@@ -157,7 +157,7 @@ fun PartyDetailScreen(m: PartyMember, onBack: () -> Unit) {
                 Text(
                     "二周目门槛 +5 级；练到门槛再放走，装备才拿得到。",
                     color = InkFaint,
-                    fontSize = 10.5.sp,
+                    fontSize = 11.5.sp,
                     modifier = Modifier.padding(top = 4.dp)
                 )
             }
@@ -169,7 +169,7 @@ fun PartyDetailScreen(m: PartyMember, onBack: () -> Unit) {
                     "「SG」＝红莲迷宫（炽天使之门）宝箱技；热量＝决之技槽增加量，" +
                         "合计越高越早能开决之技。",
                     color = InkFaint,
-                    fontSize = 10.5.sp,
+                    fontSize = 11.5.sp,
                     lineHeight = 15.sp,
                     modifier = Modifier.padding(top = 2.dp)
                 )
@@ -215,7 +215,7 @@ private fun MoveCard(mv: Move, accent: androidx.compose.ui.graphics.Color) {
         // 日文原名与英文名并列在一行：中文为主，细节可回溯原文
         val aliases = listOf(mv.jp, mv.en).filter { it.isNotEmpty() && it != "—" && it != mv.cn }
         if (aliases.isNotEmpty()) {
-            Text(aliases.joinToString("　·　"), color = InkFaint, fontSize = 10.sp)
+            Text(aliases.joinToString("　·　"), color = InkFaint, fontSize = 11.sp)
         }
         Row(modifier = Modifier.padding(top = 5.dp)) {
             if (mv.spec.isNotEmpty() && mv.spec != "—") {

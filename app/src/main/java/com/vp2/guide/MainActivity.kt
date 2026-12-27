@@ -29,17 +29,22 @@ import com.vp2.guide.data.PartyMember
 import com.vp2.guide.data.Repo
 import com.vp2.guide.ui.Bg
 import com.vp2.guide.ui.DungeonDetailScreen
+import com.vp2.guide.ui.DungeonListState
 import com.vp2.guide.ui.DungeonScreen
 import com.vp2.guide.ui.EinherjarDetailScreen
 import com.vp2.guide.ui.EnemyDetailScreen
+import com.vp2.guide.ui.EnemyState
 import com.vp2.guide.ui.EnemyScreen
+import com.vp2.guide.ui.EquipState
 import com.vp2.guide.ui.GearScreen
 import com.vp2.guide.ui.GuideScreen
 import com.vp2.guide.ui.ItemDetailScreen
 import com.vp2.guide.ui.PanelBg
 import com.vp2.guide.ui.PartyDetailScreen
+import com.vp2.guide.ui.RoleState
 import com.vp2.guide.ui.RoleScreen
-import com.vp2.guide.ui.StoneScreen
+import com.vp2.guide.ui.SkillState
+import com.vp2.guide.ui.StoneState
 import com.vp2.guide.ui.Vp2Theme
 
 class MainActivity : ComponentActivity() {
@@ -53,8 +58,9 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private val TAB_LABELS = listOf("角色", "装备", "封印石", "迷宫", "敌人", "指南")
-private val TAB_BADGES = listOf("角", "装", "石", "迷", "敌", "指")
+// 封印石并入「装备」页的第三个子 Tab，底部导航从 6 个收敛为 5 个
+private val TAB_LABELS = listOf("角色", "装备", "迷宫", "敌人", "指南")
+private val TAB_BADGES = listOf("角", "装", "迷", "敌", "指")
 
 /** 详情页栈里的一层：迷宫（按中文名）、物品（按中文名）或敌人（按中文名） */
 private sealed class Crumb {
@@ -71,7 +77,14 @@ private fun AppRoot() {
     var partyDetail by remember { mutableStateOf<PartyMember?>(null) }
     var guideTab by remember { mutableStateOf(0) }   // 0 战斗与连段 / 1 系统机制
     var roleTab by remember { mutableStateOf(0) }    // 0 英灵 / 1 主角团 / 2 招式
-    var gearTab by remember { mutableStateOf(0) }    // 0 装备 / 1 技能
+    var gearTab by remember { mutableStateOf(0) }    // 0 装备 / 1 技能 / 2 封印石
+    // 各列表页的搜索与筛选状态放在这里，切 Tab 再回来时不会丢
+    val roleState = remember { RoleState() }
+    val equipState = remember { EquipState() }
+    val skillState = remember { SkillState() }
+    val stoneState = remember { StoneState() }
+    val dungeonState = remember { DungeonListState() }
+    val enemyState = remember { EnemyState() }
 
     val einherjar = remember { Repo.einherjar(ctx) }
     val party = remember { Repo.party(ctx) }
@@ -171,23 +184,29 @@ private fun AppRoot() {
                     einherjar = einherjar,
                     party = party,
                     onSelectEin = { einDetail = it },
-                    onSelectParty = { partyDetail = it }
+                    onSelectParty = { partyDetail = it },
+                    state = roleState
                 )
                 tab == 1 -> GearScreen(
                     equip = equipment,
                     skills = skillDoc,
+                    stones = stoneDoc,
                     tab = gearTab,
                     onTab = { gearTab = it },
-                    onItem = { openItem(it.cn) }
+                    onItem = { openItem(it.cn) },
+                    equipState = equipState,
+                    skillState = skillState,
+                    stoneState = stoneState
                 )
-                tab == 2 -> StoneScreen(stoneDoc)
-                tab == 3 -> DungeonScreen(
+                tab == 2 -> DungeonScreen(
                     doc = dungeonDoc,
-                    onDungeon = { openDungeon(it) }
+                    onDungeon = { openDungeon(it) },
+                    state = dungeonState
                 )
-                tab == 4 -> EnemyScreen(
+                tab == 3 -> EnemyScreen(
                     doc = enemyDoc, items = itemMap,
-                    onItem = { openItem(it.cn) }
+                    onItem = { openItem(it.cn) },
+                    state = enemyState
                 )
                 else -> GuideScreen(
                     title = if (guideTab == 0) "战斗与连段" else "系统机制",

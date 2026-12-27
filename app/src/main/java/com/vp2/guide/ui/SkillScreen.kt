@@ -50,9 +50,10 @@ fun SkillScreen(
     doc: SkillDoc,
     equip: EquipDoc? = null,
     embedded: Boolean = false,
+    state: SkillState = remember { SkillState() },
     onItem: (EquipItem) -> Unit = {}
 ) {
-    var type by remember { mutableStateOf("all") }
+    val type = state.type
     val shown = doc.skills.filter { type == "all" || it.type == type }
     val typeName = doc.types.associate { it.key to it.name }
     // 点击技能卡上的符文图标后要查的「色 + 类目」；为 null 时不显示弹窗
@@ -61,74 +62,83 @@ fun SkillScreen(
     LazyColumn(modifier = Modifier.fillMaxSize()) {
         if (!embedded) item { ScreenHeader("技能", "SKILLS · ${doc.skills.size}") }
 
-        // ── 系统说明 ──────────────────────────────────
-        item {
-            Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-                SectionTitle("技能系统", "HOW IT WORKS")
-                doc.system.forEach { p ->
-                    Panel(modifier = Modifier.padding(bottom = 8.dp)) {
-                        Text(p.first, color = Gold, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
-                        Text(
-                            p.second,
-                            color = InkSub,
-                            fontSize = 12.sp,
-                            lineHeight = 18.sp,
-                            modifier = Modifier.padding(top = 4.dp)
-                        )
-                    }
-                }
-            }
-        }
-
-        // ── CP 上限表 ─────────────────────────────────
-        item {
-            Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-                SectionTitle("CP 上限", "CAPACITY")
-                Panel {
-                    doc.cp.forEach { p -> InfoRow(p.first, p.second, 96) }
-                }
-            }
-        }
-
-        // ── 类型筛选 ──────────────────────────────────
+        // ── 视图切换：技能图鉴 / 技能系统（把系统说明与 CP 表从列表页挪走，和封印石页一致）──
         item {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(start = 16.dp, top = 14.dp, bottom = 6.dp)
+                    .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)
             ) {
-                Chip(text = "全部", selected = type == "all") { type = "all" }
-                doc.types.forEach { t ->
-                    Chip(text = t.name, selected = type == t.key, accent = typeColor(t.key)) { type = t.key }
+                Chip(text = "技能 ${doc.skills.size}", selected = state.view == 0) { state.view = 0 }
+                Chip(text = "技能系统", selected = state.view == 1) { state.view = 1 }
+            }
+        }
+
+        if (state.view == 1) {
+            // ── 系统说明 ──────────────────────────────
+            item {
+                Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+                    SectionTitle("技能系统", "HOW IT WORKS")
+                    doc.system.forEach { p ->
+                        Panel(modifier = Modifier.padding(bottom = 8.dp)) {
+                            Text(p.first, color = Gold, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
+                            Text(
+                                p.second,
+                                color = InkSub,
+                                fontSize = 12.sp,
+                                lineHeight = 18.sp,
+                                modifier = Modifier.padding(top = 4.dp)
+                            )
+                        }
+                    }
                 }
             }
-        }
+            // ── CP 上限表 ─────────────────────────────
+            item {
+                Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+                    SectionTitle("CP 上限", "CAPACITY")
+                    Panel {
+                        doc.cp.forEach { p -> InfoRow(p.first, p.second, 96) }
+                    }
+                }
+            }
+        } else {
+            // ── 类型筛选 ──────────────────────────────
+            item {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .padding(start = 16.dp, top = 4.dp, bottom = 4.dp)
+                ) {
+                    Chip(text = "全部", selected = type == "all") { state.type = "all" }
+                    doc.types.forEach { t ->
+                        Chip(text = t.name, selected = type == t.key, accent = typeColor(t.key)) { state.type = t.key }
+                    }
+                }
+            }
 
-        item {
-            val note = doc.types.firstOrNull { it.key == type }
-            if (note != null) {
+            item {
+                val note = doc.types.firstOrNull { it.key == type }
                 Text(
-                    "${note.name}（${note.sub}）　·　${note.note}",
+                    if (note != null) {
+                        "${note.name}（${note.sub}）　·　${note.note}"
+                    } else {
+                        "共 ${shown.size} 个技能　·　学会后还要用 CP 装上才生效　·　点符文可查对应饰品"
+                    },
                     color = InkFaint,
-                    fontSize = 10.5.sp,
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
-                )
-            } else {
-                Text(
-                    "共 ${shown.size} 个技能　·　学会后还要用 CP 装上才生效",
-                    color = InkFaint,
-                    fontSize = 10.5.sp,
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
+                    fontSize = 11.sp,
+                    lineHeight = 15.sp,
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 6.dp)
                 )
             }
-        }
 
-        items(shown) { s ->
-            SkillCard(
-                s, typeName[s.type] ?: s.type,
-                onRune = if (equip != null) { tok -> runePick = s.color to tok } else null
-            )
+            items(shown) { s ->
+                SkillCard(
+                    s, typeName[s.type] ?: s.type,
+                    onRune = if (equip != null) { tok -> runePick = s.color to tok } else null
+                )
+            }
         }
 
         item { Spacer(Modifier.height(24.dp)) }
@@ -210,7 +220,7 @@ private fun RuneMatchDialog(
                     } else {
                         "按符文的颜色与类目匹配，点击列表外可关闭"
                     },
-                    color = InkFaint, fontSize = 10.5.sp, modifier = Modifier.padding(top = 3.dp, bottom = 6.dp)
+                    color = InkFaint, fontSize = 11.5.sp, modifier = Modifier.padding(top = 3.dp, bottom = 6.dp)
                 )
                 val list = accessories + armor
                 if (list.isEmpty()) {
@@ -241,16 +251,16 @@ private fun RuneMatchRow(e: EquipItem, accent: Color, onItem: (EquipItem) -> Uni
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(e.cn, color = InkMain, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.width(5.dp))
-                Text("${shapeLabel(e.shape)}　${e.rune}", color = InkFaint, fontSize = 10.sp)
+                Text("${shapeLabel(e.shape)}　${e.rune}", color = InkFaint, fontSize = 11.sp)
             }
             if (e.eff.isNotEmpty() && e.eff != "—") {
                 Text(e.eff, color = Gold.copy(alpha = 0.9f), fontSize = 11.sp, lineHeight = 16.sp)
             }
             if (e.get.isNotEmpty()) {
-                Text(e.get, color = InkDim, fontSize = 10.sp, lineHeight = 15.sp)
+                Text(e.get, color = InkDim, fontSize = 11.sp, lineHeight = 15.sp)
             }
         }
-        Text("详情 ›", color = InkFaint, fontSize = 10.5.sp)
+        Text("详情 ›", color = InkFaint, fontSize = 11.5.sp)
     }
 }
 
@@ -271,7 +281,7 @@ private fun SkillCard(s: Skill, typeName: String, onRune: ((String) -> Unit)? = 
                     Column {
                         Text(s.cn, color = InkMain, fontSize = 14.5.sp, fontWeight = FontWeight.Bold)
                         if (s.jp.isNotEmpty()) {
-                            Text(s.jp, color = InkFaint, fontSize = 9.5.sp)
+                            Text(s.jp, color = InkFaint, fontSize = 11.sp)
                         }
                     }
                 }
@@ -287,7 +297,7 @@ private fun SkillCard(s: Skill, typeName: String, onRune: ((String) -> Unit)? = 
                 Text(
                     "${runeDisplayName(s.color)}色・第 ${s.ch} 章起" +
                         if (onRune != null) "　·　点符文查对应饰品 / 防具" else "",
-                    color = InkFaint, fontSize = 10.5.sp
+                    color = InkFaint, fontSize = 11.5.sp
                 )
             }
 
