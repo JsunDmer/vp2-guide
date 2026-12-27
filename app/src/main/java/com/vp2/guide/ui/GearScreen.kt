@@ -25,7 +25,8 @@ fun GearScreen(
             Chip(text = "技能 ${skills.skills.size}", selected = tab == 1) { onTab(1) }
         }
         Box(modifier = Modifier.weight(1f)) {
-            if (tab == 0) EquipScreen(equip, embedded = true) else SkillScreen(skills, embedded = true)
+            if (tab == 0) EquipScreen(equip, embedded = true)
+            else SkillScreen(skills, equip = equip, embedded = true)
         }
     }
 }

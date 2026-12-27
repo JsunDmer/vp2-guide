@@ -427,6 +427,55 @@ data class BossGuide(
     }
 }
 
+/** 城镇商店的一件交易品：分类（武器/防具/饰品/消耗品）、价格（可空） */
+data class ShopGood(
+    val cn: String = "",
+    val jp: String = "",
+    val cat: String = "",
+    val price: String = ""
+) {
+    companion object {
+        fun from(o: JSONObject): ShopGood = ShopGood(
+            cn = o.optString("cn"),
+            jp = o.optString("jp"),
+            cat = o.optString("cat"),
+            price = o.optString("price")
+        )
+    }
+}
+
+/** 城镇商店的一件合成品：价格与所需材料（「名称×数量」） */
+data class ShopRecipe(
+    val cn: String = "",
+    val jp: String = "",
+    val price: String = "",
+    val mats: List<String> = emptyList()
+) {
+    companion object {
+        fun from(o: JSONObject): ShopRecipe = ShopRecipe(
+            cn = o.optString("cn"),
+            jp = o.optString("jp"),
+            price = o.optString("price"),
+            mats = DataParser.stringList(o.optJSONArray("mats"))
+        )
+    }
+}
+
+/** 城镇的一处商店：普通交易品 + 可制作（合成）品 */
+data class Shop(
+    val name: String = "",
+    val goods: List<ShopGood> = emptyList(),
+    val recipes: List<ShopRecipe> = emptyList()
+) {
+    companion object {
+        fun from(o: JSONObject): Shop = Shop(
+            name = o.optString("name"),
+            goods = DataParser.shopGoods(o.optJSONArray("goods")),
+            recipes = DataParser.shopRecipes(o.optJSONArray("recipes"))
+        )
+    }
+}
+
 /** 迷宫 */
 data class Dungeon(
     val jp: String = "",
@@ -444,7 +493,9 @@ data class Dungeon(
     val enemies: List<DungeonEnemy> = emptyList(),
     val tips: List<String> = emptyList(),
     val stones: List<DungeonStone> = emptyList(),
-    val einherjar: List<DungeonEin> = emptyList()
+    val einherjar: List<DungeonEin> = emptyList(),
+    // 城镇商店（交易品与合成品）；非城镇为空
+    val shops: List<Shop> = emptyList()
 ) {
     companion object {
         fun from(o: JSONObject): Dungeon = Dungeon(
@@ -461,7 +512,8 @@ data class Dungeon(
             enemies = DataParser.dungeonEnemies(o.optJSONArray("enemies")),
             tips = DataParser.stringList(o.optJSONArray("tips")),
             stones = DataParser.dungeonStones(o.optJSONArray("stones")),
-            einherjar = DataParser.dungeonEins(o.optJSONArray("einherjar"))
+            einherjar = DataParser.dungeonEins(o.optJSONArray("einherjar")),
+            shops = DataParser.shops(o.optJSONArray("shops"))
         )
     }
 }

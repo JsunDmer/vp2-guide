@@ -118,6 +118,26 @@ if isinstance(docs.get("dungeons.json"), dict):
             warn(f"[数据] {d['cn']} 已核对但没有宝箱清单（可能该迷宫确实没有）")
         if not d.get("verified") and (d.get("enemies") or d.get("chests")):
             err(f"[数据] {d['cn']} 未核对却带了敌人表/宝箱清单")
+    # 城镇商店：有 shops 的必须是 town；每条交易品/合成品要有中文名、分类合法
+    for d in dn:
+        _shops = d.get("shops") or []
+        if _shops and d.get("kind") != "town":
+            err(f"[商店] 非城镇带了商店数据：{d['cn']}")
+        if d.get("kind") == "town" and d.get("shop") and not _shops:
+            warn(f"[商店] {d['cn']} 标为有商店但没有商店清单")
+        for _sh in _shops:
+            if not _sh.get("name"):
+                err(f"[商店] {d['cn']} 有一处商店缺名称")
+            for _g in _sh.get("goods", []):
+                if not _g.get("cn") or not _g.get("cat"):
+                    err(f"[商店] {d['cn']}/{_sh.get('name')} 交易品缺中文名或分类：{_g.get('jp')}")
+                if _g.get("cat") not in ("武器", "防具", "饰品", "消耗品"):
+                    err(f"[商店] {d['cn']} 交易品分类非法：{_g.get('cat')}")
+            for _r in _sh.get("recipes", []):
+                if not _r.get("cn"):
+                    err(f"[商店] {d['cn']}/{_sh.get('name')} 合成品缺中文名：{_r.get('jp')}")
+                if not _r.get("mats"):
+                    err(f"[商店] {d['cn']}/{_sh.get('name')} 合成品缺材料：{_r.get('cn')}")
     # 译名一致性：英灵所在地 / 封印石原产地 必须正好等于某个迷宫的中文名
     _names = {d["cn"] for d in dn}
     for _e in docs.get("einherjar.json", []):
@@ -349,7 +369,7 @@ for f in ["EquipScreen.kt", "SkillScreen.kt", "StoneScreen.kt"]:
     used = set(re.findall(r"\b([A-Z]\w+)\s*\(", s))
     known = widgets | {"Text", "Row", "Column", "Box", "Spacer", "Surface", "LazyColumn",
                        "OutlinedTextField", "Scaffold", "RoundedCornerShape", "BorderStroke",
-                       "Color", "FontWeight", "Modifier", "Alignment"}
+                       "Color", "FontWeight", "Modifier", "Alignment", "Dialog"}
     unknown = {
         u for u in used - known
         if not re.search(rf"(?:data )?class {u}\b", all_src) and not re.search(rf"fun {u}\s*\(", all_src)
@@ -479,6 +499,23 @@ if isinstance(docs.get("items.json"), dict):
                 _check(_c)
     if _drop_missing:
         warn(f"[物品] 掉落/宝箱里有 {len(_drop_missing)} 个词在 items.json 里查不到（点不了）：{'、'.join(sorted(_drop_missing)[:8])}")
+    # 城镇商店里的交易品与合成品/材料也要能在 items.json 里查到（界面点击跳转用）
+    _shop_missing = set()
+    if os.path.exists(_dg2):
+        for _d in _dd2.get("dungeons", []):
+            for _sh in _d.get("shops", []):
+                for _g in _sh.get("goods", []):
+                    if not _resolvable(_g.get("cn", "")):
+                        _shop_missing.add(_g.get("cn", ""))
+                for _r in _sh.get("recipes", []):
+                    if not _resolvable(_r.get("cn", "")):
+                        _shop_missing.add(_r.get("cn", ""))
+                    for _m in _r.get("mats", []):
+                        _mn = re.sub(r"×\d+$", "", _m).strip()
+                        if _mn and not _resolvable(_mn):
+                            _shop_missing.add(_mn)
+    if _shop_missing:
+        warn(f"[商店] {len(_shop_missing)} 个商店物品名在 items.json 里查不到（点不了）：{'、'.join(sorted(_shop_missing)[:8])}")
 
 # Boss 打法手册：33 场，字段齐全、纯中文（jp 字段除外）
 if isinstance(docs.get("bosses.json"), dict):

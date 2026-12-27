@@ -434,6 +434,17 @@ CHEST_ITEM_CN = {
     "紅炎の石": "红炎之石",                 # Crimson Flame Stone
     "陽月の石": "日月之石",                 # Sun and Moon Stone
     "やわらかな石": "软石",                 # Soft Stone
+    # 商店交易品（天幻网 item.htm 的【店】入手；此前只出现在商店，掉落/宝箱里没有，故未收）
+    "聖杯": "圣杯",                         # Holy Grail（多次使用，解除诅咒）
+    "星読みの石版": "星读石板",             # Horoscope Tablet（多次使用，解除队伍传送）
+    "幻視の珠": "幻视之珠",                 # Orb of Visions（多次使用，查看敌人能力）
+    "ブラギの詩篇": "布拉基诗篇",           # Bragi's Song（解除沉默）
+    "雪解け水": "融雪水",                   # Thaw Water（解除冻结）
+    "コカトリスの卵": "蛇鸡兽蛋",           # Cockatrice Egg（解除石化）
+    "緋炎石": "绯炎石",                     # Flare Stone（STR·DEX +20）
+    "蒼炎石": "苍炎石",                     # Frost Stone（INT·CON +20）
+    "翠炎石": "翠炎石",                     # Wind Stone（Max HP +200 AGL +20）
+    "ミトラの聖水": "米特拉圣水",           # Mithra's Holy Water
 }
 
 # 装备表里已有中文名的，加载后直接复用（武器 / 防具 / 饰品）

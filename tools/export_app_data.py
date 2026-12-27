@@ -418,8 +418,13 @@ for _jp, _cn, _ch, _kind, _shop, _boss, _chests, _ens, _tips, _al in DUNGEONS:
         _tips_out.append("复访 / 二周目变体的 Boss：" + "、".join(_dcn.boss_cn(_b) for _b in _rev) +
                          "（该变体的敌人表与首轮不同，未并入本页数值）")
 
+    import shop_data as _sdat
+    _shops = _sdat.SHOPS.get(_cn, []) if _kind == "town" else []
+
     dungeons.append({
         "jp": _jp, "cn": _cn, "ch": _ch, "kind": _kind, "shop": _shop,
+        # 城镇商店的交易品与合成品（数据源：天幻网，tools/shop_data.py）
+        "shops": _shops,
         # 已核＝该地点的敌人表/宝箱清单确实来自站点（城镇本就没有敌人，也算已核）
         "verified": bool(_spec.get("primary")) and (bool(_enemies) or _kind == "town"),
         # Boss 名用敌人译名表换成中文；没有译名时保留日文（预检会报出来）

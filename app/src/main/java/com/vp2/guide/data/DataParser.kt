@@ -131,6 +131,27 @@ internal object DataParser {
         return list
     }
 
+    fun shopGoods(arr: JSONArray?): List<ShopGood> {
+        if (arr == null) return emptyList()
+        val list = ArrayList<ShopGood>(arr.length())
+        for (i in 0 until arr.length()) list.add(ShopGood.from(arr.getJSONObject(i)))
+        return list
+    }
+
+    fun shopRecipes(arr: JSONArray?): List<ShopRecipe> {
+        if (arr == null) return emptyList()
+        val list = ArrayList<ShopRecipe>(arr.length())
+        for (i in 0 until arr.length()) list.add(ShopRecipe.from(arr.getJSONObject(i)))
+        return list
+    }
+
+    fun shops(arr: JSONArray?): List<Shop> {
+        if (arr == null) return emptyList()
+        val list = ArrayList<Shop>(arr.length())
+        for (i in 0 until arr.length()) list.add(Shop.from(arr.getJSONObject(i)))
+        return list
+    }
+
     fun dungeons(arr: JSONArray?): List<Dungeon> {
         if (arr == null) return emptyList()
         val list = ArrayList<Dungeon>(arr.length())

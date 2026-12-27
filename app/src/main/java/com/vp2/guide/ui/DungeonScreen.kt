@@ -38,6 +38,9 @@ import com.vp2.guide.data.DungeonDoc
 import com.vp2.guide.data.DungeonEnemy
 import com.vp2.guide.data.Enemy
 import com.vp2.guide.data.ItemEntry
+import com.vp2.guide.data.Shop
+import com.vp2.guide.data.ShopGood
+import com.vp2.guide.data.ShopRecipe
 
 /** 章节配色：越往后越冷，炽天使之门用红 */
 private fun chapterColor(ch: Int): Color = when (ch) {
@@ -247,6 +250,11 @@ fun DungeonDetailScreen(
             if (d.tips.isNotEmpty()) {
                 SectionTitle("攻略要点", "NOTES")
                 for (t in d.tips) BulletLine(t, accent)
+            }
+
+            if (d.shops.isNotEmpty()) {
+                SectionTitle("商店", "SHOP")
+                for (sh in d.shops) ShopCard(sh, accent, items, onItem)
             }
 
             if (d.chests.isNotEmpty()) {
@@ -508,6 +516,90 @@ private fun EnemyRow(
                 color = InkFaint.copy(alpha = 0.75f),
                 fontSize = 9.5.sp
             )
+        }
+    }
+}
+
+
+/** 城镇商店卡片：交易品（按 武器/防具/饰品/消耗品 分组）+ 可合成的成品与材料 */
+@Composable
+private fun ShopCard(
+    shop: Shop,
+    accent: Color,
+    items: Map<String, ItemEntry>,
+    onItem: (ItemEntry) -> Unit
+) {
+    Column(modifier = Modifier.padding(vertical = 4.dp)) {
+        Panel(accent = accent.copy(alpha = 0.45f)) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(shop.name, color = Gold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                }
+                for (cat in listOf("武器", "防具", "饰品", "消耗品")) {
+                    val gs = shop.goods.filter { it.cat == cat }
+                    if (gs.isEmpty()) continue
+                    ShopGroupTitle(cat, accent)
+                    for (g in gs) ShopGoodRow(g, items, onItem)
+                }
+                if (shop.recipes.isNotEmpty()) {
+                    ShopGroupTitle("可合成", accent)
+                    for (r in shop.recipes) ShopRecipeRow(r, items, onItem)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ShopGroupTitle(text: String, accent: Color) {
+    Text(
+        text = text,
+        color = accent.copy(alpha = 0.9f),
+        fontSize = 11.sp,
+        fontWeight = FontWeight.Bold,
+        modifier = Modifier.padding(top = 8.dp, bottom = 2.dp)
+    )
+}
+
+@Composable
+private fun ShopGoodRow(g: ShopGood, items: Map<String, ItemEntry>, onItem: (ItemEntry) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 1.5.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        LinkedItemText(
+            text = g.cn, items = items, color = InkSub,
+            fontSize = 12.5.sp, lineHeight = 18.sp, onItem = onItem,
+            modifier = Modifier.weight(1f)
+        )
+        if (g.price.isNotBlank()) {
+            Text("${g.price} OTH", color = InkFaint, fontSize = 10.5.sp)
+        }
+    }
+}
+
+@Composable
+private fun ShopRecipeRow(r: ShopRecipe, items: Map<String, ItemEntry>, onItem: (ItemEntry) -> Unit) {
+    Column(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            LinkedItemText(
+                text = r.cn, items = items, color = InkSub,
+                fontSize = 12.5.sp, lineHeight = 18.sp, onItem = onItem,
+                modifier = Modifier.weight(1f)
+            )
+            if (r.price.isNotBlank()) {
+                Text("${r.price} OTH", color = InkFaint, fontSize = 10.5.sp)
+            }
+        }
+        if (r.mats.isNotEmpty()) {
+            Row(modifier = Modifier.padding(top = 1.dp)) {
+                Text("材料 ", color = InkFaint, fontSize = 10.sp, modifier = Modifier.padding(end = 4.dp))
+                LinkedItemText(
+                    text = r.mats.joinToString("、"), items = items, color = InkDim,
+                    fontSize = 10.5.sp, lineHeight = 15.sp, onItem = onItem,
+                    modifier = Modifier.weight(1f)
+                )
+            }
         }
     }
 }

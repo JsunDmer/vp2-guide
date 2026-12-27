@@ -3,6 +3,7 @@ package com.vp2.guide.ui
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
@@ -173,7 +174,13 @@ fun RuneIcon(
  * 文本标签已去掉，因为原版图标本身已足够辨识，且同一行并列多枚时更紧凑；可访问性名称仍由 RuneIcon.contentDescription 保留。
  */
 @Composable
-fun RuneChip(token: String, accent: Color = Gold, modifier: Modifier = Modifier, contextColor: String? = null) {
+fun RuneChip(
+    token: String,
+    accent: Color = Gold,
+    modifier: Modifier = Modifier,
+    contextColor: String? = null,
+    onClick: (() -> Unit)? = null
+) {
     val name = runeDisplayName(token)
     val t = runeTokenColor(name, accent)
     val resolvedContext = contextColor ?: colorKey(name)
@@ -181,7 +188,7 @@ fun RuneChip(token: String, accent: Color = Gold, modifier: Modifier = Modifier,
         shape = RoundedCornerShape(50),
         color = t.copy(alpha = 0.12f),
         border = BorderStroke(1.dp, t.copy(alpha = 0.45f)),
-        modifier = modifier
+        modifier = if (onClick != null) modifier.clickable { onClick() } else modifier
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 3.dp, vertical = 2.dp),
@@ -200,14 +207,22 @@ fun RuneChip(token: String, accent: Color = Gold, modifier: Modifier = Modifier,
  * 而纯色/素材类装备本就没有符号图标，强行画色块反而误导为“有符文”。无可渲染 token 时整行留空。
  */
 @Composable
-fun RuneRow(runes: String, accent: Color = Gold, modifier: Modifier = Modifier) {
+fun RuneRow(
+    runes: String,
+    accent: Color = Gold,
+    modifier: Modifier = Modifier,
+    onToken: ((String) -> Unit)? = null
+) {
     val tokens = runes.split("·", "　", " ").map { it.trim() }.filter { it.isNotEmpty() }
     val ctxColor = inferRuneColor(tokens, accent)
     val renderable = tokens.filter { runeAssetPath(runeDisplayName(it), ctxColor) != null }
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         renderable.forEachIndexed { i, tok ->
             if (i > 0) Spacer(Modifier.width(4.dp))
-            RuneChip(tok, accent, contextColor = ctxColor)
+            RuneChip(
+                tok, accent, contextColor = ctxColor,
+                onClick = onToken?.let { cb -> { cb(tok) } }
+            )
         }
     }
 }
