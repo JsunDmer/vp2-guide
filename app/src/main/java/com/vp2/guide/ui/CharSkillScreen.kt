@@ -1,6 +1,5 @@
 package com.vp2.guide.ui
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -60,33 +58,29 @@ fun CharSkillLibrary(
         }
     }
 
-    val query = state.query
-    val shown = rows.filter { r ->
-        query.isBlank() ||
-            r.skill.cn.contains(query) ||
-            r.skill.jp.contains(query) ||
-            r.skill.eff.contains(query) ||
-            r.skill.tip.contains(query) ||
-            r.eins.any { it.contains(query) }
+    val type = state.type
+    val typeCounts = skills.types.associate { t ->
+        t.key to rows.count { it.skill.type == t.key }
     }
+    val shown = rows.filter { type == "all" || it.skill.type == type }
 
     LazyColumn(modifier = Modifier.fillMaxWidth()) {
         item {
-            OutlinedTextField(
-                value = query,
-                onValueChange = { state.query = it },
-                singleLine = true,
-                placeholder = { Text("搜技能名 / 效果 / 角色（如 铁拳、弓战士、米特拉）", fontSize = 12.5.sp) },
-                trailingIcon = {
-                    if (query.isNotEmpty()) {
-                        Text(
-                            "清除", color = Gold, fontSize = 12.sp,
-                            modifier = Modifier.padding(end = 8.dp).clickable { state.query = "" }
-                        )
-                    }
-                },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)
+            ) {
+                Chip(text = "全部 ${rows.size}", selected = type == "all") { state.type = "all" }
+                skills.types.forEach { t ->
+                    Chip(
+                        text = "${t.name} ${typeCounts[t.key] ?: 0}",
+                        selected = type == t.key,
+                        accent = charSkillTypeColor(t.key)
+                    ) { state.type = t.key }
+                }
+            }
         }
         item {
             Text(
@@ -102,17 +96,19 @@ fun CharSkillLibrary(
     }
 }
 
+private fun charSkillTypeColor(type: String): Color = when (type) {
+    "St" -> Color(0xFF8FD0FF)
+    "At" -> Color(0xFFFF9F7A)
+    "De" -> Color(0xFFA9E08A)
+    "Cr" -> Color(0xFFFFD479)
+    "Re" -> Color(0xFFD5A8FF)
+    else -> InkDim
+}
+
 @Composable
 private fun CharSkillCard(r: CharSkillRow) {
     val s = r.skill
-    val tc = when (s.type) {
-        "St" -> Color(0xFF8FD0FF)
-        "At" -> Color(0xFFFF9F7A)
-        "De" -> Color(0xFFA9E08A)
-        "Cr" -> Color(0xFFFFD479)
-        "Re" -> Color(0xFFD5A8FF)
-        else -> InkDim
-    }
+    val tc = charSkillTypeColor(s.type)
     Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 3.dp)) {
         Panel(accent = Line) {
             Row(verticalAlignment = Alignment.CenterVertically) {

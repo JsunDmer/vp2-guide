@@ -60,7 +60,8 @@ class MoveState {
 }
 
 class CharSkillState {
-    var query by mutableStateOf("")
+    /** all / St（能力）/ At（攻击）/ De（防御）/ Cr（暴击）/ Re（反应） */
+    var type by mutableStateOf("all")
 }
 
 class MagicState {

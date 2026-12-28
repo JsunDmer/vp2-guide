@@ -18,6 +18,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -687,7 +688,7 @@ private fun MerchantLinkRow(
     }
 }
 
-/** 城镇商店卡片：交易品（按 武器/防具/饰品/消耗品 分组）+ 可合成的成品与材料 */
+/** 城镇商店：物品按武器/防具/饰品/消耗品分 Tab，合成品另列一个 Tab。 */
 @Composable
 private fun ShopCard(
     shop: Shop,
@@ -695,36 +696,37 @@ private fun ShopCard(
     items: Map<String, ItemEntry>,
     onItem: (ItemEntry) -> Unit
 ) {
+    val tabs = listOf("武器", "防具", "饰品", "消耗品", "可合成").filter {
+        if (it == "可合成") shop.recipes.isNotEmpty() else shop.goods.any { g -> g.cat == it }
+    }
+    // 用店名作 key，行商人详情与不同城镇不会串分类。
+    val tab = remember(shop.name) { mutableStateOf(tabs.firstOrNull() ?: "可合成") }
+    val selected = tab.value.takeIf { it in tabs } ?: tabs.firstOrNull() ?: return
     Column(modifier = Modifier.padding(vertical = 4.dp)) {
         Panel(accent = accent.copy(alpha = 0.45f)) {
             Column(modifier = Modifier.fillMaxWidth()) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(shop.name, color = Gold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text(shop.name, color = Gold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .padding(top = 6.dp, bottom = 4.dp)
+                ) {
+                    for (name in tabs) {
+                        val count = if (name == "可合成") shop.recipes.size else shop.goods.count { it.cat == name }
+                        Chip(text = "$name $count", selected = selected == name, accent = accent) {
+                            tab.value = name
+                        }
+                    }
                 }
-                for (cat in listOf("武器", "防具", "饰品", "消耗品")) {
-                    val gs = shop.goods.filter { it.cat == cat }
-                    if (gs.isEmpty()) continue
-                    ShopGroupTitle(cat, accent)
-                    for (g in gs) ShopGoodRow(g, items, onItem)
-                }
-                if (shop.recipes.isNotEmpty()) {
-                    ShopGroupTitle("可合成", accent)
+                if (selected == "可合成") {
                     for (r in shop.recipes) ShopRecipeRow(r, items, onItem)
+                } else {
+                    for (g in shop.goods.filter { it.cat == selected }) ShopGoodRow(g, items, onItem)
                 }
             }
         }
     }
-}
-
-@Composable
-private fun ShopGroupTitle(text: String, accent: Color) {
-    Text(
-        text = text,
-        color = accent.copy(alpha = 0.9f),
-        fontSize = 11.sp,
-        fontWeight = FontWeight.Bold,
-        modifier = Modifier.padding(top = 8.dp, bottom = 2.dp)
-    )
 }
 
 @Composable

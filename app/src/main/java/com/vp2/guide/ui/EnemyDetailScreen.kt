@@ -40,9 +40,6 @@ fun EnemyDetailScreen(
         BackBar("返回", onBack)
         Column(modifier = Modifier.padding(horizontal = 16.dp)) {
             Text(e.nameCn.ifBlank { e.name }, color = InkMain, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-            if (e.nameCn.isNotBlank()) {
-                Text(e.name, color = InkFaint, fontSize = 11.sp)
-            }
 
             SectionTitle("基本", "STATS")
             Panel(accent = if (e.la.isNotBlank()) Gold.copy(alpha = 0.45f) else Line) {
@@ -59,9 +56,6 @@ fun EnemyDetailScreen(
                     text = e.laCn.ifBlank { e.la }, items = items,
                     color = Gold, fontSize = 13.sp, lineHeight = 19.sp, onItem = onItem
                 )
-                if (e.laCn.isNotBlank()) {
-                    Text(e.la, color = InkFaint, fontSize = 11.sp, lineHeight = 16.sp)
-                }
             }
             if (e.drop.isNotBlank()) {
                 SectionTitle("普通掉落", "DROP")
@@ -69,9 +63,6 @@ fun EnemyDetailScreen(
                     text = e.dropCn.ifBlank { e.drop }, items = items,
                     color = InkSub, fontSize = 13.sp, lineHeight = 19.sp, onItem = onItem
                 )
-                if (e.dropCn.isNotBlank()) {
-                    Text(e.drop, color = InkFaint, fontSize = 11.sp, lineHeight = 16.sp)
-                }
             }
             for (g in guides) {
                 SectionTitle("Boss 打法 · ${g.round}", "BOSS GUIDE")

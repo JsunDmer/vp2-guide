@@ -72,7 +72,7 @@ fun EnemyScreen(
             value = query,
             onValueChange = { state.query = it },
             singleLine = true,
-            placeholder = { Text("搜敌人 / LA / 掉落 / 迷宫（中日文都可，如 巴哈姆特、屠龙剑）", fontSize = 12.5.sp) },
+            placeholder = { Text("搜敌人 / LA / 掉落 / 迷宫（如 巴哈姆特、屠龙剑）", fontSize = 12.5.sp) },
             trailingIcon = {
                 if (query.isNotEmpty()) {
                     Text(
@@ -100,7 +100,7 @@ fun EnemyScreen(
         }
 
         Text(
-            text = "${shown.size} 只 · 黄色名字＝有 LA 掉落 · 中文名为直译参考，日文原名并列",
+            text = "${shown.size} 只 · 黄色名字＝有 LA 掉落 · 中文名为直译参考",
             color = InkFaint,
             fontSize = 11.sp,
             modifier = Modifier.padding(start = 16.dp, bottom = 2.dp)
@@ -119,7 +119,7 @@ fun EnemyScreen(
 
             item {
                 Text(
-                    text = "※ 稀有标记敌人（【○○型シンボルレア】）只在指定标记处战斗时低概率出现；" +
+                    text = "※ 稀有标记敌人只在指定标记处战斗时低概率出现；" +
                         "出现率在切换地图那一刻就定了，跑了十几次都没出就换张图再回来。",
                     color = InkFaint.copy(alpha = 0.85f),
                     fontSize = 11.sp,
@@ -144,14 +144,6 @@ private fun EnemyCard(e: Enemy, items: Map<String, ItemEntry>, onItem: (ItemEntr
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold
                     )
-                    if (e.nameCn.isNotBlank()) {
-                        Text(
-                            text = e.name,
-                            color = InkFaint.copy(alpha = 0.85f),
-                            fontSize = 11.sp,
-                            lineHeight = 16.sp
-                        )
-                    }
                 }
                 Text("HP ", color = InkFaint, fontSize = 11.sp)
                 Text(e.hp, color = InkDim, fontSize = 11.5.sp)
@@ -183,14 +175,6 @@ private fun EnemyCard(e: Enemy, items: Map<String, ItemEntry>, onItem: (ItemEntr
                         fontSize = 11.5.sp, lineHeight = 16.sp, onItem = onItem
                     )
                 }
-                if (e.laCn.isNotBlank()) {
-                    Text(
-                        text = "　　" + e.la,
-                        color = InkFaint.copy(alpha = 0.8f),
-                        fontSize = 11.sp,
-                        lineHeight = 15.sp
-                    )
-                }
             }
             if (e.drop.isNotBlank()) {
                 Row(modifier = Modifier.padding(top = 2.dp)) {
@@ -199,14 +183,6 @@ private fun EnemyCard(e: Enemy, items: Map<String, ItemEntry>, onItem: (ItemEntr
                         text = e.dropCn.ifBlank { e.drop },
                         items = items, color = InkFaint,
                         fontSize = 11.5.sp, lineHeight = 15.sp, onItem = onItem
-                    )
-                }
-                if (e.dropCn.isNotBlank()) {
-                    Text(
-                        text = "　　 " + e.drop,
-                        color = InkFaint.copy(alpha = 0.7f),
-                        fontSize = 11.sp,
-                        lineHeight = 15.sp
                     )
                 }
             }

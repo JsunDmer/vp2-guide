@@ -31,7 +31,8 @@ fun GearScreen(
     stoneState: StoneState = remember { StoneState() }
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
-        Row(modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 2.dp)) {
+        ScreenHeader("装备", "EQUIPMENT · ${equip.items.size} 件 / 技能 ${skills.skills.size} / 封印石 ${stones.stones.size}")
+        Row(modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 2.dp)) {
             Chip(text = "装备 ${equip.items.size}", selected = tab == 0) { onTab(0) }
             Chip(text = "技能 ${skills.skills.size}", selected = tab == 1) { onTab(1) }
             Chip(text = "封印石 ${stones.stones.size}", selected = tab == 2) { onTab(2) }
