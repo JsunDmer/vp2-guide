@@ -14,6 +14,7 @@ RAW = os.path.join(HERE, 'raw', 'ffsky')
 DATA = os.path.normpath(os.path.join(HERE, '..', 'app', 'src', 'main', 'assets', 'data'))
 sys.path.insert(0, HERE)
 import enemy_cn as ec
+import han_item_cn as hc
 
 eq = json.load(open(os.path.join(DATA, 'equipment.json'), encoding='utf-8'))['items']
 by_jp = {}
@@ -32,6 +33,9 @@ def norm_jp(jp):
 
 def item_cn(jp):
     jp = norm_jp(jp)
+    # 汉化合成表优先于旧装备表里的直译。
+    if jp in hc.ITEM_CN:
+        return hc.ITEM_CN[jp]
     x = by_jp.get(jp)
     if x:
         return x['cn']

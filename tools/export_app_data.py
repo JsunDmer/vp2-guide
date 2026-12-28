@@ -358,6 +358,7 @@ from gear_weapons import WEAPONS, WEAPON_CATS
 import item_shape as _ishape
 from gear_armor import ARMOR, ARMOR_CATS
 from accessory_data import ACCESSORIES
+from han_item_cn import official_cn as _official_item_cn, CN_ALIAS as _ITEM_CN_ALIAS
 from skill_data import SKILLS, SKILL_TYPES, CP_TABLE, SYSTEM
 
 WEAPON_RUNE = {k: rune for k, _n, _s, _who, rune in WEAPON_CATS}
@@ -371,16 +372,16 @@ for cat, jp, cn, stats, eff, get in WEAPONS:
     _cnt, _sc = _FW.get(jp, ("", ""))
     # 入手途径「落：日文怪物名」翻成中文（与敌人图鉴同一套译名），方便直接看懂、也方便点进敌人详情
     get = _ecn_get.get_cn(get)
-    items.append({"cat": cat, "jp": jp, "cn": cn, "rune": WEAPON_RUNE[cat],
+    items.append({"cat": cat, "jp": jp, "cn": _official_item_cn(jp, cn), "rune": WEAPON_RUNE[cat],
                   "shape": _ishape.shape_of(cat, jp, cn),
                   "stats": stats, "eff": eff, "get": get,
                   "soulCrush": _sc, "attacks": _cnt})
 for cat, jp, cn, color, stats, eff, get in ARMOR:
-    items.append({"cat": cat, "jp": jp, "cn": cn, "rune": color,
+    items.append({"cat": cat, "jp": jp, "cn": _official_item_cn(jp, cn), "rune": color,
                   "shape": _ishape.shape_of(cat, jp, cn),
                   "stats": stats, "eff": eff, "get": _ecn_get.get_cn(get)})
 for jp, cn, rune, eff, get in ACCESSORIES:
-    items.append({"cat": "acc", "jp": jp, "cn": cn, "rune": rune,
+    items.append({"cat": "acc", "jp": jp, "cn": _official_item_cn(jp, cn), "rune": rune,
                   "shape": _ishape.shape_of("acc", jp, cn),
                   "stats": "", "eff": eff, "get": _ecn_get.get_cn(get)})
 
@@ -587,6 +588,7 @@ for _it in items:
     _seen_cn.add(_it["cn"])
     _item_index.append(dict(_it, kind="装备"))
 for _jp, _cn in list(_ecn.ITEM_CN.items()) + list(_ecn.CHEST_ITEM_CN.items()):
+    _cn = _ITEM_CN_ALIAS.get(_cn, _ecn.item_cn(_jp) or _cn)
     if _cn in _seen_cn:
         continue
     _seen_cn.add(_cn)
