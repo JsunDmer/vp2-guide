@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.vp2.guide.data.EquipDoc
 import com.vp2.guide.data.EquipItem
+import com.vp2.guide.data.Enemy
 import com.vp2.guide.data.SkillDoc
 import com.vp2.guide.data.StoneDoc
 
@@ -23,6 +24,8 @@ fun GearScreen(
     tab: Int,
     onTab: (Int) -> Unit,
     onItem: (EquipItem) -> Unit = {},
+    enemies: List<Enemy> = emptyList(),
+    onEnemy: (Enemy) -> Unit = {},
     equipState: EquipState = remember { EquipState() },
     skillState: SkillState = remember { SkillState() },
     stoneState: StoneState = remember { StoneState() }
@@ -35,7 +38,7 @@ fun GearScreen(
         }
         Box(modifier = Modifier.weight(1f)) {
             when (tab) {
-                0 -> EquipScreen(equip, embedded = true, state = equipState)
+                0 -> EquipScreen(equip, embedded = true, state = equipState, enemies = enemies, onEnemy = onEnemy)
                 1 -> SkillScreen(skills, equip = equip, embedded = true, state = skillState, onItem = onItem)
                 else -> StoneScreen(stones, embedded = true, state = stoneState)
             }

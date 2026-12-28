@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vp2.guide.data.EquipDoc
 import com.vp2.guide.data.EquipItem
+import com.vp2.guide.data.Enemy
 
 fun runeColor(rune: String): Color {
     val tokens = rune.split("·", "　", " ").map { it.trim() }
@@ -44,7 +45,13 @@ fun runeColor(rune: String): Color {
 }
 
 @Composable
-fun EquipScreen(doc: EquipDoc, embedded: Boolean = false, state: EquipState = remember { EquipState() }) {
+fun EquipScreen(
+    doc: EquipDoc,
+    embedded: Boolean = false,
+    state: EquipState = remember { EquipState() },
+    enemies: List<Enemy> = emptyList(),
+    onEnemy: (Enemy) -> Unit = {}
+) {
     val query = state.query
     val cat = state.cat
     val shape = state.shape
@@ -170,14 +177,14 @@ fun EquipScreen(doc: EquipDoc, embedded: Boolean = false, state: EquipState = re
 
         LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth()) {
             if (shown.isEmpty()) item { EmptyState("没有符合条件的装备") }
-            items(shown) { e -> EquipCard(e) }
+            items(shown) { e -> EquipCard(e, enemies, onEnemy) }
             item { Spacer(Modifier.height(20.dp)) }
         }
     }
 }
 
 @Composable
-private fun EquipCard(e: EquipItem) {
+private fun EquipCard(e: EquipItem, enemies: List<Enemy>, onEnemy: (Enemy) -> Unit) {
     val c = runeColor(e.rune)
     Surface(
         shape = RoundedCornerShape(10.dp),
@@ -230,11 +237,10 @@ private fun EquipCard(e: EquipItem) {
                 )
             }
             if (e.get.isNotEmpty()) {
-                Text(
-                    e.get,
-                    color = InkDim,
-                    fontSize = 11.5.sp,
-                    lineHeight = 16.sp,
+                // 入手途径里的怪物名可点，直接跳到敌人详情
+                LinkedGetText(
+                    text = e.get, enemies = enemies, color = InkDim,
+                    fontSize = 11.5.sp, lineHeight = 16.sp, onEnemy = onEnemy,
                     modifier = Modifier.padding(top = 3.dp)
                 )
             }

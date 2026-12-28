@@ -26,45 +26,64 @@ import com.vp2.guide.data.AtkMove
 import com.vp2.guide.data.Einherjar
 import com.vp2.guide.data.Move
 import com.vp2.guide.data.PartyMember
-import com.vp2.guide.ui.Panel
+import com.vp2.guide.data.SkillDoc
 import com.vp2.guide.ui.Pill
 
-/** 角色：英灵 / 主角团 / 招式 三个视图合在一个 Tab 里 */
+/** 角色：英灵 / 主角团 / 招式 / 技能 / 魔法 五个视图合在一个 Tab 里 */
 @Composable
 fun RoleScreen(
     tab: Int,
     onTab: (Int) -> Unit,
     einherjar: List<Einherjar>,
     party: List<PartyMember>,
+    skills: SkillDoc? = null,
     onSelectEin: (Einherjar) -> Unit,
     onSelectParty: (PartyMember) -> Unit,
     state: RoleState = remember { RoleState() }
 ) {
     val moveTotal = party.sumOf { it.moves.size + it.spells.size + it.altMoves.size }
     val atkTotal = einherjar.sumOf { it.moves.size }
+    val skillTotal = skills?.skills?.count { s ->
+        einherjar.any { s.jp in it.skillRefs } || party.any { s.jp in it.skillRefs }
+    } ?: 0
+    val magicTotal = party.sumOf { it.spells.size } + einherjar.sumOf { it.spells.size }
     Column(modifier = Modifier.fillMaxWidth()) {
         ScreenHeader(
             "角色",
             "ROLE · 英灵 ${einherjar.size} / 主角 ${party.size} / 招式 $moveTotal+$atkTotal"
         )
-        Row(modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 2.dp)) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(start = 16.dp, end = 16.dp, bottom = 2.dp)
+        ) {
             Chip(text = "英灵 ${einherjar.size}", selected = tab == 0) { onTab(0) }
             Chip(text = "主角团 ${party.size}", selected = tab == 1) { onTab(1) }
             Chip(text = "招式 ${moveTotal + atkTotal}", selected = tab == 2) { onTab(2) }
+            Chip(text = "技能 $skillTotal", selected = tab == 3) { onTab(3) }
+            Chip(text = "魔法 $magicTotal", selected = tab == 4) { onTab(4) }
         }
         Box(modifier = Modifier.weight(1f)) {
             when (tab) {
                 0 -> EinherjarListScreen(einherjar, onSelectEin, embedded = true, state = state.ein)
                 1 -> PartyListScreen(party, onSelectParty, embedded = true)
-                else -> MoveLibraryScreen(party, einherjar, state.move)
+                2 -> MoveLibraryScreen(party, einherjar, state.move)
+                3 -> CharSkillLibrary(
+                    skills = skills ?: SkillDoc(),
+                    einherjar = einherjar,
+                    party = party,
+                    state = state.charSkill
+                )
+                else -> MagicLibrary(party = party, einherjar = einherjar, state = state.magic)
             }
         }
     }
 }
 
 /**
- * 招式总表：以前只能进角色详情才看得到招式，这里把所有人的招式摊平，
- * 加上英灵的大魔法 / 初始技能，可搜索、可按角色筛选。
+ * 招式总表：把所有人的通常技摊平，可搜索、可按角色筛选；
+ * 英灵大魔法与初始技能见「魔法」「技能」栏，这里不再重复列。
  */
 @Composable
 private fun MoveLibraryScreen(party: List<PartyMember>, einherjar: List<Einherjar>, state: MoveState) {
@@ -118,7 +137,7 @@ private fun MoveLibraryScreen(party: List<PartyMember>, einherjar: List<Einherja
                     Chip(text = "全部", selected = who == "全部") { state.who = "全部" }
                     for (m in party) {
                         val short = m.cn.split("／")[0]
-                        Chip(text = "$short ${m.moves.size + m.spells.size + m.altMoves.size}", selected = who == short) { state.who = short }
+                        Chip(text = "$short ${m.moves.size + m.altMoves.size}", selected = who == short) { state.who = short }
                     }
                 }
             }
@@ -126,8 +145,8 @@ private fun MoveLibraryScreen(party: List<PartyMember>, einherjar: List<Einherja
             // ── 主角团招式（按角色分段，每人专属 Soul Crush）──
             val chars = party.filter { who == "全部" || it.cn.startsWith(who) }
             for (m in chars) {
-                // 通常技 + 变身形态 + 菜单魔法 三张表合成一个可搜索清单
-                val all = m.moves + m.altMoves + m.spells
+                // 招式表只列通常技与变身形态；菜单魔法另在「魔法」栏汇总，避免同一页滚太久
+                val all = m.moves + m.altMoves
                 val mv = all.filter {
                     matches(it.cn) || matches(it.jp) || matches(it.en) || matches(it.eff) ||
                         matches(it.extra) || matches(it.note) || matches(it.elem) || matches(m.cn)
@@ -139,7 +158,7 @@ private fun MoveLibraryScreen(party: List<PartyMember>, einherjar: List<Einherja
                         m.cn.split("／")[0] + "　" + m.cls,
                         "SOUL CRUSH · " + m.sc + "　·　通常技 ${m.moves.size}" +
                             (if (m.altMoves.isEmpty()) "" else " ＋变身 ${m.altMoves.size}") +
-                            (if (m.spells.isEmpty()) "" else " ／魔法 ${m.spells.size}")
+                            (if (m.spells.isEmpty()) "" else " ／魔法 ${m.spells.size} 见「魔法」栏")
                     )
                     Column(modifier = Modifier.padding(horizontal = 14.dp)) {
                         for (x in mv) MoveRow(x, c)
@@ -147,44 +166,6 @@ private fun MoveLibraryScreen(party: List<PartyMember>, einherjar: List<Einherja
                 }
             }
 
-            // 英灵的大魔法与初始技能（不上场时也常被查）
-            if (who == "全部") {
-                val eins = einherjar.filter {
-                    matches(it.cn) || matches(it.en) || matches(it.gm) || matches(it.skill) || matches(it.cls)
-                }
-                if (eins.isNotEmpty()) {
-                    item(key = "ein_head") {
-                        SectionTitle("英灵 · 大魔法与初始技能", "EINHERJAR SPELLS")
-                    }
-                    items(eins, key = { "e_" + it.id }) { e ->
-                        Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 2.dp)) {
-                            Panel(accent = classColor(e.cls).copy(alpha = 0.35f)) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(
-                                        e.cn,
-                                        color = classColor(e.cls),
-                                        fontSize = 13.sp,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Pill(e.cls, classColor(e.cls))
-                                    Spacer(modifier = Modifier.weight(1f))
-                                    Text(e.skill, color = InkDim, fontSize = 11.5.sp)
-                                }
-                                if (e.gm.isNotBlank() && e.gm != "—") {
-                                    Text(
-                                        text = "大魔法 " + e.gm,
-                                        color = InkSub,
-                                        fontSize = 12.sp,
-                                        lineHeight = 17.sp,
-                                        modifier = Modifier.padding(top = 3.dp)
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
         } else {
             // ── 英灵通常技：职业 → 角色 → 招式 ──
             item {

@@ -59,7 +59,21 @@ class MoveState {
     var whoE by mutableStateOf("全部")
 }
 
+class CharSkillState {
+    var query by mutableStateOf("")
+    /** all / ein（英灵）/ party（主角团） */
+    var who by mutableStateOf("all")
+}
+
+class MagicState {
+    var query by mutableStateOf("")
+    /** 0 菜单魔法 / 1 大魔法 */
+    var mode by mutableStateOf(0)
+}
+
 class RoleState {
     val ein = EinherjarState()
     val move = MoveState()
+    val charSkill = CharSkillState()
+    val magic = MagicState()
 }

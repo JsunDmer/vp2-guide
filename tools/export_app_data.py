@@ -22,6 +22,7 @@ for i, d in enumerate(B.D, 1):
     })
 
 # ---------- 2. 主角团 ----------
+# skill＝初始技能（习得済スキル），取自 tools/raw/charactor.html 的青珠之星角色页；无则写「无初始技能」
 # ── 译名统一到 VP2 汉化版写法（见 tools/name_map.py）─────────────
 from name_map import RENAME as _NAME_RENAME, fix as _name_fix, CHAR_AKA
 
@@ -51,60 +52,70 @@ def mv(lst):
 members = [
     {"cn": "阿莉夏／希尔梅利亚", "en": "Alicia / Silmeria", "cls": "轻战士（剑）",
      "join": "第 1 章开始", "leave": "不离队",
+     "skill": "无初始技能（希尔梅利亚：再生治疗、真实之眼）",
      "sc": "Nibelung Valesti One（8 段／热量 +52，第 1～4 章）→ Two（8 段／+58，第 5 章中段起）",
      "note": "输出中等，但功能无可替代：唯一能物质化英灵、唯一会用光子的人。最终形态「真·瓦尔基里」的 Nibelung Valesti Three（9 段／+64）无论排在连锁第几位都能把热量补回 100，是本作最强决之技。",
      "quote": "探索时把敌人结晶化后交换位置，可以当二段跳用，很多宝箱只能这样拿。",
      "moves": []},          # 招式统一由 party_moves.py 装配
     {"cn": "鲁法斯", "en": "Rufus", "cls": "弓战士（弓）",
      "join": "第 1 章　港镇佐鲁迪（Lv1，短弓／皮甲／皮手套，无初始技能）", "leave": "不离队",
+     "skill": "无初始技能",
      "sc": "Blinding Blaze One（12 段／+66）→ Two（18 段／+76，第 5 章中段起）",
      "note": "公认本篇最强弓手。招式习得顺序极顺，18 段决之技＋高热量回复是无限连段的核心；唯一缺点是 Lv1 起步。",
      "quote": "半精灵，靠米德加德之戒不老不死——奥丁留着他只是为了当备用肉体。",
      "moves": []},
     {"cn": "迪兰", "en": "Dylan", "cls": "重战士（大剑）",
      "join": "第 1 章　王家地下道（物质化）", "leave": "第 5 章　与赫尔之战后",
+     "skill": "无初始技能（布拉姆斯会继承他习得的技能）",
      "sc": "Violent Rage（6 段／+28）",
      "note": "前期会被英灵重战士压过，但高等级后是伤害最高的重战士。红莲迷宫再加入时等级＝离队时等级，提前练高他就是提前拿到最强重战。",
      "quote": "生前是 150 年前迪潘的重战士，对迪潘的忠诚近乎顽固；体内寄宿不死王布拉姆斯。",
      "moves": []},
     {"cn": "雷欧娜", "en": "Leone", "cls": "轻战士（剑）",
      "join": "第 3 章　塞尔德贝鲁克山岳遗迹", "leave": "第 3 章末（奉龙殿之后）",
+     "skill": "紫炎控制（Spirit Control）",
      "sc": "Sublime Horn（16 段／+52）",
      "note": "10 招里 4 招 Lv1 就有（落日余晖／突进步／伏地斩／奇袭投掷），前期即战；但成长天花板低于塞蕾斯等英灵。真正价值在离队奖励——务必在第 3 章末前拉到 Lv40。",
      "quote": "真身是女武神赫尔，受奥丁之命跟踪希尔梅利亚找龙之宝珠。",
      "moves": []},
     {"cn": "亚琉哲", "en": "Arngrim", "cls": "重战士（大剑）",
      "join": "第 3 章　山岳遗迹 → 第 5 章末瓦尔哈拉再登场", "leave": "第 3 章末（红莲迷宫第 8 层可再加入）",
+     "skill": "根性（Guts）",
      "sc": "Final Blast（12 段／+46）",
      "note": "所有重战士中攻击成长最高，决之技也是重战士最强，适合决之技连携打法；单发倍率不如迪兰。离队前请练到 Lv40 拿 Bahamut Tear。",
      "quote": "Wild Break 对巨魔系特别有效，巨魔难打的时期几乎是解场神器。",
      "moves": []},
     {"cn": "雷扎德·瓦雷斯", "en": "Lezard Valeth", "cls": "魔术师（杖）",
      "join": "第 2 章　迪潘城脱出时", "leave": "第 5 章（与迪兰同时）",
+     "skill": "无初始技能",
      "sc": "Animate Earth（炎属性・5 段／+35）",
      "note": "魔术师里菜单魔法最全（15 条：四属性范围＋强化＋即死＋全能力削弱），本篇唯一的成体系法师；离队奖励（贤者之石碎片／何蒙库鲁斯之种）也实用，值得练到 Lv45。",
      "quote": "本作登场的雷扎德来自未来，目的自始至终只有一个——蕾娜斯。",
      "moves": []},
     {"cn": "布拉姆斯", "en": "Brahms", "cls": "特殊（不死王）",
      "join": "第 5 章　由迪兰体内现身", "leave": "剧情后离队（红莲迷宫可再加入）",
+     "skill": "强力打击、生命调整、断念、神杀＋继承迪兰已习得的技能",
      "sc": "Bloody Curse（21 段／+58）",
      "note": "全部招式以定点攻击为核心，「打上」特性极强，是唯一能把敌人稳定挑空反复追击的角色；出招普遍偏慢，按键不要连打。",
      "quote": "血雨是特殊攻击（暗属性魔法），伤害只吃 MAG 与等级——给他堆 MAG 比堆 ATK 更划算。",
      "moves": []},
     {"cn": "赫尔（阿莉）", "en": "Hrist", "cls": "枪兵（长枪）",
      "join": "第 6 章　雷扎德之塔（临时）", "leave": "打倒雷扎德后（红莲迷宫第 7 层可再加入）",
+     "skill": "热度上升、快愈＋继承雷欧娜已习得的技能",
      "sc": "Nibelung Valesti Two（8 段／+58）",
      "note": "唯一的枪兵，武器很长但只有枪尖有判定，敌人贴太近会打空。全角色 AGL 最高，闪避最优秀。",
      "quote": "浮空与吹飞招式多，所以「原力吸引」是必备的补救手段。",
      "moves": []},
     {"cn": "芙蕾", "en": "Freya", "cls": "特殊（战斗女神）",
      "join": "红莲迷宫（击破后加入）", "leave": "—",
+     "skill": "英雄主义、真实之眼、巨人杀手",
      "sc": "Ether Strike（20 段／+46）",
      "note": "强不在单招伤害，而在「莫比乌斯滑行」几乎能接上任何招式的连协性，被公认为连击最强角色。",
      "quote": "「天罚」AP 42、16 段＝合计 160 点热量，是全游戏最贵的普通招式（他站作 14 段／140）。",
      "moves": []},
     {"cn": "蕾娜丝", "en": "Lenneth", "cls": "轻战士（剑）",
      "join": "红莲迷宫（击败奥丁后三女神分别加入）", "leave": "—",
+     "skill": "英雄主义、HP 储备 1000",
      "sc": "Nibelung Valesti Two（8 段／+58）",
      "note": "三女神中判定最优秀、出招最快，连段几乎无难点，还自带全部辅助魔法，实用性最高。",
      "quote": "「疾风猛禽」是她的最强招式，判定极高，几乎必定命中。",
@@ -278,6 +289,60 @@ for _m in members:
                      if r["char"] == _short or _m["cn"].startswith(r["char"])]
 
 _em_kinds, _em_pairs = EM.totals()
+
+# ── 角色初始技能 → 技能表对齐（技能 Tab 用 skillRefs 指向 skills.json 的 jp）──
+from skill_data import SKILLS as _SKILL_DEFS
+_SK_CN2JP = {cn: jp for (_t, jp, cn, *_rest) in _SKILL_DEFS}
+_SK_EN2JP = {
+    "Break Up": "ブレイクアップ", "Free Item": "フリーアイテム",
+    "Reflex Movement": "リフレックスムーブメント", "Heat Up": "ヒートアップ",
+    "Spirit Control": "スピリットコントロール", "Iron Fist": "アイアンフィスト",
+    "Body Passage": "ボディパッセージ", "Adversity": "アドヴァーシティ",
+    "Overload": "オーバーロード", "Plant Killer": "プラントスレイヤー",
+    "Lost Emotion": "ロストエモーション", "Protect Magic": "プロテクトマジック",
+    "Vital Adjustment": "バイタルアジャストメント", "Demon Slayer": "デーモンスレイヤー",
+    "Solitary Struggle": "ソリタリィストラグル", "Feint": "フェイント",
+    "Magic Slayer": "マジックスレイヤー", "Mighty Blow": "マイトブロウ",
+    "Regeneration Heal": "リジェネーションヒール", "Giant Killer": "ジャイアントキラー",
+    "Heroism": "ヒロイズム", "Cure Condition": "キュアコンディション",
+    "Mind Burst": "マインドバースト", "Resist Magic": "レジストマジック",
+    "God Slayer": "ゴッドスレイヤー", "Observation": "オブサベイション",
+    "Ghostbuster": "ゴーストバスター", "Guard Motion": "ガードモーション",
+    "Hard Body": "ハードボディ", "Missile Protection": "ミサイルプロテクション",
+    "True Seeing": "トゥルーシーイング", "Beast Slayer": "ビーストスレイヤー",
+    "Magic Control": "マジックコントロール", "Insect Slayer": "インセクトスレイヤー",
+    "Double Edge": "ダブルエッジ", "Toughness": "タフネス",
+    "First Aid": "ファーストエイド", "Dragon Slayer": "ドラゴンスレイヤー",
+    "Guts": "ガッツ", "Unholy Slayer": "アンホーリィスレイヤー",
+    "Scale Slasher": "スケイルスラッシャー",
+}
+
+
+def _skill_refs(text):
+    """把「紫炎控制（Spirit Control）」这类初始技能描述拆成 skills.json 的 jp 列表"""
+    import re as _re
+    if not text or text.startswith("无初始技能"):
+        return []
+    refs = []
+    for part in _re.split(r"[、＋+]", text):
+        part = part.strip()
+        if not part or part.startswith("继承"):
+            continue
+        m = _re.search(r"[（(]([A-Za-z][A-Za-z ]*)[）)]", part)
+        jp = _SK_EN2JP.get(m.group(1).strip()) if m else None
+        base = _re.sub(r"[（(].*", "", part).strip()
+        if not jp:
+            jp = _SK_CN2JP.get(base)
+        if jp:
+            refs.append(jp)
+    return refs
+
+
+for _e in einherjar:
+    _e["skillRefs"] = _skill_refs(_e.get("skill", ""))
+for _m in members:
+    _m["skillRefs"] = _skill_refs(_m.get("skill", ""))
+
 dump("einherjar.json", einherjar)
 dump("party.json", party)
 dump("guide.json", guide)

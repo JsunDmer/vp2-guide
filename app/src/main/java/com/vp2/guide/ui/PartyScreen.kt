@@ -126,6 +126,7 @@ fun PartyDetailScreen(m: PartyMember, onBack: () -> Unit) {
             Panel(accent = c.copy(alpha = 0.35f)) {
                 InfoRow("加入", m.join, 66)
                 InfoRow("离队", m.leave, 66)
+                InfoRow("初始技能", m.skill, 66)
                 InfoRow("决之技", m.sc, 66)
             }
             Text(m.note, color = InkSub, fontSize = 12.5.sp, lineHeight = 19.sp,

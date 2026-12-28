@@ -183,6 +183,7 @@ private fun AppRoot() {
                     onTab = { roleTab = it },
                     einherjar = einherjar,
                     party = party,
+                    skills = skillDoc,
                     onSelectEin = { einDetail = it },
                     onSelectParty = { partyDetail = it },
                     state = roleState
@@ -194,6 +195,8 @@ private fun AppRoot() {
                     tab = gearTab,
                     onTab = { gearTab = it },
                     onItem = { openItem(it.cn) },
+                    enemies = enemyDoc.enemies,
+                    onEnemy = { openEnemy(it) },
                     equipState = equipState,
                     skillState = skillState,
                     stoneState = stoneState

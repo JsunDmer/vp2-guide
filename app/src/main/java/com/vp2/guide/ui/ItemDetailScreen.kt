@@ -17,6 +17,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -39,10 +40,13 @@ fun ItemDetailScreen(
         "装备" -> runeColor(entry.rune)
         else -> Gold
     }
-    // 反查：哪些敌人会掉它（LA 或普通掉落里提到了这个名字）
+    // 反查：哪些敌人会掉它（LA 或普通掉落里提到了这个名字）；已在「掉落怪物」（入手途径文本）里的不重复列
+    val getEnemyCns = remember(entry.get, enemies) { EnemyMatcher.dropsFromGet(entry.get, enemies).map { it.nameCn }.toSet() }
     val droppedBy = enemies.filter { e ->
-        ItemLinker.mentioned(e.laCn, items).contains(entry.cn) ||
-            ItemLinker.mentioned(e.dropCn, items).contains(entry.cn)
+        e.nameCn !in getEnemyCns && (
+            ItemLinker.mentioned(e.laCn, items).contains(entry.cn) ||
+                ItemLinker.mentioned(e.dropCn, items).contains(entry.cn)
+        )
     }
 
     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -87,7 +91,11 @@ fun ItemDetailScreen(
             }
             if (entry.get.isNotEmpty()) {
                 SectionTitle("入手途径", "HOW TO GET")
-                Text(entry.get, color = InkSub, fontSize = 12.5.sp, lineHeight = 19.sp)
+                // 「落：怪物（迷宫）」里的怪物名可点，跳到敌人详情；对不上敌人图鉴的保持纯文本
+                LinkedGetText(
+                    text = entry.get, enemies = enemies, color = InkSub,
+                    fontSize = 12.5.sp, lineHeight = 19.sp, onEnemy = onEnemy
+                )
             }
             if (entry.kind != "装备" && !hasEff && entry.get.isEmpty()) {
                 SectionTitle("说明", "NOTE")
@@ -95,6 +103,34 @@ fun ItemDetailScreen(
                     "消耗品 / 素材：没有单独的装备面板数据，用途以名称和掉落来源为准。",
                     color = InkDim, fontSize = 12.sp, lineHeight = 18.sp
                 )
+            }
+
+            // 入手途径文本里提到的怪物（如 落：狂战士（昏暗妄执之馆））——即使敌人图鉴的掉落列没写全也能点
+            val getEnemies = remember(entry.get, enemies) { EnemyMatcher.dropsFromGet(entry.get, enemies) }
+            if (getEnemies.isNotEmpty()) {
+                SectionTitle("掉落怪物 · ${getEnemies.size}", "DROPPED FROM")
+                getEnemies.forEach { e ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onEnemy(e) }
+                            .padding(vertical = 5.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            e.nameCn,
+                            color = if (e.la.isNotBlank()) Gold else InkMain,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Text(
+                            e.dungeons.joinToString("／"),
+                            color = InkFaint,
+                            fontSize = 11.5.sp
+                        )
+                    }
+                }
             }
 
             if (droppedBy.isNotEmpty()) {
