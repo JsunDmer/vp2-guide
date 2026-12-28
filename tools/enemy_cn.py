@@ -146,6 +146,10 @@ ENEMY_CN = {
     "マンイーター": "巨大步行花",
     "アーマービートル": "装甲甲虫",
     "マイカリティストーカー": "四手巨人",
+    # 入手途径里出现、但敌人图鉴/掉落表没收录的写法
+    "マスカリティストーカー": "四手巨人",
+    "エヴォルブ": "进化体",
+    "コボルトキング": "皮皮熊王",
     "イーガネスチェイサー": "穷追者",
     "クラーケン": "克拉肯",
     "ハイランダー": "高地人",
@@ -526,6 +530,49 @@ def _split_keep(seps, s):
             buf += ch
     parts.append(buf)
     return parts
+
+
+def _split_keep_top(seps, s):
+    """按顶层分隔符切分并保留分隔符本身（括号内的不切）。"""
+    parts, buf, depth = [], "", 0
+    for ch in s:
+        if ch in "(（":
+            depth += 1
+        elif ch in ")）" and depth > 0:
+            depth -= 1
+        if depth == 0 and ch in seps:
+            parts.append(buf); parts.append(ch); buf = ""
+        else:
+            buf += ch
+    parts.append(buf)
+    return parts
+
+
+def get_cn(get):
+    """把入手途径里「落：」段的日文怪物名换成中文（同 ENEMY_CN 的译名口径）。
+
+    只翻怪物名，括号里的地点/部位、以及「店：/宝：/得：」里的素材名保持原文；
+    查不到的日文名原样保留，不编造。
+    """
+    if not get:
+        return get
+    out = []
+    for seg in _split_keep_top("／/", get):
+        if seg in ("／", "/") or not seg.startswith("落："):
+            out.append(seg)
+            continue
+        body = seg[2:]
+        inner = []
+        for tok in _split_keep_top("／/", body):
+            if tok in ("／", "/") or not tok.strip():
+                inner.append(tok)
+                continue
+            m = re.match(r"^(.*?)(（.*）)$", tok)
+            name, suffix = (m.group(1), m.group(2)) if m else (tok, "")
+            cn = enemy_cn(name.strip())
+            inner.append((cn or name) + suffix)
+        out.append("落：" + "".join(inner))
+    return "".join(out)
 
 
 def drop_cn(s):

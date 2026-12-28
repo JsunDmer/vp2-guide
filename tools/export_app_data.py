@@ -4,6 +4,7 @@ import json, os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build as B   # 导入即会重新生成 HTML/CSV（幂等）
+import enemy_cn as _ecn_get   # 入手途径里的日文怪物名 → 中文（武器导出时要用，提前导入）
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.normpath(os.path.join(HERE, "..", "app", "src", "main", "assets", "data"))
@@ -368,6 +369,8 @@ _FW = _ffw.load()
 items = []
 for cat, jp, cn, stats, eff, get in WEAPONS:
     _cnt, _sc = _FW.get(jp, ("", ""))
+    # 入手途径「落：日文怪物名」翻成中文（与敌人图鉴同一套译名），方便直接看懂、也方便点进敌人详情
+    get = _ecn_get.get_cn(get)
     items.append({"cat": cat, "jp": jp, "cn": cn, "rune": WEAPON_RUNE[cat],
                   "shape": _ishape.shape_of(cat, jp, cn),
                   "stats": stats, "eff": eff, "get": get,
