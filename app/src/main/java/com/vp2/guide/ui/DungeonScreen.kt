@@ -353,7 +353,6 @@ fun DungeonDetailScreen(
                     lineHeight = 18.sp,
                     modifier = Modifier.padding(bottom = 4.dp)
                 )
-                EnemyHeader()
                 for (e in d.enemies) EnemyRow(e, accent, items, enemies, onEnemy, onItem)
             }
 
@@ -555,54 +554,61 @@ private fun EnemyRow(
     onEnemy: (Enemy) -> Unit,
     onItem: (ItemEntry) -> Unit
 ) {
-    val target = enemies[e.nameCn]
-    Column(modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .clickable(enabled = target != null) { target?.let(onEnemy) }
-            ) {
+    val target = enemies[e.name]
+    // 每只敌人一张独立卡片：名字、属性、LA 与普通掉落分区，不再混成同宽的小字表格。
+    ListCard(accent = if (e.la.isNotBlank()) Gold.copy(alpha = 0.4f) else Color.Transparent) {
+        Row(
+            modifier = Modifier.fillMaxWidth().clickable(enabled = target != null) { target?.let(onEnemy) },
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    // 预检保证每只敌人都有中文名；万一缺失就留空，不回退显示日文
                     text = e.nameCn,
-                    color = if (e.la.isNotBlank()) Gold else InkSub,
-                    fontSize = 12.sp,
+                    color = if (e.la.isNotBlank()) Gold else InkMain,
+                    style = MaterialTheme.typography.titleMedium,
                     textDecoration = if (target != null) TextDecoration.Underline else null
                 )
+                Text(
+                    text = "HP ${e.hp}  ·  弱点 ${if (e.weak == "-") "无" else e.weak}",
+                    color = if (e.weak == "-") InkDim else accent,
+                    fontSize = 13.sp,
+                    lineHeight = 19.sp,
+                    modifier = Modifier.padding(top = 2.dp)
+                )
             }
-            Text(e.hp, color = InkDim, fontSize = 12.sp, modifier = Modifier.width(54.dp))
+            if (target != null) DetailArrow()
+        }
+        if (e.exp.isNotBlank() || e.oth.isNotBlank()) {
             Text(
-                text = e.weak,
-                color = if (e.weak == "-") InkFaint else accent,
+                text = listOfNotNull(
+                    e.exp.takeIf { it.isNotBlank() }?.let { "EXP $it" },
+                    e.oth.takeIf { it.isNotBlank() }?.let { "OTH ${othNum(it)}" }
+                ).joinToString("  ·  "),
+                color = InkDim,
                 fontSize = 12.sp,
-                modifier = Modifier.width(58.dp)
+                lineHeight = 18.sp,
+                modifier = Modifier.padding(top = 2.dp)
             )
         }
         if (e.la.isNotBlank()) {
-            Row(modifier = Modifier.padding(top = 1.dp)) {
-                Text("LA ", color = Gold.copy(alpha = 0.9f), fontSize = 12.sp, lineHeight = 18.sp)
+            Row(modifier = Modifier.padding(top = 8.dp)) {
+                Text("LA", color = Gold, fontSize = 13.sp, lineHeight = 21.sp, modifier = Modifier.width(40.dp))
                 LinkedItemText(
-                    text = e.laCn, items = items, color = Gold.copy(alpha = 0.9f),
-                    fontSize = 12.sp, lineHeight = 18.sp, onItem = onItem
+                    text = e.laCn, items = items, color = Gold,
+                    fontSize = 14.sp, lineHeight = 21.sp, onItem = onItem,
+                    modifier = Modifier.weight(1f)
                 )
             }
         }
         if (e.drop.isNotBlank()) {
-            Row {
-                Text("掉落 ", color = InkFaint, fontSize = 12.sp, lineHeight = 18.sp)
+            Row(modifier = Modifier.padding(top = 4.dp)) {
+                Text("掉落", color = InkDim, fontSize = 13.sp, lineHeight = 21.sp, modifier = Modifier.width(40.dp))
                 LinkedItemText(
-                    text = e.dropCn, items = items, color = InkFaint,
-                    fontSize = 12.sp, lineHeight = 18.sp, onItem = onItem
+                    text = e.dropCn, items = items, color = InkSub,
+                    fontSize = 14.sp, lineHeight = 21.sp, onItem = onItem,
+                    modifier = Modifier.weight(1f)
                 )
             }
-        }
-        if (e.exp.isNotBlank() || e.oth.isNotBlank()) {
-            Text(
-                text = "EXP " + e.exp + "　OTH " + othNum(e.oth),
-                color = InkDim,
-                fontSize = 12.sp
-            )
         }
     }
 }
