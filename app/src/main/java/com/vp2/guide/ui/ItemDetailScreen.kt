@@ -72,6 +72,13 @@ fun ItemDetailScreen(
                         Pill(shapeLabel(entry.shape), tint)
                         Spacer(Modifier.width(6.dp))
                         Pill(if (entry.kind == "装备") catName(entry.cat) else entry.cat, InkDim)
+                        if (entry.soulCrush.isNotEmpty()) {
+                            Spacer(Modifier.width(6.dp))
+                            Pill(
+                                "决之技 ${entry.soulCrush}",
+                                if (entry.soulCrush == "可") Gold else InkFaint
+                            )
+                        }
                         if (entry.kind == "装备" && entry.rune.isNotEmpty()) {
                             Spacer(Modifier.width(6.dp))
                             RuneRow(runes = entry.rune, accent = runeColor(entry.rune))

@@ -459,6 +459,32 @@ if _rune_missing:
 if _rune_missing_asset:
     err(f"[符文] 缺少图标资源：{'、'.join(sorted(set(_rune_missing_asset))[:8])}")
 
+# 武器「决之技 可/不可」：每把武器都能对上 ffsky 快照，且「可」的武器攻击回数/段数与 stats 一致
+if isinstance(docs.get("equipment.json"), dict):
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    try:
+        import ffsky_weapons as _ffw
+        _fw = _ffw.load()
+    except Exception as _ex:
+        _fw = None
+        err(f"[武器] tools/ffsky_weapons.py 无法导入：{_ex}")
+    _wcats = {"sword", "great", "bow", "staff", "spear", "knuckle", "ether"}
+    if _fw is not None:
+        _miss_sc = []
+        for _wi in docs["equipment.json"].get("items", []):
+            if _wi.get("cat") in _wcats and not _wi.get("soulCrush"):
+                _miss_sc.append(_wi.get("cn"))
+        if _miss_sc:
+            err(f"[武器] {len(_miss_sc)} 把武器缺 决之技 可/不可 标记：{'、'.join(_miss_sc[:8])}")
+        _bad_cnt = []
+        for _wi in docs["equipment.json"].get("items", []):
+            if _wi.get("cat") in _wcats and _wi.get("attacks"):
+                _m = re.search(r'(\d+)\s*段', _wi.get("stats", ""))
+                if _m and _m.group(1) != _wi["attacks"]:
+                    _bad_cnt.append(_wi.get("cn"))
+        if _bad_cnt:
+            err(f"[武器] {len(_bad_cnt)} 把武器的攻击回数与 stats 段数不一致：{'、'.join(_bad_cnt[:6])}")
+
 # 物品索引：装备 + 消耗品/素材，掉落和宝箱里的物品名都要能在这里查到（界面点击跳转用）
 if isinstance(docs.get("items.json"), dict):
     _idx = docs["items.json"].get("items", [])

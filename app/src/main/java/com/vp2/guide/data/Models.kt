@@ -236,7 +236,11 @@ data class EquipItem(
     val shape: String = "",
     val stats: String = "",
     val eff: String = "",
-    val get: String = ""
+    val get: String = "",
+    /** 是否可放决之技：可 / 不可 / 空（非武器） */
+    val soulCrush: String = "",
+    /** 攻击回数（武器） */
+    val attacks: String = ""
 ) {
     companion object {
         fun from(o: JSONObject): EquipItem = EquipItem(
@@ -247,7 +251,9 @@ data class EquipItem(
             shape = o.optString("shape"),
             stats = o.optString("stats"),
             eff = o.optString("eff"),
-            get = o.optString("get")
+            get = o.optString("get"),
+            soulCrush = o.optString("soulCrush"),
+            attacks = o.optString("attacks")
         )
     }
 }
@@ -578,7 +584,11 @@ data class ItemEntry(
     val rune: String = "",
     val stats: String = "",
     val eff: String = "",
-    val get: String = ""
+    val get: String = "",
+    /** 武器是否可放决之技：可 / 不可 / 空 */
+    val soulCrush: String = "",
+    /** 攻击回数（武器） */
+    val attacks: String = ""
 ) {
     companion object {
         fun from(o: JSONObject): ItemEntry = ItemEntry(
@@ -590,7 +600,9 @@ data class ItemEntry(
             rune = o.optString("rune"),
             stats = o.optString("stats"),
             eff = o.optString("eff"),
-            get = o.optString("get")
+            get = o.optString("get"),
+            soulCrush = o.optString("soulCrush"),
+            attacks = o.optString("attacks")
         )
     }
 }

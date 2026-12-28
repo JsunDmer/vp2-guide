@@ -16,6 +16,8 @@ class EquipState {
     var shape by mutableStateOf("all")
     /** 饰品形态这组次级筛选默认折叠，点「形态筛选」才展开，省出列表高度 */
     var more by mutableStateOf(false)
+    /** 只看可放决之技的武器 */
+    var scOnly by mutableStateOf(false)
 }
 
 class SkillState {

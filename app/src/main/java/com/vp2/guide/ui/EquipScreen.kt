@@ -55,10 +55,12 @@ fun EquipScreen(
     val query = state.query
     val cat = state.cat
     val shape = state.shape
+    val scOnly = state.scOnly
 
     val shown = doc.items.filter { e ->
         (cat == "all" || e.cat == cat) &&
-            (shape == "all" || e.shape == shape) && (
+            (shape == "all" || e.shape == shape) &&
+            (!scOnly || e.soulCrush == "可") && (
             query.isBlank() ||
                 e.cn.contains(query) ||
                 e.jp.contains(query) ||
@@ -105,6 +107,10 @@ fun EquipScreen(
                     state.cat = c.key; state.shape = "all"
                 }
             }
+            Chip(
+                text = if (scOnly) "只看决之技可 ✓" else "只看决之技可",
+                selected = scOnly
+            ) { state.scOnly = !scOnly }
         }
 
         // 次级筛选（饰品形态）默认折叠成一行入口，点开才展开 26 个形态 Chip，给列表让出高度
@@ -210,6 +216,21 @@ private fun EquipCard(e: EquipItem, enemies: List<Enemy>, onEnemy: (Enemy) -> Un
                             )
                             if (e.jp.isNotEmpty()) {
                                 Text("  ${e.jp}", color = InkFaint, fontSize = 11.sp)
+                            }
+                        }
+                        if (e.soulCrush.isNotEmpty()) {
+                            Row(
+                                modifier = Modifier.padding(top = 3.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Pill(
+                                    "决之技 ${e.soulCrush}",
+                                    if (e.soulCrush == "可") Gold else InkFaint
+                                )
+                                if (e.attacks.isNotEmpty()) {
+                                    Spacer(Modifier.width(5.dp))
+                                    Pill("攻击 ${e.attacks} 回", InkDim)
+                                }
                             }
                         }
                     }

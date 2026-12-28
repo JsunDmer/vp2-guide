@@ -94,7 +94,9 @@
    "shape": "sword",
    "stats": "ATK 6・2 段・500 OTH",
    "eff": "—",
-   "get": "店：港镇佐鲁迪"
+   "get": "店：港镇佐鲁迪",
+   "soulCrush": "不可",
+   "attacks": "2"
   },
   {
    "cat": "sword",
@@ -104,7 +106,9 @@
    "shape": "sword",
    "stats": "ATK 8・3 段・宝箱",
    "eff": "决之技槽增加量 1.5 倍",
-   "get": "宝：迪邦城"
+   "get": "宝：迪邦城",
+   "soulCrush": "可",
+   "attacks": "3"
   },
   {
    "cat": "sword",
@@ -114,7 +118,9 @@
    "shape": "sword",
    "stats": "ATK 10・3 段・3500 OTH",
    "eff": "—",
-   "get": "店：港镇佐鲁迪／宝：王家地下道"
+   "get": "店：港镇佐鲁迪／宝：王家地下道",
+   "soulCrush": "不可",
+   "attacks": "3"
   },
   {
    "cat": "sword",
@@ -124,7 +130,9 @@
    "shape": "sword",
    "stats": "ATK 12・2 段・2200 OTH・HIT+5",
    "eff": "—",
-   "get": "店：迪邦城下町／◇莉奥妮初期"
+   "get": "店：迪邦城下町／◇莉奥妮初期",
+   "soulCrush": "不可",
+   "attacks": "2"
   },
   {
    "cat": "sword",
@@ -134,7 +142,9 @@
    "shape": "sword",
    "stats": "ATK 15・2 段",
    "eff": "—",
-   "get": "落：蜥蜴人（奥杜拉水神殿）"
+   "get": "落：蜥蜴人（奥杜拉水神殿）",
+   "soulCrush": "不可",
+   "attacks": "2"
   },
   {
    "cat": "sword",
@@ -144,7 +154,9 @@
    "shape": "sword",
    "stats": "ATK 16・2 段・圣・RST+5",
    "eff": "幽灵杀手（可打无形之敌）",
-   "get": "落：クラスティゴーレム／◇鲁因初期"
+   "get": "落：クラスティゴーレム／◇鲁因初期",
+   "soulCrush": "不可",
+   "attacks": "2"
   },
   {
    "cat": "sword",
@@ -154,7 +166,9 @@
    "shape": "sword",
    "stats": "ATK 18・3 段・200 OTH",
    "eff": "—",
-   "get": "宝：塞尔德贝鲁克山岳遗迹／得：行商人"
+   "get": "宝：塞尔德贝鲁克山岳遗迹／得：行商人",
+   "soulCrush": "不可",
+   "attacks": "3"
   },
   {
    "cat": "sword",
@@ -164,7 +178,9 @@
    "shape": "sword",
    "stats": "ATK 25・1 段・圣・HIT+5",
    "eff": "战乙女（阿莉）可装",
-   "get": "EV：迪邦城地下脱出时拾取"
+   "get": "EV：迪邦城地下脱出时拾取",
+   "soulCrush": "可",
+   "attacks": "1"
   },
   {
    "cat": "sword",
@@ -174,7 +190,9 @@
    "shape": "sword",
    "stats": "ATK 25・3 段・7000 OTH・HIT+10 AVD+10",
    "eff": "—",
-   "get": "店：维尔诺亚"
+   "get": "店：维尔诺亚",
+   "soulCrush": "可",
+   "attacks": "3"
   },
   {
    "cat": "sword",
@@ -184,7 +202,9 @@
    "shape": "sword",
    "stats": "ATK 30・3 段・7500 OTH",
    "eff": "兽类杀手",
-   "get": "得：维尔诺亚（长剑+兽皮×3+铁矿石×3）"
+   "get": "得：维尔诺亚（长剑+兽皮×3+铁矿石×3）",
+   "soulCrush": "可",
+   "attacks": "3"
   },
   {
    "cat": "sword",
@@ -194,7 +214,9 @@
    "shape": "sword",
    "stats": "ATK 30・3 段",
    "eff": "—",
-   "get": "宝：斯鲁斯火山洞窟／◇克蕾森特初期"
+   "get": "宝：斯鲁斯火山洞窟／◇克蕾森特初期",
+   "soulCrush": "不可",
+   "attacks": "3"
   },
   {
    "cat": "sword",
@@ -204,7 +226,9 @@
    "shape": "sword",
    "stats": "ATK 32・2 段・15000 OTH・冰・MAG+15",
    "eff": "—",
-   "get": "店：行商人"
+   "get": "店：行商人",
+   "soulCrush": "不可",
+   "attacks": "2"
   },
   {
    "cat": "sword",
@@ -214,7 +238,9 @@
    "shape": "sword",
    "stats": "ATK 38・3 段・20000 OTH",
    "eff": "—",
-   "get": "店：克莱尔蒙费朗"
+   "get": "店：克莱尔蒙费朗",
+   "soulCrush": "不可",
+   "attacks": "3"
   },
   {
    "cat": "sword",
@@ -224,7 +250,9 @@
    "shape": "sword",
    "stats": "ATK 40・2 段・30000 OTH・雷・RST+5",
    "eff": "—",
-   "get": "店：克莱尔蒙费朗"
+   "get": "店：克莱尔蒙费朗",
+   "soulCrush": "可",
+   "attacks": "2"
   },
   {
    "cat": "sword",
@@ -234,7 +262,9 @@
    "shape": "sword",
    "stats": "ATK 52・3 段・40000 OTH・冰・HIT+10",
    "eff": "—",
-   "get": "店：克莱尔蒙费朗"
+   "get": "店：克莱尔蒙费朗",
+   "soulCrush": "不可",
+   "attacks": "3"
   },
   {
    "cat": "sword",
@@ -244,7 +274,9 @@
    "shape": "sword",
    "stats": "ATK 55・2 段",
    "eff": "鳞甲杀手",
-   "get": "落：狂战士（昏暗妄执之馆）"
+   "get": "落：狂战士（昏暗妄执之馆）",
+   "soulCrush": "不可",
+   "attacks": "2"
   },
   {
    "cat": "sword",
@@ -254,7 +286,9 @@
    "shape": "sword",
    "stats": "ATK 58・2 段",
    "eff": "虫类杀手",
-   "get": "宝：斯鲁斯火山洞窟／落：ランドクラーケン"
+   "get": "宝：斯鲁斯火山洞窟／落：ランドクラーケン",
+   "soulCrush": "不可",
+   "attacks": "2"
   },
   {
    "cat": "sword",
@@ -264,7 +298,9 @@
    "shape": "sword",
    "stats": "ATK 65・3 段・炎・MAG+50",
    "eff": "—",
-   "get": "宝：奉龙殿"
+   "get": "宝：奉龙殿",
+   "soulCrush": "可",
+   "attacks": "3"
   },
   {
    "cat": "sword",
@@ -274,7 +310,9 @@
    "shape": "sword",
    "stats": "ATK 90・2 段・RST+20",
    "eff": "魔术师杀手",
-   "get": "得：克莱尔蒙费朗（弯月刀+漆黑结晶×4+贯通刻印）"
+   "get": "得：克莱尔蒙费朗（弯月刀+漆黑结晶×4+贯通刻印）",
+   "soulCrush": "不可",
+   "attacks": "2"
   },
   {
    "cat": "sword",
@@ -284,7 +322,9 @@
    "shape": "sword",
    "stats": "ATK 95・3 段・圣・MAG+30",
    "eff": "—",
-   "get": "店：行商人"
+   "get": "店：行商人",
+   "soulCrush": "可",
+   "attacks": "3"
   },
   {
    "cat": "sword",
@@ -294,7 +334,9 @@
    "shape": "sword",
    "stats": "ATK 110・2 段・65000 OTH",
    "eff": "植物杀手",
-   "get": "店：港镇佐鲁迪"
+   "get": "店：港镇佐鲁迪",
+   "soulCrush": "不可",
+   "attacks": "2"
   },
   {
    "cat": "sword",
@@ -304,7 +346,9 @@
    "shape": "sword",
    "stats": "ATK 130・2 段・MAG+20",
    "eff": "攻击命中 2 次（等同双重刃）",
-   "get": "得：港镇佐鲁迪／EV：给卡尔斯塔德少年 100～290 OTH"
+   "get": "得：港镇佐鲁迪／EV：给卡尔斯塔德少年 100～290 OTH",
+   "soulCrush": "不可",
+   "attacks": "2"
   },
   {
    "cat": "sword",
@@ -314,7 +358,9 @@
    "shape": "sword",
    "stats": "ATK 150・3 段・圣・MAG+20",
    "eff": "一定概率附加麻痹",
-   "get": "宝：世界树"
+   "get": "宝：世界树",
+   "soulCrush": "可",
+   "attacks": "3"
   },
   {
    "cat": "sword",
@@ -324,7 +370,9 @@
    "shape": "sword",
    "stats": "ATK 170・2 段",
    "eff": "对女性敌人伤害极高",
-   "get": "宝：精灵之森／得：克莱尔蒙费朗"
+   "get": "宝：精灵之森／得：克莱尔蒙费朗",
+   "soulCrush": "不可",
+   "attacks": "2"
   },
   {
    "cat": "sword",
@@ -334,7 +382,9 @@
    "shape": "sword",
    "stats": "ATK 210・3 段・HIT+30",
    "eff": "决之技伤害 +30%",
-   "get": "EV：第 3 章莉奥妮 Lv35 以上离队"
+   "get": "EV：第 3 章莉奥妮 Lv35 以上离队",
+   "soulCrush": "可",
+   "attacks": "3"
   },
   {
    "cat": "sword",
@@ -344,7 +394,9 @@
    "shape": "sword",
    "stats": "ATK 220・1 段",
    "eff": "必定暴击",
-   "get": "落：红龙（瓦尔哈拉宫殿）"
+   "get": "落：红龙（瓦尔哈拉宫殿）",
+   "soulCrush": "不可",
+   "attacks": "1"
   },
   {
    "cat": "sword",
@@ -354,7 +406,9 @@
    "shape": "sword",
    "stats": "ATK 240・3 段・暗",
    "eff": "—",
-   "get": "宝：瓦尔哈拉宫殿"
+   "get": "宝：瓦尔哈拉宫殿",
+   "soulCrush": "可",
+   "attacks": "3"
   },
   {
    "cat": "sword",
@@ -364,7 +418,9 @@
    "shape": "sword",
    "stats": "ATK 275・3 段・RDM-20 RST-20",
    "eff": "一定概率将伤害转为 HP",
-   "get": "落：吸血鬼领主（雷扎德·瓦雷斯之塔）"
+   "get": "落：吸血鬼领主（雷扎德·瓦雷斯之塔）",
+   "soulCrush": "不可",
+   "attacks": "3"
   },
   {
    "cat": "sword",
@@ -374,7 +430,9 @@
    "shape": "sword",
    "stats": "ATK 280・2 段・圣・RST+10",
    "eff": "—",
-   "get": "得：维尔诺亚（700000 OTH）"
+   "get": "得：维尔诺亚（700000 OTH）",
+   "soulCrush": "可",
+   "attacks": "2"
   },
   {
    "cat": "sword",
@@ -384,7 +442,9 @@
    "shape": "sword",
    "stats": "ATK 350・3 段",
    "eff": "—",
-   "get": "◇蕾娜丝初期装备"
+   "get": "◇蕾娜丝初期装备",
+   "soulCrush": "可",
+   "attacks": "3"
   },
   {
    "cat": "sword",
@@ -394,7 +454,9 @@
    "shape": "sword",
    "stats": "ATK 380・2 段",
    "eff": "混乱 +100%，10% 概率附加混乱",
-   "get": "落：メイルシュトローム（雷扎德·瓦雷斯之塔）"
+   "get": "落：メイルシュトローム（雷扎德·瓦雷斯之塔）",
+   "soulCrush": "不可",
+   "attacks": "2"
   },
   {
    "cat": "sword",
@@ -404,7 +466,9 @@
    "shape": "sword",
    "stats": "ATK 450・3 段・圣",
    "eff": "战乙女专用",
-   "get": "◇战乙女初期装备"
+   "get": "◇战乙女初期装备",
+   "soulCrush": "可",
+   "attacks": "3"
   },
   {
    "cat": "sword",
@@ -414,7 +478,9 @@
    "shape": "sword",
    "stats": "ATK 500・3 段・HIT+50",
    "eff": "ATK +5%",
-   "get": "EV：第 3 章莉奥妮 Lv40 以上离队"
+   "get": "EV：第 3 章莉奥妮 Lv40 以上离队",
+   "soulCrush": "可",
+   "attacks": "3"
   },
   {
    "cat": "sword",
@@ -424,7 +490,9 @@
    "shape": "sword",
    "stats": "ATK 500・3 段・炎・MAG+1000",
    "eff": "HP 越少全能力越强",
-   "get": "宝：炽天使之门第五层"
+   "get": "宝：炽天使之门第五层",
+   "soulCrush": "可",
+   "attacks": "3"
   },
   {
    "cat": "sword",
@@ -434,7 +502,9 @@
    "shape": "sword",
    "stats": "ATK 750・2 段・圣",
    "eff": "—",
-   "get": "宝：炽天使之门第二层"
+   "get": "宝：炽天使之门第二层",
+   "soulCrush": "可",
+   "attacks": "2"
   },
   {
    "cat": "sword",
@@ -444,7 +514,9 @@
    "shape": "sword",
    "stats": "ATK 10000・2 段・MAG+10000",
    "eff": "伤害浮动极大（对神族更甚）",
-   "get": "宝：炽天使之门 10 周目后"
+   "get": "宝：炽天使之门 10 周目后",
+   "soulCrush": "可",
+   "attacks": "2"
   },
   {
    "cat": "great",
@@ -454,7 +526,9 @@
    "shape": "great",
    "stats": "ATK 8・2 段・1000 OTH",
    "eff": "—",
-   "get": "店：港镇佐鲁迪"
+   "get": "店：港镇佐鲁迪",
+   "soulCrush": "不可",
+   "attacks": "2"
   },
   {
    "cat": "great",
@@ -464,7 +538,9 @@
    "shape": "great",
    "stats": "ATK 14・2 段・2500 OTH",
    "eff": "—",
-   "get": "店：迪邦城下町／港镇佐鲁迪"
+   "get": "店：迪邦城下町／港镇佐鲁迪",
+   "soulCrush": "不可",
+   "attacks": "2"
   },
   {
    "cat": "great",
@@ -474,7 +550,9 @@
    "shape": "great",
    "stats": "ATK 25・1 段・4500 OTH",
    "eff": "—",
-   "get": "店：行商人"
+   "get": "店：行商人",
+   "soulCrush": "不可",
+   "attacks": "1"
   },
   {
    "cat": "great",
@@ -484,7 +562,9 @@
    "shape": "great",
    "stats": "ATK 30・2 段・5000 OTH",
    "eff": "—",
-   "get": "宝：苍枯之森／店：维尔诺亚"
+   "get": "宝：苍枯之森／店：维尔诺亚",
+   "soulCrush": "不可",
+   "attacks": "2"
   },
   {
    "cat": "great",
@@ -494,7 +574,9 @@
    "shape": "great",
    "stats": "ATK 32・2 段・6000 OTH",
    "eff": "决之技伤害 +30%",
-   "get": "得：维尔诺亚（猛禽爪+锋利的枪尖+铁矿石×2）"
+   "get": "得：维尔诺亚（猛禽爪+锋利的枪尖+铁矿石×2）",
+   "soulCrush": "可",
+   "attacks": "2"
   },
   {
    "cat": "great",
@@ -504,7 +586,9 @@
    "shape": "great",
    "stats": "ATK 42・2 段・18000 OTH",
    "eff": "—",
-   "get": "店：行商人／宝：昏暗妄执之馆"
+   "get": "店：行商人／宝：昏暗妄执之馆",
+   "soulCrush": "不可",
+   "attacks": "2"
   },
   {
    "cat": "great",
@@ -514,7 +598,9 @@
    "shape": "great",
    "stats": "ATK 80・2 段",
    "eff": "龙族杀手",
-   "get": "落：龙（昏暗妄执之馆）"
+   "get": "落：龙（昏暗妄执之馆）",
+   "soulCrush": "可",
+   "attacks": "2"
   },
   {
    "cat": "great",
@@ -524,7 +610,9 @@
    "shape": "great",
    "stats": "ATK 85・3 段",
    "eff": "—",
-   "get": "店：克莱尔蒙费朗／落：マスカリティストーカー"
+   "get": "店：克莱尔蒙费朗／落：マスカリティストーカー",
+   "soulCrush": "不可",
+   "attacks": "3"
   },
   {
    "cat": "great",
@@ -534,7 +622,9 @@
    "shape": "great",
    "stats": "ATK 95・3 段・暗・75000 OTH",
    "eff": "—",
-   "get": "店：行商人"
+   "get": "店：行商人",
+   "soulCrush": "不可",
+   "attacks": "3"
   },
   {
    "cat": "great",
@@ -544,7 +634,9 @@
    "shape": "great",
    "stats": "ATK 100・2 段・30000 OTH・HIT+10 RDM-10",
    "eff": "巨人杀手",
-   "get": "得：克莱尔蒙费朗"
+   "get": "得：克莱尔蒙费朗",
+   "soulCrush": "不可",
+   "attacks": "2"
   },
   {
    "cat": "great",
@@ -554,7 +646,9 @@
    "shape": "great",
    "stats": "ATK 100・1 段・炎",
    "eff": "一定概率附加衰弱",
-   "get": "落：エヴォルブ／◇吉尔姆初期"
+   "get": "落：エヴォルブ／◇吉尔姆初期",
+   "soulCrush": "可",
+   "attacks": "1"
   },
   {
    "cat": "great",
@@ -564,7 +658,9 @@
    "shape": "great",
    "stats": "ATK 120・2 段・雷・115000 OTH",
    "eff": "—",
-   "get": "得：克莱尔蒙费朗／落：阿留泽（迪邦城）"
+   "get": "得：克莱尔蒙费朗／落：阿留泽（迪邦城）",
+   "soulCrush": "可",
+   "attacks": "2"
   },
   {
    "cat": "great",
@@ -574,7 +670,9 @@
    "shape": "great",
    "stats": "ATK 130・2 段・HIT+20 RST+10",
    "eff": "—",
-   "get": "EV：克拉德解放后由转生者赠予"
+   "get": "EV：克拉德解放后由转生者赠予",
+   "soulCrush": "不可",
+   "attacks": "2"
   },
   {
    "cat": "great",
@@ -584,7 +682,9 @@
    "shape": "great",
    "stats": "ATK 180・2 段",
    "eff": "一定概率附加即死",
-   "get": "落：神仆（瓦尔哈拉宫殿）"
+   "get": "落：神仆（瓦尔哈拉宫殿）",
+   "soulCrush": "不可",
+   "attacks": "2"
   },
   {
    "cat": "great",
@@ -594,7 +694,9 @@
    "shape": "great",
    "stats": "ATK 200・3 段",
    "eff": "龙族杀手",
-   "get": "EV：第 3 章阿留泽 Lv35 以上离队"
+   "get": "EV：第 3 章阿留泽 Lv35 以上离队",
+   "soulCrush": "可",
+   "attacks": "3"
   },
   {
    "cat": "great",
@@ -604,7 +706,9 @@
    "shape": "great",
    "stats": "ATK 220・3 段",
    "eff": "—",
-   "get": "落：阿雷克塔利斯（精灵之森）"
+   "get": "落：阿雷克塔利斯（精灵之森）",
+   "soulCrush": "可",
+   "attacks": "3"
   },
   {
    "cat": "great",
@@ -614,7 +718,9 @@
    "shape": "great",
    "stats": "ATK 240・3 段・200000 OTH",
    "eff": "—",
-   "get": "店：阿斯加德行商人／◇第 5 章阿留泽再加入"
+   "get": "店：阿斯加德行商人／◇第 5 章阿留泽再加入",
+   "soulCrush": "可",
+   "attacks": "3"
   },
   {
    "cat": "great",
@@ -624,7 +730,9 @@
    "shape": "great",
    "stats": "ATK 250・2 段・雷・HIT+10",
    "eff": "决之技伤害 +30%",
-   "get": "EV：第 6 章迪潘卫兵长遗体"
+   "get": "EV：第 6 章迪潘卫兵长遗体",
+   "soulCrush": "可",
+   "attacks": "2"
   },
   {
    "cat": "great",
@@ -634,7 +742,9 @@
    "shape": "great",
    "stats": "ATK 260・2 段",
    "eff": "一定概率将伤害转为 HP",
-   "get": "EV：第 4 章迪兰 Lv40 以上离队"
+   "get": "EV：第 4 章迪兰 Lv40 以上离队",
+   "soulCrush": "可",
+   "attacks": "2"
   },
   {
    "cat": "great",
@@ -644,7 +754,9 @@
    "shape": "great",
    "stats": "ATK 280・1 段",
    "eff": "—",
-   "get": "落：海姆达尔（彩虹桥）"
+   "get": "落：海姆达尔（彩虹桥）",
+   "soulCrush": "可",
+   "attacks": "1"
   },
   {
    "cat": "great",
@@ -654,7 +766,9 @@
    "shape": "great",
    "stats": "ATK 300・2 段・炎・RDM-20・1000000 OTH",
    "eff": "决之技伤害 +30%",
-   "get": "得：行商人（第 6 章雷扎德·瓦雷斯之塔素材）"
+   "get": "得：行商人（第 6 章雷扎德·瓦雷斯之塔素材）",
+   "soulCrush": "可",
+   "attacks": "2"
   },
   {
    "cat": "great",
@@ -664,7 +778,9 @@
    "shape": "great",
    "stats": "ATK 350・2 段",
    "eff": "—",
-   "get": "EV：给少年 300 OTH 以上／宝：雷扎德·瓦雷斯之塔"
+   "get": "EV：给少年 300 OTH 以上／宝：雷扎德·瓦雷斯之塔",
+   "soulCrush": "可",
+   "attacks": "2"
   },
   {
    "cat": "great",
@@ -674,7 +790,9 @@
    "shape": "great",
    "stats": "ATK 600・3 段",
    "eff": "龙族杀手",
-   "get": "EV：第 3 章阿留泽 Lv40 以上离队"
+   "get": "EV：第 3 章阿留泽 Lv40 以上离队",
+   "soulCrush": "可",
+   "attacks": "3"
   },
   {
    "cat": "great",
@@ -684,7 +802,9 @@
    "shape": "great",
    "stats": "ATK 700・3 段・冰",
    "eff": "—",
-   "get": "落：ヘイムドゥァル！（炽天使之门）"
+   "get": "落：ヘイムドゥァル！（炽天使之门）",
+   "soulCrush": "可",
+   "attacks": "3"
   },
   {
    "cat": "great",
@@ -694,7 +814,9 @@
    "shape": "great",
    "stats": "ATK 850・2 段",
    "eff": "布拉姆斯可装",
-   "get": "EV：第 4 章迪兰 Lv45 以上离队"
+   "get": "EV：第 4 章迪兰 Lv45 以上离队",
+   "soulCrush": "可",
+   "attacks": "2"
   },
   {
    "cat": "great",
@@ -704,7 +826,9 @@
    "shape": "great",
    "stats": "ATK 2200・1 段・土・RDM-500 RST-200",
    "eff": "全游戏最高 ATK，代价是全能力暴跌",
-   "get": "落：提亚马特（炽天使之门）"
+   "get": "落：提亚马特（炽天使之门）",
+   "soulCrush": "可",
+   "attacks": "1"
   },
   {
    "cat": "bow",
@@ -714,7 +838,9 @@
    "shape": "bow",
    "stats": "ATK 6・2 段・400 OTH・HIT+2",
    "eff": "—",
-   "get": "店：港镇佐鲁迪"
+   "get": "店：港镇佐鲁迪",
+   "soulCrush": "不可",
+   "attacks": "2"
   },
   {
    "cat": "bow",
@@ -724,7 +850,9 @@
    "shape": "bow",
    "stats": "ATK 11・2 段・2000 OTH・HIT+10",
    "eff": "—",
-   "get": "宝：迪邦城地下／店：迪邦城下町"
+   "get": "宝：迪邦城地下／店：迪邦城下町",
+   "soulCrush": "不可",
+   "attacks": "2"
   },
   {
    "cat": "bow",
@@ -734,7 +862,9 @@
    "shape": "bow",
    "stats": "ATK 17・3 段・4000 OTH",
    "eff": "—",
-   "get": "店：维尔诺亚"
+   "get": "店：维尔诺亚",
+   "soulCrush": "不可",
+   "attacks": "3"
   },
   {
    "cat": "bow",
@@ -744,7 +874,9 @@
    "shape": "bow",
    "stats": "ATK 24・2 段",
    "eff": "—",
-   "get": "宝：塞尔德贝鲁克山岳遗迹"
+   "get": "宝：塞尔德贝鲁克山岳遗迹",
+   "soulCrush": "可",
+   "attacks": "2"
   },
   {
    "cat": "bow",
@@ -754,7 +886,9 @@
    "shape": "bow",
    "stats": "ATK 24・2 段・HIT+10",
    "eff": "—",
-   "get": "落：ゴートマン（苍枯之森）"
+   "get": "落：ゴートマン（苍枯之森）",
+   "soulCrush": "不可",
+   "attacks": "2"
   },
   {
    "cat": "bow",
@@ -764,7 +898,9 @@
    "shape": "bow",
    "stats": "ATK 32・3 段・圣・HIT+10・5500 OTH",
    "eff": "—",
-   "get": "得：维尔诺亚（吊链+羽毛×3）"
+   "get": "得：维尔诺亚（吊链+羽毛×3）",
+   "soulCrush": "可",
+   "attacks": "3"
   },
   {
    "cat": "bow",
@@ -774,7 +910,9 @@
    "shape": "bow",
    "stats": "ATK 34・2 段・HIT-10",
    "eff": "—",
-   "get": "宝：奥杜拉水神殿／◇纱绀初期"
+   "get": "宝：奥杜拉水神殿／◇纱绀初期",
+   "soulCrush": "不可",
+   "attacks": "2"
   },
   {
    "cat": "bow",
@@ -784,7 +922,9 @@
    "shape": "bow",
    "stats": "ATK 50・3 段・17000 OTH・HIT-5",
    "eff": "—",
-   "get": "店：行商人"
+   "get": "店：行商人",
+   "soulCrush": "不可",
+   "attacks": "3"
   },
   {
    "cat": "bow",
@@ -794,7 +934,9 @@
    "shape": "bow",
    "stats": "ATK 95・2 段・HIT+10",
    "eff": "双重刃（攻击 2 次命中）",
-   "get": "落：乌尔（王家地下道）"
+   "get": "落：乌尔（王家地下道）",
+   "soulCrush": "可",
+   "attacks": "2"
   },
   {
    "cat": "bow",
@@ -804,7 +946,9 @@
    "shape": "bow",
    "stats": "ATK 96・2 段・HIT-10",
    "eff": "—",
-   "get": "宝：龙之坟场"
+   "get": "宝：龙之坟场",
+   "soulCrush": "不可",
+   "attacks": "2"
   },
   {
    "cat": "bow",
@@ -814,7 +958,9 @@
    "shape": "bow",
    "stats": "ATK 110・2 段・RST-10",
    "eff": "植物杀手",
-   "get": "得：克莱尔蒙费朗"
+   "get": "得：克莱尔蒙费朗",
+   "soulCrush": "不可",
+   "attacks": "2"
   },
   {
    "cat": "bow",
@@ -824,7 +970,9 @@
    "shape": "bow",
    "stats": "ATK 110・2 段",
    "eff": "—",
-   "get": "落：ギガントクロウ（奉龙殿）"
+   "get": "落：ギガントクロウ（奉龙殿）",
+   "soulCrush": "可",
+   "attacks": "2"
   },
   {
    "cat": "bow",
@@ -834,7 +982,9 @@
    "shape": "bow",
    "stats": "ATK 125・2 段・HIT-10 RST+20・50000 OTH",
    "eff": "魔术师杀手",
-   "get": "得：克莱尔蒙费朗"
+   "get": "得：克莱尔蒙费朗",
+   "soulCrush": "可",
+   "attacks": "2"
   },
   {
    "cat": "bow",
@@ -844,7 +994,9 @@
    "shape": "bow",
    "stats": "ATK 130・3 段・HIT+20 RST+10",
    "eff": "—",
-   "get": "宝：精灵之森／落：阿瑟神族（救护班）"
+   "get": "宝：精灵之森／落：阿瑟神族（救护班）",
+   "soulCrush": "可",
+   "attacks": "3"
   },
   {
    "cat": "bow",
@@ -854,7 +1006,9 @@
    "shape": "bow",
    "stats": "ATK 180・3 段・HIT+100",
    "eff": "必定暴击（配部位切断技可秒拆部位）",
-   "get": "宝：狭间洞窟／店：阿斯加德行商人"
+   "get": "宝：狭间洞窟／店：阿斯加德行商人",
+   "soulCrush": "不可",
+   "attacks": "3"
   },
   {
    "cat": "bow",
@@ -864,7 +1018,9 @@
    "shape": "bow",
    "stats": "ATK 200・3 段・土・MAG+80",
    "eff": "—",
-   "get": "得：克莱尔蒙费朗"
+   "get": "得：克莱尔蒙费朗",
+   "soulCrush": "可",
+   "attacks": "3"
   },
   {
    "cat": "bow",
@@ -874,7 +1030,9 @@
    "shape": "bow",
    "stats": "ATK 250・2 段・MAG+100",
    "eff": "—",
-   "get": "宝：瓦尔哈拉宫殿"
+   "get": "宝：瓦尔哈拉宫殿",
+   "soulCrush": "可",
+   "attacks": "2"
   },
   {
    "cat": "bow",
@@ -884,7 +1042,9 @@
    "shape": "bow",
    "stats": "ATK 270・2 段・HIT+70",
    "eff": "一定概率将伤害转为 HP",
-   "get": "得：克莱尔蒙费朗"
+   "get": "得：克莱尔蒙费朗",
+   "soulCrush": "可",
+   "attacks": "2"
   },
   {
    "cat": "bow",
@@ -894,7 +1054,9 @@
    "shape": "bow",
    "stats": "ATK 280・3 段",
    "eff": "恶魔杀手",
-   "get": "落：巴风特（雷扎德·瓦雷斯之塔）"
+   "get": "落：巴风特（雷扎德·瓦雷斯之塔）",
+   "soulCrush": "不可",
+   "attacks": "3"
   },
   {
    "cat": "bow",
@@ -904,7 +1066,9 @@
    "shape": "bow",
    "stats": "ATK 300・2 段・RST+10",
    "eff": "—",
-   "get": "◇希尔梅莉亚初期装备"
+   "get": "◇希尔梅莉亚初期装备",
+   "soulCrush": "可",
+   "attacks": "2"
   },
   {
    "cat": "bow",
@@ -914,7 +1078,9 @@
    "shape": "bow",
    "stats": "ATK 300・3 段",
    "eff": "巨人杀手",
-   "get": "宝：雷扎德·瓦雷斯之塔"
+   "get": "宝：雷扎德·瓦雷斯之塔",
+   "soulCrush": "可",
+   "attacks": "3"
   },
   {
    "cat": "bow",
@@ -924,7 +1090,9 @@
    "shape": "bow",
    "stats": "ATK 340・1 段",
    "eff": "不浄杀手",
-   "get": "落：帕伊洛海德拉（雷扎德·瓦雷斯之塔）"
+   "get": "落：帕伊洛海德拉（雷扎德·瓦雷斯之塔）",
+   "soulCrush": "可",
+   "attacks": "1"
   },
   {
    "cat": "bow",
@@ -934,7 +1102,9 @@
    "shape": "bow",
    "stats": "ATK 620・3 段",
    "eff": "—",
-   "get": "落：穿长袜的乌尔（炽天使之门）"
+   "get": "落：穿长袜的乌尔（炽天使之门）",
+   "soulCrush": "可",
+   "attacks": "3"
   },
   {
    "cat": "bow",
@@ -944,7 +1114,9 @@
    "shape": "bow",
    "stats": "ATK 0・3 段・RDM+100 RST+100",
    "eff": "伤害固定为「装备者等级×20」",
-   "get": "落：归来的阿雷克塔利斯（炽天使之门）"
+   "get": "落：归来的阿雷克塔利斯（炽天使之门）",
+   "soulCrush": "不可",
+   "attacks": "3"
   },
   {
    "cat": "staff",
@@ -954,7 +1126,9 @@
    "shape": "staff",
    "stats": "MAG 8・RST+1・600 OTH",
    "eff": "—",
-   "get": "店：迪邦城下町／维尔诺亚"
+   "get": "店：迪邦城下町／维尔诺亚",
+   "soulCrush": "不可",
+   "attacks": "0"
   },
   {
    "cat": "staff",
@@ -964,7 +1138,9 @@
    "shape": "staff",
    "stats": "MAG 15・RST+2・2500 OTH",
    "eff": "—",
-   "get": "宝：苍枯之森／店：维尔诺亚"
+   "get": "宝：苍枯之森／店：维尔诺亚",
+   "soulCrush": "不可",
+   "attacks": "0"
   },
   {
    "cat": "staff",
@@ -974,7 +1150,9 @@
    "shape": "staff",
    "stats": "MAG 22・RST+3",
    "eff": "—",
-   "get": "落：ディープマン／◇卡农初期"
+   "get": "落：ディープマン／◇卡农初期",
+   "soulCrush": "不可",
+   "attacks": "0"
   },
   {
    "cat": "staff",
@@ -984,7 +1162,9 @@
    "shape": "staff",
    "stats": "MAG 35・RDM+2 RST+4・18000 OTH",
    "eff": "—",
-   "get": "店：克莱尔蒙费朗"
+   "get": "店：克莱尔蒙费朗",
+   "soulCrush": "可",
+   "attacks": "0"
   },
   {
    "cat": "staff",
@@ -994,7 +1174,9 @@
    "shape": "staff",
    "stats": "MAG 42・RDM+1 RST+3",
    "eff": "—",
-   "get": "店：克莱尔蒙费朗／落：大恶魔（昏暗妄执之馆）"
+   "get": "店：克莱尔蒙费朗／落：大恶魔（昏暗妄执之馆）",
+   "soulCrush": "不可",
+   "attacks": "0"
   },
   {
    "cat": "staff",
@@ -1004,7 +1186,9 @@
    "shape": "staff",
    "stats": "MAG 55・RDM-10 RST+10・20000 OTH",
    "eff": "—",
-   "get": "得：克莱尔蒙费朗（坏掉的杖×2+垂矛头+魔像之眼）"
+   "get": "得：克莱尔蒙费朗（坏掉的杖×2+垂矛头+魔像之眼）",
+   "soulCrush": "可",
+   "attacks": "0"
   },
   {
    "cat": "staff",
@@ -1014,7 +1198,9 @@
    "shape": "staff",
    "stats": "MAG 60・RDM+2 RST+5",
    "eff": "—",
-   "get": "落：ファントムボーダー（克洛萨斯森林遗迹）"
+   "get": "落：ファントムボーダー（克洛萨斯森林遗迹）",
+   "soulCrush": "不可",
+   "attacks": "0"
   },
   {
    "cat": "staff",
@@ -1024,7 +1210,9 @@
    "shape": "staff",
    "stats": "MAG 70・RDM+12 RST+15・83000 OTH",
    "eff": "—",
-   "get": "得：行商人（红玉锤杖+圣洁尖晶石+赤铜圣印×2）"
+   "get": "得：行商人（红玉锤杖+圣洁尖晶石+赤铜圣印×2）",
+   "soulCrush": "可",
+   "attacks": "0"
   },
   {
    "cat": "staff",
@@ -1034,7 +1222,9 @@
    "shape": "staff",
    "stats": "MAG 80・RDM+4 RST+8",
    "eff": "—",
-   "get": "宝：奉龙殿"
+   "get": "宝：奉龙殿",
+   "soulCrush": "不可",
+   "attacks": "0"
   },
   {
    "cat": "staff",
@@ -1044,7 +1234,9 @@
    "shape": "staff",
    "stats": "MAG 110・RDM+5 RST+12",
    "eff": "—",
-   "get": "落：ウォルザ（迪邦城）"
+   "get": "落：ウォルザ（迪邦城）",
+   "soulCrush": "不可",
+   "attacks": "0"
   },
   {
    "cat": "staff",
@@ -1054,7 +1246,9 @@
    "shape": "staff",
    "stats": "MAG 180・RDM+8 RST+15",
    "eff": "—",
-   "get": "宝：世界树"
+   "get": "宝：世界树",
+   "soulCrush": "可",
+   "attacks": "0"
   },
   {
    "cat": "staff",
@@ -1064,7 +1258,9 @@
    "shape": "staff",
    "stats": "MAG 250・RDM+15 RST+30",
    "eff": "—",
-   "get": "宝：瓦尔哈拉宫殿"
+   "get": "宝：瓦尔哈拉宫殿",
+   "soulCrush": "可",
+   "attacks": "0"
   },
   {
    "cat": "staff",
@@ -1074,7 +1270,9 @@
    "shape": "staff",
    "stats": "MAG 340・RDM+10 RST+20",
    "eff": "—",
-   "get": "落：恶魔 44 式（雷扎德·瓦雷斯之塔）"
+   "get": "落：恶魔 44 式（雷扎德·瓦雷斯之塔）",
+   "soulCrush": "可",
+   "attacks": "0"
   },
   {
    "cat": "staff",
@@ -1084,7 +1282,9 @@
    "shape": "staff",
    "stats": "MAG 360・RDM+10 RST+30・600000 OTH",
    "eff": "—",
-   "get": "得：阿斯加德行商人"
+   "get": "得：阿斯加德行商人",
+   "soulCrush": "可",
+   "attacks": "0"
   },
   {
    "cat": "staff",
@@ -1094,7 +1294,9 @@
    "shape": "staff",
    "stats": "MAG 800・RDM+10 RST+30",
    "eff": "雷扎德专用",
-   "get": "◇雷扎德再加入时装备"
+   "get": "◇雷扎德再加入时装备",
+   "soulCrush": "可",
+   "attacks": "0"
   },
   {
    "cat": "staff",
@@ -1104,7 +1306,9 @@
    "shape": "staff",
    "stats": "MAG 1000・RDM+20 RST+40",
    "eff": "大魔法变为「Pale Flare」",
-   "get": "EV：炽天使之门击破加百列后获得"
+   "get": "EV：炽天使之门击破加百列后获得",
+   "soulCrush": "可",
+   "attacks": "0"
   },
   {
    "cat": "staff",
@@ -1114,7 +1318,9 @@
    "shape": "staff",
    "stats": "MAG 1800・RDM+30 RST+80・全属性-100%",
    "eff": "大魔法变为「Phantom Destruction」",
-   "get": "落：伊瑟莉亚女王（炽天使之门第五层）"
+   "get": "落：伊瑟莉亚女王（炽天使之门第五层）",
+   "soulCrush": "可",
+   "attacks": "0"
   },
   {
    "cat": "spear",
@@ -1124,7 +1330,9 @@
    "shape": "spear",
    "stats": "ATK 160・3 段・圣・RST+20",
    "eff": "—",
-   "get": "◇阿莉初期装备"
+   "get": "◇阿莉初期装备",
+   "soulCrush": "可",
+   "attacks": "3"
   },
   {
    "cat": "spear",
@@ -1134,7 +1342,9 @@
    "shape": "spear",
    "stats": "ATK 340・2 段・HIT+50 RDM-10・700000 OTH",
    "eff": "一定概率附加石化",
-   "get": "得：行商人"
+   "get": "得：行商人",
+   "soulCrush": "可",
+   "attacks": "2"
   },
   {
    "cat": "spear",
@@ -1144,7 +1354,9 @@
    "shape": "spear",
    "stats": "ATK 350・2 段・MAG+50",
    "eff": "—",
-   "get": "宝：雷扎德·瓦雷斯之塔"
+   "get": "宝：雷扎德·瓦雷斯之塔",
+   "soulCrush": "可",
+   "attacks": "2"
   },
   {
    "cat": "spear",
@@ -1154,7 +1366,9 @@
    "shape": "spear",
    "stats": "ATK 750・2 段・RDM+20",
    "eff": "鳞甲破坏者",
-   "get": "宝：炽天使之门第二层／落：伊瑟莉亚女王"
+   "get": "宝：炽天使之门第二层／落：伊瑟莉亚女王",
+   "soulCrush": "可",
+   "attacks": "2"
   },
   {
    "cat": "spear",
@@ -1164,7 +1378,9 @@
    "shape": "spear",
    "stats": "ATK 1000・3 段・雷・HIT+100 MAG+1200",
    "eff": "—",
-   "get": "落：被甩掉的跟踪狂（炽天使之门第三层）"
+   "get": "落：被甩掉的跟踪狂（炽天使之门第三层）",
+   "soulCrush": "可",
+   "attacks": "3"
   },
   {
    "cat": "knuckle",
@@ -1174,7 +1390,9 @@
    "shape": "knuckle",
    "stats": "ATK 150・3 段",
    "eff": "一定概率将伤害转为 HP",
-   "get": "◇布拉姆斯初期装备"
+   "get": "◇布拉姆斯初期装备",
+   "soulCrush": "可",
+   "attacks": "3"
   },
   {
    "cat": "knuckle",
@@ -1184,7 +1402,9 @@
    "shape": "knuckle",
    "stats": "ATK 320・3 段",
    "eff": "一定概率将伤害转为 HP",
-   "get": "宝：雷扎德·瓦雷斯之塔"
+   "get": "宝：雷扎德·瓦雷斯之塔",
+   "soulCrush": "可",
+   "attacks": "3"
   },
   {
    "cat": "knuckle",
@@ -1194,7 +1414,9 @@
    "shape": "knuckle",
    "stats": "ATK 340・3 段・RDM-10 RST+10",
    "eff": "一定概率将伤害转为 HP",
-   "get": "得：克莱尔蒙费朗"
+   "get": "得：克莱尔蒙费朗",
+   "soulCrush": "可",
+   "attacks": "3"
   },
   {
    "cat": "knuckle",
@@ -1204,7 +1426,9 @@
    "shape": "knuckle",
    "stats": "ATK 600・3 段",
    "eff": "一定概率将伤害转为 HP",
-   "get": "宝：炽天使之门第一层"
+   "get": "宝：炽天使之门第一层",
+   "soulCrush": "可",
+   "attacks": "3"
   },
   {
    "cat": "knuckle",
@@ -1214,7 +1438,9 @@
    "shape": "knuckle",
    "stats": "ATK 1350・3 段",
    "eff": "一定概率将伤害转为 HP",
-   "get": "宝：炽天使之门第四层"
+   "get": "宝：炽天使之门第四层",
+   "soulCrush": "可",
+   "attacks": "3"
   },
   {
    "cat": "ether",
@@ -1224,7 +1450,9 @@
    "shape": "ether",
    "stats": "ATK 1400・3 段・HIT+50",
    "eff": "巨人杀手",
-   "get": "◇芙蕾初期装备"
+   "get": "◇芙蕾初期装备",
+   "soulCrush": "可",
+   "attacks": "3"
   },
   {
    "cat": "head",

@@ -361,11 +361,17 @@ from skill_data import SKILLS, SKILL_TYPES, CP_TABLE, SYSTEM
 
 WEAPON_RUNE = {k: rune for k, _n, _s, _who, rune in WEAPON_CATS}
 
+# 武器「决之技 可/不可」与攻击回数：来自天幻网武器快照（tools/raw/ffsky/weapon_*.htm）
+import ffsky_weapons as _ffw
+_FW = _ffw.load()
+
 items = []
 for cat, jp, cn, stats, eff, get in WEAPONS:
+    _cnt, _sc = _FW.get(jp, ("", ""))
     items.append({"cat": cat, "jp": jp, "cn": cn, "rune": WEAPON_RUNE[cat],
                   "shape": _ishape.shape_of(cat, jp, cn),
-                  "stats": stats, "eff": eff, "get": get})
+                  "stats": stats, "eff": eff, "get": get,
+                  "soulCrush": _sc, "attacks": _cnt})
 for cat, jp, cn, color, stats, eff, get in ARMOR:
     items.append({"cat": cat, "jp": jp, "cn": cn, "rune": color,
                   "shape": _ishape.shape_of(cat, jp, cn),
