@@ -333,7 +333,8 @@ fun DungeonDetailScreen(
 
             if (d.chests.isNotEmpty()) {
                 SectionTitle("关键宝箱 / 道具", "ITEMS")
-                for (c in d.chestsCn) {
+                // 「…」开头的是取宝箱走法，不是物品清单；列表只保留道具名与机关说明。
+                for (c in d.chestsCn.filter { !it.trimStart().startsWith("…") }) {
                     Row(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
                         Text("·", color = accent.copy(alpha = 0.8f), fontSize = 13.sp, modifier = Modifier.width(10.dp))
                         LinkedItemText(
