@@ -1,6 +1,5 @@
 package com.vp2.guide.ui
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -20,14 +18,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vp2.guide.data.Einherjar
-import com.vp2.guide.data.Skill
-import com.vp2.guide.data.SkillDoc
-
-/** 技能栏的一条：技能表里的技能 + 哪些英灵初始就会 */
-private data class CharSkillRow(
-    val skill: Skill,
-    val eins: List<String>
-)
 
 /** 魔法栏的一条：同一条魔法被哪些角色习得（角色 + 习得 Lv） */
 private data class MagicRow(
@@ -40,111 +30,7 @@ private data class MagicRow(
     val learners: MutableList<Pair<String, String>>
 )
 
-/**
- * 「角色 → 技能」：把英灵的初始技能按技能表汇总，显示每个技能的效果、符文、CP 与持有的英灵。
- * 数据来自 einherjar.json 的 skillRefs（技能表 skills.json 的日文名）。
- */
-@Composable
-fun CharSkillLibrary(
-    skills: SkillDoc,
-    einherjar: List<Einherjar>,
-    state: CharSkillState
-) {
-    val rows = ArrayList<CharSkillRow>()
-    for (s in skills.skills) {
-        val eins = einherjar.filter { s.jp in it.skillRefs }.map { it.cn }
-        if (eins.isNotEmpty()) {
-            rows.add(CharSkillRow(s, eins))
-        }
-    }
-
-    val type = state.type
-    val typeCounts = skills.types.associate { t ->
-        t.key to rows.count { it.skill.type == t.key }
-    }
-    val shown = rows.filter { type == "all" || it.skill.type == type }
-
-    LazyColumn(modifier = Modifier.fillMaxWidth()) {
-        item {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)
-            ) {
-                Chip(text = "全部 ${rows.size}", selected = type == "all") { state.type = "all" }
-                skills.types.forEach { t ->
-                    Chip(
-                        text = "${t.name} ${typeCounts[t.key] ?: 0}",
-                        selected = type == t.key,
-                        accent = charSkillTypeColor(t.key)
-                    ) { state.type = t.key }
-                }
-            }
-        }
-        item {
-            Text(
-                text = "共 ${shown.size} 个英灵初始技能 · 主角团初始技能见主角团详情",
-                color = InkFaint,
-                fontSize = 12.sp,
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 6.dp)
-            )
-        }
-        if (shown.isEmpty()) item { EmptyState("没有符合条件的初始技能") }
-        items(shown, key = { it.skill.jp }) { r -> CharSkillCard(r) }
-        item { Spacer(Modifier.height(24.dp)) }
-    }
-}
-
-private fun charSkillTypeColor(type: String): Color = when (type) {
-    "St" -> Color(0xFF8FD0FF)
-    "At" -> Color(0xFFFF9F7A)
-    "De" -> Color(0xFFA9E08A)
-    "Cr" -> Color(0xFFFFD479)
-    "Re" -> Color(0xFFD5A8FF)
-    else -> InkDim
-}
-
-@Composable
-private fun CharSkillCard(r: CharSkillRow) {
-    val s = r.skill
-    val tc = charSkillTypeColor(s.type)
-    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 3.dp)) {
-        Panel(accent = Line) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(s.cn, color = InkMain, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    if (s.jp.isNotEmpty()) {
-                        Text(s.jp, color = InkFaint, fontSize = 12.sp)
-                    }
-                }
-                Pill("CP ${s.cp}", Gold)
-                Spacer(Modifier.width(5.dp))
-                Pill("第 ${s.ch} 章", tc)
-            }
-            if (s.runes.isNotEmpty()) {
-                Row(modifier = Modifier.padding(top = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-                    RuneRow(runes = s.runes, accent = runeColor(s.color), iconSize = 20.dp)
-                }
-            }
-            Text(s.eff, color = InkSub, fontSize = 14.sp, lineHeight = 21.sp,
-                modifier = Modifier.padding(top = 4.dp))
-            if (s.tip.isNotEmpty()) {
-                Text(s.tip, color = Gold.copy(alpha = 0.85f), fontSize = 12.sp, lineHeight = 18.sp,
-                    modifier = Modifier.padding(top = 2.dp))
-            }
-            if (r.eins.isNotEmpty()) {
-                Text(
-                    "英灵：${r.eins.joinToString("、")}",
-                    color = InkDim, fontSize = 12.sp, lineHeight = 18.sp,
-                    modifier = Modifier.padding(top = 5.dp)
-                )
-            }
-        }
-    }
-}
-
-/** 「角色 → 魔法」：菜单魔法（19 条汇总，谁在哪级学）与大魔法（4 条，按持有人分组） */
+/** 「角色 → 英灵 → 魔法」：菜单魔法（19 条汇总）与大魔法（4 条，按持有人分组） */
 @Composable
 fun MagicLibrary(
     einherjar: List<Einherjar>,
@@ -229,8 +115,6 @@ private fun MenuMagicCard(r: MagicRow) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(r.cn, color = InkMain, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    Text(listOf(r.jp, r.en).filter { it.isNotBlank() }.joinToString("　·　"),
-                        color = InkFaint, fontSize = 12.sp)
                 }
                 if (r.elem.isNotBlank()) {
                     Pill(r.elem, elementTone(r.elem))

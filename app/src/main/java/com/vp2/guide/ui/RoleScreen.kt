@@ -23,35 +23,32 @@ import androidx.compose.ui.unit.sp
 import com.vp2.guide.data.AtkMove
 import com.vp2.guide.data.Einherjar
 import com.vp2.guide.data.PartyMember
-import com.vp2.guide.data.SkillDoc
 import com.vp2.guide.ui.Pill
 
-/** 角色：英灵（内含图鉴 / 招式 / 魔法）/ 技能 / 主角团 三个一级视图 */
+/** 角色：英灵（内含图鉴 / 招式 / 魔法）/ 主角团 两个一级视图；技能统一在装备页查看。 */
 @Composable
 fun RoleScreen(
     tab: Int,
     onTab: (Int) -> Unit,
     einherjar: List<Einherjar>,
     party: List<PartyMember>,
-    skills: SkillDoc? = null,
     onSelectEin: (Einherjar) -> Unit,
     onSelectParty: (PartyMember) -> Unit,
     state: RoleState = remember { RoleState() }
 ) {
     val atkTotal = einherjar.sumOf { it.moves.size }
-    val skillTotal = skills?.skills?.count { s ->
-        einherjar.any { s.jp in it.skillRefs }
-    } ?: 0
     val magicTotal = einherjar.sumOf { it.spells.size } + einherjar.count { it.gm.isNotBlank() && it.gm != "—" }
+    // 一级分栏由外部传入（默认 0 英灵）；角色技能已移除，避免与装备页重复。
+    val selected = if (tab == 0) 0 else 1
     Column(modifier = Modifier.fillMaxWidth()) {
         ScreenHeader("角色", "英灵、主角团与战斗技能")
         SectionTabs(
-            labels = listOf("英灵 ${einherjar.size}", "技能 $skillTotal", "主角团 ${party.size}"),
-            selected = tab,
+            labels = listOf("英灵 ${einherjar.size}", "主角团 ${party.size}"),
+            selected = selected,
             onSelect = onTab
         )
-        // 招式和魔法是英灵的资料子视图，不与「技能」「主角团」并列为一级入口。
-        if (tab == 0) {
+        // 招式和魔法是英灵的资料子视图，不与「主角团」并列为一级入口。
+        if (selected == 0) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -65,14 +62,9 @@ fun RoleScreen(
         }
         Box(modifier = Modifier.weight(1f)) {
             when {
-                tab == 0 && state.einView == 0 -> EinherjarListScreen(einherjar, onSelectEin, embedded = true, state = state.ein)
-                tab == 0 && state.einView == 1 -> EinherjarMoveLibrary(einherjar, state.move)
-                tab == 0 -> MagicLibrary(einherjar = einherjar, state = state.magic)
-                tab == 1 -> CharSkillLibrary(
-                    skills = skills ?: SkillDoc(),
-                    einherjar = einherjar,
-                    state = state.charSkill
-                )
+                selected == 0 && state.einView == 0 -> EinherjarListScreen(einherjar, onSelectEin, embedded = true, state = state.ein)
+                selected == 0 && state.einView == 1 -> EinherjarMoveLibrary(einherjar, state.move)
+                selected == 0 -> MagicLibrary(einherjar = einherjar, state = state.magic)
                 else -> PartyListScreen(party, onSelectParty, embedded = true)
             }
         }
@@ -215,7 +207,7 @@ private fun AtkMoveRow(m: AtkMove, accent: androidx.compose.ui.graphics.Color, l
     Column(modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = m.en.ifBlank { m.jp },
+                text = m.cn.ifBlank { m.jp },
                 color = InkMain,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Medium,
@@ -230,7 +222,7 @@ private fun AtkMoveRow(m: AtkMove, accent: androidx.compose.ui.graphics.Color, l
             Text(m.gauge, color = accent, fontSize = 12.sp)
         }
         Text(
-            text = m.jp + "　直译 " + m.cn + "　" + lvText,
+            text = m.cn + "　" + lvText,
             color = InkFaint,
             fontSize = 12.sp,
             lineHeight = 18.sp

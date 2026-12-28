@@ -15,8 +15,8 @@ android {
         applicationId = "com.vp2.guide"
         minSdk = 24
         targetSdk = 34
-        versionCode = 45
-        versionName = "1.30.3"
+        versionCode = 46
+        versionName = "1.31.0"
     }
 
     signingConfigs {

@@ -203,11 +203,7 @@ private fun MoveCard(mv: Move, accent: androidx.compose.ui.graphics.Color) {
                 Pill(if (mv.lv == "SG") "SG 宝箱" else "Lv ${mv.lv}", InkDim)
             }
         }
-        // 日文原名与英文名并列在一行：中文为主，细节可回溯原文
-        val aliases = listOf(mv.jp, mv.en).filter { it.isNotEmpty() && it != "—" && it != mv.cn }
-        if (aliases.isNotEmpty()) {
-            Text(aliases.joinToString("　·　"), color = InkFaint, fontSize = 12.sp)
-        }
+        // 只显示中文名；jp/en 保留在数据中供搜索，不再并列到界面。
         Row(modifier = Modifier.padding(top = 5.dp)) {
             if (mv.spec.isNotEmpty() && mv.spec != "—") {
                 Text("热量×段数 ${mv.spec}", color = InkDim, fontSize = 12.sp)

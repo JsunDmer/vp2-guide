@@ -146,7 +146,7 @@ fun EinherjarDetailScreen(e: Einherjar, onBack: () -> Unit) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
-                                        m.en,
+                                        m.cn,
                                         color = InkMain,
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Medium
@@ -157,7 +157,7 @@ fun EinherjarDetailScreen(e: Einherjar, onBack: () -> Unit) {
                                     }
                                 }
                                 Text(
-                                    m.jp + " · 直译 " + m.cn,
+                                    m.cn,
                                     color = InkFaint,
                                     fontSize = 12.sp,
                                     lineHeight = 18.sp
@@ -212,7 +212,7 @@ fun EinherjarDetailScreen(e: Einherjar, onBack: () -> Unit) {
                                     }
                                 }
                                 Text(
-                                    m.en + " · " + m.jp,
+                                    m.cn,
                                     color = InkFaint,
                                     fontSize = 12.sp,
                                     lineHeight = 18.sp

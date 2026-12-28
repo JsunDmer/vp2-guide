@@ -59,11 +59,6 @@ class MoveState {
     var whoE by mutableStateOf("全部")
 }
 
-class CharSkillState {
-    /** all / St（能力）/ At（攻击）/ De（防御）/ Cr（暴击）/ Re（反应） */
-    var type by mutableStateOf("all")
-}
-
 class MagicState {
     var query by mutableStateOf("")
     /** 0 菜单魔法 / 1 大魔法 */
@@ -75,6 +70,5 @@ class RoleState {
     var einView by mutableStateOf(0)
     val ein = EinherjarState()
     val move = MoveState()
-    val charSkill = CharSkillState()
     val magic = MagicState()
 }

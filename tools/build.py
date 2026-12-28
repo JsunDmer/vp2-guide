@@ -10,7 +10,7 @@ D = [
       relic="通往王家地下道入口前的小水池（剧情事件，无选择）", prob="100%",
       after="丧失之森", items=("米特拉圣水", "—", "米特拉圣水"),
       skill="破防强化（Break Up）", resist="炎・冰 +20%，雷・暗 −20%",
-      gm="潮汐（Tidal Wave／冰）", conv="—", year="112 – 146",
+      gm="潮汐／冰", conv="—", year="112 – 146",
       note="唯一必得，没有挑选余地。早期能当第三段决之技连携的唯一手段，兼主力补师。"),
  dict(cn="希尔菲德", en="Sylphide", jp="シルフィード", cls=L, dun="王家地下道",
       relic="介绍英灵系统的信息点过桥后", prob="50%",
@@ -27,13 +27,13 @@ D = [
  dict(cn="杰西卡", en="Jessica", jp="ジェシカ", cls=L, dun="王家地下道",
       relic="同上（同一遗物）", prob="25%",
       after="科里安多鲁村・民家", items=("—", "尤米尔的眼泪", "—"),
-      skill="决之技槽增长提高（Heat Up）", resist="冰 +25%，其余 −5%",
+      skill="决之技槽增长提高（热量提升）", resist="冰 +25%，其余 −5%",
       gm="—", conv="杰拉德", year="445 – 468",
       note="起手数值最低，但高等级后的成长非常优秀，属于养成型角色。"),
  dict(cn="罗兰德", en="Roland", jp="ローランド", cls=H, dun="王家地下道",
       relic="上一遗物再往前走约 2 个画面", prob="50%",
       after="维尔诺亚・民家", items=("50000 OTH", "—", "—"),
-      skill="紫炎石增量（Spirit Control）", resist="雷 +20%，暗 −20%",
+      skill="紫炎石增量（紫炎控制）", resist="雷 +20%，暗 −20%",
       gm="—", conv="卡农、亚伦", year="548 – 577",
       note="数值略优于克拉德，但回馈只有钱，通常让位给克拉德。"),
  dict(cn="克拉德", en="Kraad", jp="クラッド", cls=H, dun="王家地下道",
@@ -58,13 +58,13 @@ D = [
       relic="泉水左侧一个画面的楼梯下方、左侧入口旁", prob="50%",
       after="昏き妄执之馆", items=("50000 OTH", "—", "—"),
       skill="超载（Overload）", resist="雷 +20%，炎 −20%",
-      gm="重力祝福（Gravity Blessing／雷）", conv="菲蕾丝、塞尔维亚、克莉丝蒂", year="563 – 601",
+      gm="重力祝福／雷", conv="菲蕾丝、塞尔维亚、克莉丝蒂", year="563 – 601",
       note="少数在合理等级就能学到『混沌符文』的法师，初始落雷很适合堆连击数。"),
  dict(cn="沃尔塔", en="Woltar", jp="ウォルター", cls=M, dun="塞尔德贝鲁克山岳遗迹",
       relic="同上（同一遗物）", prob="50%",
       after="昏き妄执之馆", items=("无欠的护身符", "—", "—"),
       skill="植物杀手（Plant Killer）", resist="雷 +20%，炎 −20%",
-      gm="恶毒之音（Maleficent Harm／土）", conv="莉莉亚、莉迪亚、纱绀", year="724 – 752",
+      gm="恶毒之音／土", conv="莉莉亚、莉迪亚、纱绀", year="724 – 752",
       note="土系大魔法可作为第三段决之技连携；前中期回复能力相当靠得住。"),
  dict(cn="纱绀", en="Sha-kon", jp="紗紺", cls=A, dun="苍枯之森",
       relic="记录点前方画面左侧的百合花丛", prob="90%",
@@ -94,12 +94,12 @@ D = [
       relic="地图东端（无选择）", prob="100%",
       after="斯卡维亚溪谷", items=("贵族灵药", "—", "—"),
       skill="孤立挣扎（Solitary Struggle）", resist="暗 +20%，土 −20%",
-      gm="恶毒之音（Maleficent Harm／土）", conv="罗兰德、莉雪露、亚伦、弗劳迪尔、菲蕾丝、艾尔德", year="539 – 581",
+      gm="恶毒之音／土", conv="罗兰德、莉雪露、亚伦、弗劳迪尔、菲蕾丝、艾尔德", year="539 – 581",
       note="智力不算高，但HP在法师里算多的。全英灵公认生前最讨厌的人。"),
  dict(cn="菲蕾丝", en="Phyress", jp="フィレス", cls=A, dun="阿尔杜拉水上神殿",
       relic="水门机关左侧一个画面的高台（先打掉大型怪，再与漂浮的小怪交换位置）", prob="90%",
       after="港町佐鲁迪・教会", items=("金之卵", "—", "300000 OTH"),
-      skill="虚招（Feint）", resist="炎 +20%",
+      skill="虚招（虚招）", resist="炎 +20%",
       gm="—", conv="塞蕾斯、基尔姆、迪恩、克莉丝蒂、塞尔维亚、卡农、阿尔姆", year="564 – 622",
       note="『虚招』以 ATK+MAG 计算伤害，凭高INT输出极高，配合回馈『金之卵』是弓手最强候选。"),
  dict(cn="艾尔德", en="Ehrde", jp="エルド", cls=A, dun="阿尔杜拉水上神殿",
@@ -142,19 +142,19 @@ D = [
       relic="地图最右端、记录点前约 2 个画面", prob="40%",
       after="图尔根矿山", items=("—", "超驱动", "—"),
       skill="心灵爆发（Mind Burst）", resist="圣・暗 −20%，其余 +10%",
-      gm="大地苏醒（Animate Earth／炎）", conv="—", year="423 – 450",
+      gm="大地苏醒／炎", conv="—", year="423 – 450",
       note="防御强化与燃烧风暴的发明者；招式像米特拉，大魔法偏弱。"),
  dict(cn="法兰特", en="Farant", jp="ファーラント", cls=M, dun="苏鲁特火山洞窟",
       relic="同上（同一遗物）", prob="60%",
       after="图尔根矿山", items=("超驱动", "—", "—"),
       skill="魔法抵抗（Resist Magic）", resist="圣 +20%，暗 −20%",
-      gm="重力祝福（Gravity Blessing／雷）", conv="克雷森特、艾尔德", year="554 – 581",
+      gm="重力祝福／雷", conv="克雷森特、艾尔德", year="554 – 581",
       note="整体数值优于普索隆，与罗塞塔阵营同队时有大量吐槽对话。"),
  dict(cn="塞尔维亚", en="Seluvia", jp="セルヴィア", cls=M, dun="昏き妄执之馆",
       relic="左侧尽头小房间、最上层台座（无选择）", prob="100%",
       after="阿尔杜拉水上神殿", items=("—", "—", "炼金术之书"),
       skill="弑神者（God Slayer）", resist="全部 0",
-      gm="重力祝福（Gravity Blessing／雷）", conv="克莉丝蒂、菲蕾丝、阿尔姆、迪恩", year="573 – ",
+      gm="重力祝福／雷", conv="克莉丝蒂、菲蕾丝、阿尔姆、迪恩", year="573 – ",
       note="初始技能『弑神者』在游戏后半非常好用；诗人，与克莉丝蒂是官配气氛。"),
  dict(cn="阿多尼斯", en="Adonis", jp="アドニス", cls=H, dun="克劳萨斯森林遗迹",
       relic="记录点左侧数个画面（跳过废墟）", prob="60%",
@@ -202,13 +202,13 @@ D = [
       relic="触碰盾像后被传送的毒房间、右上台座", prob="90%",
       after="萨玛沙漠", items=("—", "—", "—"),
       skill="魔法控制（Magic Control）", resist="炎 +20%，圣 −20%",
-      gm="大地苏醒（Animate Earth／炎）", conv="埃伦、克雷森特、艾尔德、阿多尼斯、塞蕾斯、菲蕾丝", year="562 – 586",
+      gm="大地苏醒／炎", conv="埃伦、克雷森特、艾尔德、阿多尼斯、塞蕾斯、菲蕾丝", year="562 – 586",
       note="唯一能学全所有魔法的法师、INT 全场最高，代价是HP很低。"),
  dict(cn="魔智", en="Masato", jp="魔智", cls=M, dun="奉龙殿",
       relic="同上（同一遗物）", prob="10%",
       after="萨玛沙漠", items=("至上级灵药", "—", "—"),
       skill="昆虫杀手（Insect Slayer）", resist="土 +20%，暗 −20%",
-      gm="恶毒之音（Maleficent Harm／土）", conv="纱绀", year="658 – 681",
+      gm="恶毒之音／土", conv="纱绀", year="658 – 681",
       note="初始魔法就很齐，大魔法也比泽农好用；10% 稀有。"),
  dict(cn="埃伦", en="Ehlen", jp="エーレン", cls=H, dun="奉龙殿",
       relic="记录点最左侧、放入符文石开启的门后（Corona 区）", prob="30%",
@@ -244,7 +244,7 @@ D = [
       relic="出口附近（无选择）", prob="100%",
       after="港町佐鲁迪・民家", items=("—", "炼金术之书", "—"),
       skill="鳞甲粉碎（Scale Slasher）", resist="暗 +20%，冰 −20%",
-      gm="潮汐（Tidal Wave／冰）", conv="—", year="390 – 418",
+      gm="潮汐／冰", conv="—", year="390 – 418",
       note="「没有尖帽的米特拉」：土水系大魔法＋必得；海中战死的名将。"),
 ]
 
@@ -335,7 +335,7 @@ SW_MOVES = [
  ("Resonate Pain","共鸣痛击",9,"2×4","中","—"),
  ("Holy Smite","圣光斩",9,"5×2","中","圣属性80%"),
  ("Magic Lock","魔法封锁",7,"5×2","中","沉默30%"),
- ("Second Ruin","第二破灭",9,"2×6","低／中／高","浮空（红莲迷宫取得）"),
+ ("第二毁灭","第二破灭",9,"2×6","低／中／高","浮空（红莲迷宫取得）"),
 ]
 SW_CHARS = [
  ("莉雪露","Richelle",{"Sunset Ruster":0,"Double Wind":0,"Ray Up Sword":0,"Assault Step":6,"Tri Crusade":14,"Magic Lock":23,"Over Spin":31,"Holy Smite":40,"Resonate Pain":48}),
@@ -365,7 +365,7 @@ GS_MOVES = [
  ("Armed Break","武装破坏",7,"9×1","中","—"),
  ("Iron Bash","铁击",6,"12×1","中","浮空、击退（可蓄力）"),
  ("Forbid Noise","禁声",7,"9×1","中","沉默30%"),
- ("Sonic Edge","音速刃",10,"7×2","中","击退（红莲迷宫取得）"),
+ ("音速刃","音速刃",10,"7×2","中","击退（红莲迷宫取得）"),
 ]
 GS_CHARS = [
  ("罗兰德","Roland",{"Sideswing Cut":0,"Structure Shoot":0,"Buster Swing":0,"Blast Kick":8,"Over Left":16,"Dreaded Radius":24,"Bloody Cascade":32,"Forbid Noise":40,"Current Spine":48}),
@@ -394,7 +394,7 @@ BW_MOVES = [
  ("Flame Shoot","烈焰射击",9,"16×1","可变","浮空、炎属性150%（伤害倍率最高）"),
  ("Flake Flap","冰羽散弹",9,"3×8","可变・扇形","炎属性20%"),
  ("Restrict Distortion","扭曲封锁",8,"3×n","固定","麻痹"),
- ("Buster Shoot","破坏射击",9,"18×1","可变","气绝10%（红莲迷宫取得）"),
+ ("爆裂射击","破坏射击",9,"18×1","可变","气绝10%（红莲迷宫取得）"),
 ]
 BW_CHARS = [
  ("纱绀","Sha-kon",{"Dual Task":0,"Poison Shoot":0,"Restrict Distortion":0,"Flare Shoot":8,"Aiming Wisp":17,"Flake Flap":24,"Weathering Order":31,"Flame Shoot":39,"Wave Motion":46}),
@@ -532,7 +532,7 @@ skills_html = f"""
 <h2>七、同职业技能对照<small>SKILL COMPENDIUM</small></h2>
 <div class="rule"></div>
 <div class="grid">
-  <div class="box"><h5>✅ 完全共用的部分</h5><p>Soul Crush（轻：Whirling Ripper／重：Soul Evocation／弓：Pulverizing Storm）、红莲迷宫开箱的第 10 个通常攻击、以及靠符文装备习得的技能（Guts、Double Edge、屠龙、观察……）。<b>同一招式的动作、判定、伤害倍率在同职业间完全一致</b>，录像、手感可以照抄。</p></div>
+  <div class="box"><h5>✅ 完全共用的部分</h5><p>Soul Crush（轻：旋身撕裂／重：唤魂击／弓：粉碎风暴）、红莲迷宫开箱的第 10 个通常攻击、以及靠符文装备习得的技能（Guts、Double Edge、屠龙、观察……）。<b>同一招式的动作、判定、伤害倍率在同职业间完全一致</b>，录像、手感可以照抄。</p></div>
   <div class="box"><h5>❌ 各自不同的部分</h5><p>①每人只学本职业招式库里的 <b>9 个</b>；②<b>习得等级</b>不同，起手三招也不同；③初始技能（Fixed Skill）为角色专属；④法师的菜单魔法列表与大魔法完全不同。</p></div>
   <div class="box"><h5>💡 差异怎么变成强度</h5><p>关键在于「起手招式」：起手便宜的破防（俯冲扫击／投掷匕首）、带浮空的（结构射击／三连圣战）、带即死的（刺魂）会直接改变连段思路。等级差只是早晚问题，<b>起手招式才决定角色上限</b>。</p></div>
 </div>
@@ -697,10 +697,10 @@ combat_html = f"""
 <p class="legend">热量满 100 才能发动；每发之后热量降到 <b>80 → 60 → 40 → 0</b>。所以第 N 发要能接下去，该角色的决之技至少要把热量补回：第 1 发 +20、第 2 发 +40、第 3 发 +60、第 4 发 +100。详细数值见 <b>10-4 表</b>。</p>
 <div class="tblwrap"><table class="mtx wide"><thead><tr>
 <th>顺位</th><th>需要补回</th><th>推荐人选（补回量）</th></tr></thead><tbody>
-<tr><td class="mv"><b>第 1 发</b></td><td class="ht">≥20</td><td class="who">法师 Animate Earth（+35）、迪兰 Violent Rage（+28）、重战士英灵 Soul Evocation（+35）、雷扎德</td></tr>
+<tr><td class="mv"><b>第 1 发</b></td><td class="ht">≥20</td><td class="who">法师 大地苏醒（+35）、迪兰 狂暴怒击（+28）、重战士英灵 唤魂击（+35）、雷扎德</td></tr>
 <tr><td class="mv"><b>第 2 发</b></td><td class="ht">≥40</td><td class="who">阿莉夏（+52／+58）、雷欧娜（+52）、亚琉哲（+46）、轻战士英灵（+46）、芙蕾（+46）</td></tr>
 <tr><td class="mv"><b>第 3 发</b></td><td class="ht">≥60</td><td class="who"><b>鲁法斯（+66→+76）</b>、布拉姆斯（+58，勉强）、真·瓦尔基里（+64）</td></tr>
-<tr><td class="mv"><b>第 4 发</b></td><td class="ht">≥100</td><td class="who">几乎不可能，除非叠加 <b>Heat Up</b>（决之技槽增长↑）等技能</td></tr>
+<tr><td class="mv"><b>第 4 发</b></td><td class="ht">≥100</td><td class="who">几乎不可能，除非叠加 <b>热量提升</b>（决之技槽增长↑）等技能</td></tr>
 </tbody></table></div>
 <p class="tip">另有两个常见误区：①<b>不是「按得快」就行</b>——热量满了要立刻按，但按得太早（连段还在打）会浪费段数；②<b>决之技在连锁里越靠后伤害越高</b>，所以最强的那个人要放在第 3 发。</p>
 
@@ -709,7 +709,7 @@ combat_html = f"""
 <li><b>Break Mode 是唯一能无限连的窗口。</b>破坏敌人部位会累计发动概率（装 <b>Break Up</b> 技能提升明显，迪兰的 High End Spark 破部位额外 +40%）；发动后 AP 无限、时间变慢。注意敌人 HP &lt; 50%、或剩余部位不足 75% 时无法发动，所以要<b>先在杂兵战把概率攒起来</b>。</li>
 <li><b>武器「攻击回数」是硬上限。</b>回数 1 的角色一次最多 1 招，回数 3 才有 3 招——这就是为什么雷欧娜的 Valkyrie Favor（3 回）、亚琉哲的 Bahamut Tear（3 回）那么关键。</li>
 <li><b>后期道具「时渡りの神器」</b>可让角色在耗尽攻击回数后继续出招（AP 消耗递增），是长连段的最后一块拼图。</li>
-<li><b>技能搭配：</b>Heat Up（热量增长）、Spirit Control（紫炎石增量）、Double Edge／Triple Edge（增加判定次数）、Feint（以 ATK+MAG 计算）、Adversity／Heroism（人数差／阵亡加成）。</li>
+<li><b>技能搭配：</b>热量提升（热量增长）、紫炎控制（紫炎石增量）、双刃／三刃（增加判定次数）、虚招（以 ATK+MAG 计算）、逆境／英雄主义（人数差／阵亡加成）。</li>
 <li><b>站位：</b>背击 1.5 倍且无视力场；正面打会被格挡掉 3/4。开打前先用冲刺绕到背后，是提升伤害最便宜的办法。</li>
 </ul>
 """
@@ -743,9 +743,9 @@ party_html = """
 <article class="card" style="--c:#8fd0ff">
   <header><h4>阿莉夏／希尔梅利亚</h4><p class="alias">Alicia／Silmeria<span class="pill">轻战士（剑）</span><span class="pill prob">全程在队</span></p></header>
   <dl>
-    <div><dt>决之技</dt><dd>Nibelung Valesti One（8 段／热量+52，第1～4章）→ Two（8 段／+58，第5章中段起）</dd></div>
+    <div><dt>决之技</dt><dd>尼伯龙根之裁·一（8 段／热量+52，第1～4章）→ Two（8 段／+58，第5章中段起）</dd></div>
     <div><dt>专属能力</dt><dd>物质化英灵；光子（结晶化＋位置交换，可当二段跳）</dd></div>
-    <div><dt>特性</dt><dd>变身「真·瓦尔基里」后可使用<b>Nibelung Valesti Three</b>（9 段／+64）</dd></div>
+    <div><dt>特性</dt><dd>变身「真·瓦尔基里」后可使用<b>尼伯龙根之裁·三</b>（9 段／+64）</dd></div>
     <div class="wide"><dt>点评</dt><dd>输出中等，但功能无可替代。最终形态的决之技是本作最强：<b>无论排在连锁第几位，都能把热量补回 100</b>，等于多打一发。</dd></div>
   </dl>
   <p class="note">探索时善用光子：把敌人结晶化后交换位置，可以跨过无法跳上的地形，很多宝箱只能这样拿。</p>
@@ -754,9 +754,9 @@ party_html = """
 <article class="card" style="--c:#d5a8ff">
   <header><h4>鲁法斯</h4><p class="alias">Rufus<span class="pill">弓战士（弓）</span><span class="pill prob">全程在队</span></p></header>
   <dl>
-    <div><dt>决之技</dt><dd>Blinding Blaze One（12 段／+66）→ Two（18 段／+76，第5章中段起）</dd></div>
+    <div><dt>决之技</dt><dd>眩目烈焰·一（12 段／+66）→ Two（18 段／+76，第5章中段起）</dd></div>
     <div><dt>初始状态</dt><dd>Lv1／短弓・皮甲・皮手套／无初始技能</dd></div>
-    <div><dt>特性</dt><dd>雷属性专精；<b>Thunder Fall 命中可回复 AP</b></dd></div>
+    <div><dt>特性</dt><dd>雷属性专精；<b>雷霆坠落 命中可回复 AP</b></dd></div>
     <div class="wide"><dt>点评</dt><dd>公认本篇最强弓手，招式习得顺序极顺，18 段决之技＋高热量回复是「无限连段」的核心。唯一缺点是起步 Lv1，前期要靠他养 AP。</dd></div>
   </dl>
   <p class="note">半精灵，靠米德加德之戒（Ring of Mylinn）不老不死——奥丁留着他只是为了当备用肉体，这是他参战的真正理由。</p>
@@ -765,7 +765,7 @@ party_html = """
 <article class="card" style="--c:#ff9f7a">
   <header><h4>迪兰</h4><p class="alias">Dylan<span class="pill">重战士（大剑）</span><span class="pill prob">第1～5章</span></p></header>
   <dl>
-    <div><dt>决之技</dt><dd>Violent Rage（6 段／+28）</dd></div>
+    <div><dt>决之技</dt><dd>狂暴怒击（6 段／+28）</dd></div>
     <div><dt>特性</dt><dd>可装备 Tyrfing 等最强重剑；「Killing Thorn」段数与倍率极高</dd></div>
     <div class="wide"><dt>点评</dt><dd>前期会被英灵重战士压过，但高等级后是<b>伤害最高的重战士</b>。红莲迷宫再加入时等级＝离队时等级，因此提前练高他就是提前拿到最强重战。</dd></div>
   </dl>
@@ -775,8 +775,8 @@ party_html = """
 <article class="card" style="--c:#8fd0ff">
   <header><h4>雷欧娜</h4><p class="alias">Leone<span class="pill">轻战士（剑）</span><span class="pill prob">第3章</span></p></header>
   <dl>
-    <div><dt>决之技</dt><dd>Sublime Horn（16 段／+52）</dd></div>
-    <div><dt>初始技能</dt><dd>紫炎石增量（Spirit Control）</dd></div>
+    <div><dt>决之技</dt><dd>崇高之角（16 段／+52）</dd></div>
+    <div><dt>初始技能</dt><dd>紫炎石增量（紫炎控制）</dd></div>
     <div class="wide"><dt>点评</dt><dd>段数不错、起手很稳，但成长天花板低于塞蕾斯等英灵。她的真正价值是<b>离队时按等级给的武器</b>——务必在第3章末前拉到 Lv40。</dd></div>
   </dl>
   <p class="note">真身是女武神赫尔，受奥丁之命跟踪希尔梅利亚找龙之宝珠；后来逐渐真的把阿莉夏当妹妹看待。</p>
@@ -785,7 +785,7 @@ party_html = """
 <article class="card" style="--c:#ff9f7a">
   <header><h4>亚琉哲</h4><p class="alias">Arngrim<span class="pill">重战士（大剑）</span><span class="pill prob">第3章／第5章末起</span></p></header>
   <dl>
-    <div><dt>决之技</dt><dd>Final Blast（12 段／+46）</dd></div>
+    <div><dt>决之技</dt><dd>终极爆裂（12 段／+46）</dd></div>
     <div><dt>代表招式</dt><dd>High Wind／Wild Break／Surging Rush</dd></div>
     <div class="wide"><dt>点评</dt><dd>所有重战士中<b>攻击成长最高</b>，决之技也是重战士里最强的，适合「决之技连携」打法；单发倍率不如迪兰，但综合更稳。<b>离队前请练到 Lv40 拿 Bahamut Tear。</b></dd></div>
   </dl>
@@ -795,7 +795,7 @@ party_html = """
 <article class="card" style="--c:#d5a8ff">
   <header><h4>雷扎德·瓦雷斯</h4><p class="alias">Lezard Valeth<span class="pill">魔术师（杖）</span><span class="pill prob">第2～5章</span></p></header>
   <dl>
-    <div><dt>决之技</dt><dd>Animate Earth（炎属性・5 段／+35）</dd></div>
+    <div><dt>决之技</dt><dd>大地苏醒（炎属性・5 段／+35）</dd></div>
     <div><dt>特性</dt><dd>最早学会 Chaotic Rune；HP 成长高于一般法师</dd></div>
     <div class="wide"><dt>点评</dt><dd>菜单魔法数量偏少，本篇只能算过渡法师；但他的离队奖励（贤者之石碎片／何蒙库鲁斯之种）非常实用，<b>值得练到 Lv45</b>。</dd></div>
   </dl>
@@ -820,20 +820,20 @@ party_html = """
 <h3 class="sub">10-4　Soul Crush（决之技）一览</h3>
 <div class="tblwrap"><table class="mtx wide"><thead><tr>
 <th>角色</th><th>Soul Crush</th><th>段数</th><th>热量回复</th><th>备注</th></tr></thead><tbody>
-<tr><td class="mv"><b>阿莉夏</b></td><td>Nibelung Valesti One</td><td>8</td><td>+52</td><td class="who">第1～4章</td></tr>
-<tr><td class="mv"><b>阿莉夏</b></td><td>Nibelung Valesti Two</td><td>8</td><td>+58</td><td class="who">第5章中段起</td></tr>
-<tr><td class="mv"><b>鲁法斯</b></td><td>Blinding Blaze One</td><td>12</td><td>+66</td><td class="who">第1章～第5章中段</td></tr>
-<tr><td class="mv"><b>鲁法斯</b></td><td>Blinding Blaze Two</td><td>18</td><td>+76</td><td class="who">第5章中段起</td></tr>
-<tr><td class="mv"><b>迪兰</b></td><td>Violent Rage</td><td>6</td><td>+28</td><td class="who">段数少、回复低，不适合当连锁先手</td></tr>
-<tr><td class="mv"><b>雷欧娜</b></td><td>Sublime Horn</td><td>16</td><td>+52</td><td class="who">轻战士里段数最多</td></tr>
-<tr><td class="mv"><b>亚琉哲</b></td><td>Final Blast</td><td>12</td><td>+46</td><td class="who">重战士系最强决之技</td></tr>
-<tr><td class="mv"><b>雷扎德</b></td><td>Animate Earth（炎）</td><td>5</td><td>+35</td><td class="who">与普索隆／泽农同款大魔法</td></tr>
-<tr><td class="mv"><b>布拉姆斯</b></td><td>Bloody Curse</td><td>21</td><td>+58</td><td class="who">段数全角色最高之一</td></tr>
-<tr><td class="mv"><b>赫尔／蕾娜丝／希尔梅利亚</b></td><td>Nibelung Valesti Two</td><td>8</td><td>+58</td><td class="who">三女神共用同一招</td></tr>
-<tr><td class="mv"><b>真·瓦尔基里</b></td><td>Nibelung Valesti Three</td><td>9</td><td>+64</td><td class="who"><b>无视连锁位置直接补满热量</b>，全游戏最强</td></tr>
-<tr><td class="mv"><b>英灵・轻战士</b></td><td>Whirling Ripper</td><td>12</td><td>+46</td><td class="who">旧译 Wheeling Ripper</td></tr>
-<tr><td class="mv"><b>英灵・重战士</b></td><td>Soul Evocation</td><td>4</td><td>+35</td><td class="who">段数最少</td></tr>
-<tr><td class="mv"><b>英灵・弓战士</b></td><td>Pulverizing Storm</td><td>20</td><td>+57</td><td class="who">旧译 Crumble Gust</td></tr>
+<tr><td class="mv"><b>阿莉夏</b></td><td>尼伯龙根之裁·一</td><td>8</td><td>+52</td><td class="who">第1～4章</td></tr>
+<tr><td class="mv"><b>阿莉夏</b></td><td>尼伯龙根之裁·二</td><td>8</td><td>+58</td><td class="who">第5章中段起</td></tr>
+<tr><td class="mv"><b>鲁法斯</b></td><td>眩目烈焰·一</td><td>12</td><td>+66</td><td class="who">第1章～第5章中段</td></tr>
+<tr><td class="mv"><b>鲁法斯</b></td><td>眩目烈焰·二</td><td>18</td><td>+76</td><td class="who">第5章中段起</td></tr>
+<tr><td class="mv"><b>迪兰</b></td><td>狂暴怒击</td><td>6</td><td>+28</td><td class="who">段数少、回复低，不适合当连锁先手</td></tr>
+<tr><td class="mv"><b>雷欧娜</b></td><td>崇高之角</td><td>16</td><td>+52</td><td class="who">轻战士里段数最多</td></tr>
+<tr><td class="mv"><b>亚琉哲</b></td><td>终极爆裂</td><td>12</td><td>+46</td><td class="who">重战士系最强决之技</td></tr>
+<tr><td class="mv"><b>雷扎德</b></td><td>大地苏醒（炎）</td><td>5</td><td>+35</td><td class="who">与普索隆／泽农同款大魔法</td></tr>
+<tr><td class="mv"><b>布拉姆斯</b></td><td>血腥诅咒</td><td>21</td><td>+58</td><td class="who">段数全角色最高之一</td></tr>
+<tr><td class="mv"><b>赫尔／蕾娜丝／希尔梅利亚</b></td><td>尼伯龙根之裁·二</td><td>8</td><td>+58</td><td class="who">三女神共用同一招</td></tr>
+<tr><td class="mv"><b>真·瓦尔基里</b></td><td>尼伯龙根之裁·三</td><td>9</td><td>+64</td><td class="who"><b>无视连锁位置直接补满热量</b>，全游戏最强</td></tr>
+<tr><td class="mv"><b>英灵・轻战士</b></td><td>旋身撕裂</td><td>12</td><td>+46</td><td class="who">旧译 Wheeling Ripper</td></tr>
+<tr><td class="mv"><b>英灵・重战士</b></td><td>唤魂击</td><td>4</td><td>+35</td><td class="who">段数最少</td></tr>
+<tr><td class="mv"><b>英灵・弓战士</b></td><td>粉碎风暴</td><td>20</td><td>+57</td><td class="who">旧译 Crumble Gust</td></tr>
 </tbody></table></div>
 <p class="tip">连锁规则：第 1 发之后热量降到 80、第 2 发降到 60、第 3 发降到 40、第 4 发归零。所以<b>先放段数多、回复高的（鲁法斯、布拉姆斯、雷欧娜），最后放真·瓦尔基里</b>，能稳定打出 3～4 连 Soul Crush。</p>
 
@@ -1017,8 +1017,8 @@ HTML = f"""<!DOCTYPE html>
 <h2>五、职业共通的决之技与大魔法<small>CLASS SHARED</small></h2>
 <div class="rule"></div>
 <div class="grid">
-  <div class="box"><h5>决之技（Finisher）</h5><p>轻战士：<b>Whirling Ripper</b>（12 段，热量+46）<br>重战士：<b>Soul Evocation</b>（4 段，+35）<br>弓战士：<b>Pulverizing Storm</b>（20 段，+57）<br><span style="color:#8c9ab8;font-size:12.5px">早期英译资料写作 Wheeling Ripper／Crumble Gust，指同一招式。</span><br>同职业英灵共用决之技；第十个通常攻击需在红莲迷宫开箱取得（Second Ruin／Sonic Edge／Buster Shoot，同职业通用）。</p></div>
-  <div class="box"><h5>大魔法（Greater Magic）</h5><p><b>Animate Earth</b>（炎・5 段・热量+35）／<b>Tidal Wave</b>（冰・2 段・+68）／<b>Maleficent Harm</b>（土・2 段・+61）／<b>Gravity Blessing</b>（雷・1 段・+30）<br><b>Pale Flare</b>（暗・8 段・需「默示录之杖」）／<b>Phantom Destruction</b>（圣・8 段・需「圣杖 Telos」）。<br><span style="color:#8c9ab8;font-size:12.5px">旧译名：Grand Trigger／Cloudy Harm／Precede Gravity／Phantom Distraction，为同一招式。</span><br>大魔法可作为连段的第三段收尾，是法师的主要价值之一。</p></div>
+  <div class="box"><h5>决之技（Finisher）</h5><p>轻战士：<b>旋身撕裂</b>（12 段，热量+46）<br>重战士：<b>唤魂击</b>（4 段，+35）<br>弓战士：<b>粉碎风暴</b>（20 段，+57）<br><span style="color:#8c9ab8;font-size:12.5px">早期英译资料写作 轮转撕裂／崩裂阵风，指同一招式。</span><br>同职业英灵共用决之技；第十个通常攻击需在红莲迷宫开箱取得（第二毁灭／音速刃／爆裂射击，同职业通用）。</p></div>
+  <div class="box"><h5>大魔法（Greater Magic）</h5><p><b>大地苏醒</b>（炎・5 段・热量+35）／<b>潮汐</b>（冰・2 段・+68）／<b>恶毒之音</b>（土・2 段・+61）／<b>重力祝福</b>（雷・1 段・+30）<br><b>苍白烈焰</b>（暗・8 段・需「默示录之杖」）／<b>幻影毁灭</b>（圣・8 段・需「圣杖·终极」）。<br><span style="color:#8c9ab8;font-size:12.5px">旧译名：大地触发／阴云伤害／先行重力／幻影干扰，为同一招式。</span><br>大魔法可作为连段的第三段收尾，是法师的主要价值之一。</p></div>
   <div class="box"><h5>战魂的「真实」</h5><p>本作英灵没有专属剧情线，人物性格靠三处补完：菜单里的传记、特定组队时的<b>战斗前对话</b>、解放后在城镇/迷宫重逢时的台词。传记多半是「后世流传的版本」，与本人说法常有出入（例如菲蕾丝自称 17 岁）。</p></div>
 </div>
 

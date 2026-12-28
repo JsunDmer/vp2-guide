@@ -11,7 +11,7 @@
   "years": "112 – 146",
   "skill": "破防强化（Break Up）",
   "resist": "炎・冰 +20%，雷・暗 −20%",
-  "gm": "潮汐（Tidal Wave／冰）",
+  "gm": "潮汐／冰",
   "after": "丧失之森",
   "itemA": "米特拉圣水",
   "itemB": "—",
@@ -534,7 +534,7 @@
   "relic": "同上（同一遗物）",
   "prob": "25%",
   "years": "445 – 468",
-  "skill": "决之技槽增长提高（Heat Up）",
+  "skill": "决之技槽增长提高（热量提升）",
   "resist": "冰 +25%，其余 −5%",
   "gm": "—",
   "after": "柯里安托鲁村・民家",
@@ -656,9 +656,7 @@
    }
   ],
   "spells": [],
-  "skillRefs": [
-   "ヒートアップ"
-  ]
+  "skillRefs": []
  },
  {
   "id": 5,
@@ -670,7 +668,7 @@
   "relic": "上一遗物再往前走约 2 个画面",
   "prob": "50%",
   "years": "548 – 577",
-  "skill": "紫炎石增量（Spirit Control）",
+  "skill": "紫炎石增量（紫炎控制）",
   "resist": "雷 +20%，暗 −20%",
   "gm": "—",
   "after": "维尔诺亚・民家",
@@ -792,9 +790,7 @@
    }
   ],
   "spells": [],
-  "skillRefs": [
-   "スピリットコントロール"
-  ]
+  "skillRefs": []
  },
  {
   "id": 6,
@@ -1216,7 +1212,7 @@
   "years": "563 – 601",
   "skill": "超载（Overload）",
   "resist": "雷 +20%，炎 −20%",
-  "gm": "重力祝福（Gravity Blessing／雷）",
+  "gm": "重力祝福／雷",
   "after": "昏暗妄执之馆",
   "itemA": "50000 OTH",
   "itemB": "—",
@@ -1469,7 +1465,7 @@
   "years": "724 – 752",
   "skill": "植物杀手（Plant Killer）",
   "resist": "雷 +20%，炎 −20%",
-  "gm": "恶毒之音（Maleficent Harm／土）",
+  "gm": "恶毒之音／土",
   "after": "昏暗妄执之馆",
   "itemA": "无欠的护身符",
   "itemB": "—",
@@ -2266,7 +2262,7 @@
   "years": "539 – 581",
   "skill": "孤立挣扎（Solitary Struggle）",
   "resist": "暗 +20%，土 −20%",
-  "gm": "恶毒之音（Maleficent Harm／土）",
+  "gm": "恶毒之音／土",
   "after": "斯卡维亚溪谷",
   "itemA": "贵族灵药",
   "itemB": "—",
@@ -2517,7 +2513,7 @@
   "relic": "水门机关左侧一个画面的高台（先打掉大型怪，再与漂浮的小怪交换位置）",
   "prob": "90%",
   "years": "564 – 622",
-  "skill": "虚招（Feint）",
+  "skill": "虚招（虚招）",
   "resist": "炎 +20%",
   "gm": "—",
   "after": "港镇佐鲁迪・教会",
@@ -3471,7 +3467,7 @@
   "years": "423 – 450",
   "skill": "心灵爆发（Mind Burst）",
   "resist": "圣・暗 −20%，其余 +10%",
-  "gm": "大地苏醒（Animate Earth／炎）",
+  "gm": "大地苏醒／炎",
   "after": "图尔根矿山",
   "itemA": "—",
   "itemB": "超驱动",
@@ -3724,7 +3720,7 @@
   "years": "554 – 581",
   "skill": "魔法抵抗（Resist Magic）",
   "resist": "圣 +20%，暗 −20%",
-  "gm": "重力祝福（Gravity Blessing／雷）",
+  "gm": "重力祝福／雷",
   "after": "图尔根矿山",
   "itemA": "超驱动",
   "itemB": "—",
@@ -3977,7 +3973,7 @@
   "years": "573 – ",
   "skill": "弑神者（God Slayer）",
   "resist": "全部 0",
-  "gm": "重力祝福（Gravity Blessing／雷）",
+  "gm": "重力祝福／雷",
   "after": "奥杜拉水上神殿",
   "itemA": "—",
   "itemB": "—",
@@ -5182,7 +5178,7 @@
   "years": "562 – 586",
   "skill": "魔法控制（Magic Control）",
   "resist": "炎 +20%，圣 −20%",
-  "gm": "大地苏醒（Animate Earth／炎）",
+  "gm": "大地苏醒／炎",
   "after": "萨玛沙漠",
   "itemA": "—",
   "itemB": "—",
@@ -5445,7 +5441,7 @@
   "years": "658 – 681",
   "skill": "昆虫杀手（Insect Slayer）",
   "resist": "土 +20%，暗 −20%",
-  "gm": "恶毒之音（Maleficent Harm／土）",
+  "gm": "恶毒之音／土",
   "after": "萨玛沙漠",
   "itemA": "至上级灵药",
   "itemB": "—",
@@ -6379,7 +6375,7 @@
   "years": "390 – 418",
   "skill": "鳞甲粉碎（Scale Slasher）",
   "resist": "暗 +20%，冰 −20%",
-  "gm": "潮汐（Tidal Wave／冰）",
+  "gm": "潮汐／冰",
   "after": "港镇佐鲁迪・民家",
   "itemA": "—",
   "itemB": "炼金术之书",

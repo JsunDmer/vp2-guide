@@ -232,7 +232,6 @@ private fun AppRoot() {
                     onTab = { roleTab = it },
                     einherjar = einherjar,
                     party = party,
-                    skills = skillDoc,
                     onSelectEin = { einDetail = it },
                     onSelectParty = { partyDetail = it },
                     state = roleState
