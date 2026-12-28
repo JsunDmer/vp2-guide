@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -186,7 +186,7 @@ fun ListCard(modifier: Modifier = Modifier, accent: Color = Color.Transparent, o
 
 @Composable
 fun DetailArrow(description: String = "查看详情") {
-    Icon(Icons.Default.ChevronRight, contentDescription = description, tint = Gold, modifier = Modifier.size(24.dp))
+    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = description, tint = Gold, modifier = Modifier.size(24.dp))
 }
 
 @Composable
