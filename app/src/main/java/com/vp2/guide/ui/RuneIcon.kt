@@ -171,7 +171,7 @@ fun RuneIcon(
 }
 
 /**
- * 一个符文胶囊：仅显示原版图标（ffsky GIF / 色块回退）。
+ * 一个符文按钮：直接展示原版 GIF，不套胶囊底色或边框。
  * 文本标签已去掉，因为原版图标本身已足够辨识，且同一行并列多枚时更紧凑；可访问性名称仍由 RuneIcon.contentDescription 保留。
  */
 @Composable
@@ -187,9 +187,8 @@ fun RuneChip(
     val t = runeTokenColor(name, accent)
     val resolvedContext = contextColor ?: colorKey(name)
     Surface(
-        shape = RoundedCornerShape(50),
-        color = t.copy(alpha = 0.12f),
-        border = BorderStroke(1.dp, t.copy(alpha = 0.45f)),
+        color = Color.Transparent,
+        border = null,
         modifier = if (onClick != null) modifier.heightIn(min = 48.dp).clickable { onClick() } else modifier
     ) {
         Row(

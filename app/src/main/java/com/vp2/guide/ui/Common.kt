@@ -136,13 +136,14 @@ fun EmptyState(text: String) {
 fun Chip(text: String, selected: Boolean, accent: Color = Gold, onClick: () -> Unit) {
     Surface(
         shape = RoundedCornerShape(50),
-        color = if (selected) accent else PanelBg.copy(alpha = 0.35f),
-        border = BorderStroke(1.dp, if (selected) accent else Line),
-        modifier = Modifier.padding(end = 8.dp).heightIn(min = 48.dp).clickable { onClick() }
+        // 选中态不用整块金色，未选中也不描边；避免筛选控件变成一排药丸。
+        color = if (selected) Gold.copy(alpha = 0.16f) else Color.Transparent,
+        border = null,
+        modifier = Modifier.padding(end = 4.dp).heightIn(min = 48.dp).clickable { onClick() }
     ) {
         Text(
             text = text,
-            color = if (selected) Bg else InkSub,
+            color = if (selected) Gold else InkSub,
             style = MaterialTheme.typography.labelMedium,
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp)
         )
