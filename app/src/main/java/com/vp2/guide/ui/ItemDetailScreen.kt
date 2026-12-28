@@ -76,7 +76,7 @@ fun ItemDetailScreen(
                             Spacer(Modifier.width(6.dp))
                             Pill(
                                 "决之技 ${entry.soulCrush}",
-                                if (entry.soulCrush == "可") Gold else InkFaint
+                                if (entry.soulCrush == "可") Color(0xFFA9E08A) else Color(0xFFE07A6B)
                             )
                         }
                         if (entry.kind == "装备" && entry.rune.isNotEmpty()) {

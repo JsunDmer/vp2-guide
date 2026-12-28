@@ -225,7 +225,7 @@ private fun EquipCard(e: EquipItem, enemies: List<Enemy>, onEnemy: (Enemy) -> Un
                             ) {
                                 Pill(
                                     "决之技 ${e.soulCrush}",
-                                    if (e.soulCrush == "可") Gold else InkFaint
+                                    if (e.soulCrush == "可") Color(0xFFA9E08A) else Color(0xFFE07A6B)
                                 )
                                 if (e.attacks.isNotEmpty()) {
                                     Spacer(Modifier.width(5.dp))
