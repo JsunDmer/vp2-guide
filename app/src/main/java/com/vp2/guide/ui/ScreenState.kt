@@ -70,6 +70,8 @@ class MagicState {
 }
 
 class RoleState {
+    /** 英灵页内部的二级视图：0 图鉴 / 1 招式 / 2 魔法 */
+    var einView by mutableStateOf(0)
     val ein = EinherjarState()
     val move = MoveState()
     val charSkill = CharSkillState()

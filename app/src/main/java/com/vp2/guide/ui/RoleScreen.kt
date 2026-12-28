@@ -28,7 +28,7 @@ import com.vp2.guide.data.PartyMember
 import com.vp2.guide.data.SkillDoc
 import com.vp2.guide.ui.Pill
 
-/** 角色：英灵 / 招式 / 魔法 / 技能 / 主角团 五个视图合在一个 Tab 里 */
+/** 角色：英灵（内含图鉴 / 招式 / 魔法）/ 技能 / 主角团 三个一级视图 */
 @Composable
 fun RoleScreen(
     tab: Int,
@@ -57,17 +57,28 @@ fun RoleScreen(
                 .padding(start = 16.dp, end = 16.dp, bottom = 2.dp)
         ) {
             Chip(text = "英灵 ${einherjar.size}", selected = tab == 0) { onTab(0) }
-            Chip(text = "招式 $atkTotal", selected = tab == 1) { onTab(1) }
-            Chip(text = "魔法 $magicTotal", selected = tab == 2) { onTab(2) }
-            Chip(text = "技能 $skillTotal", selected = tab == 3) { onTab(3) }
-            Chip(text = "主角团 ${party.size}", selected = tab == 4) { onTab(4) }
+            Chip(text = "技能 $skillTotal", selected = tab == 1) { onTab(1) }
+            Chip(text = "主角团 ${party.size}", selected = tab == 2) { onTab(2) }
+        }
+        // 招式和魔法是英灵的资料子视图，不与「技能」「主角团」并列为一级入口。
+        if (tab == 0) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 2.dp)
+            ) {
+                Chip(text = "图鉴 ${einherjar.size}", selected = state.einView == 0) { state.einView = 0 }
+                Chip(text = "招式 $atkTotal", selected = state.einView == 1) { state.einView = 1 }
+                Chip(text = "魔法 $magicTotal", selected = state.einView == 2) { state.einView = 2 }
+            }
         }
         Box(modifier = Modifier.weight(1f)) {
-            when (tab) {
-                0 -> EinherjarListScreen(einherjar, onSelectEin, embedded = true, state = state.ein)
-                1 -> EinherjarMoveLibrary(einherjar, state.move)
-                2 -> MagicLibrary(einherjar = einherjar, state = state.magic)
-                3 -> CharSkillLibrary(
+            when {
+                tab == 0 && state.einView == 0 -> EinherjarListScreen(einherjar, onSelectEin, embedded = true, state = state.ein)
+                tab == 0 && state.einView == 1 -> EinherjarMoveLibrary(einherjar, state.move)
+                tab == 0 -> MagicLibrary(einherjar = einherjar, state = state.magic)
+                tab == 1 -> CharSkillLibrary(
                     skills = skills ?: SkillDoc(),
                     einherjar = einherjar,
                     state = state.charSkill
