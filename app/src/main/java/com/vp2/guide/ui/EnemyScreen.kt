@@ -44,6 +44,7 @@ fun EnemyScreen(
     doc: EnemyDoc,
     items: Map<String, ItemEntry> = emptyMap(),
     onItem: (ItemEntry) -> Unit = {},
+    onEnemy: (Enemy) -> Unit = {},
     state: EnemyState = remember { EnemyState() }
 ) {
     val query = state.query
@@ -68,23 +69,7 @@ fun EnemyScreen(
     Column(modifier = Modifier.fillMaxSize()) {
         ScreenHeader("敌人图鉴", "ENEMY · ${doc.enemies.size}")
 
-        OutlinedTextField(
-            value = query,
-            onValueChange = { state.query = it },
-            singleLine = true,
-            placeholder = { Text("搜敌人 / LA / 掉落 / 迷宫（如 巴哈姆特、屠龙剑）", fontSize = 12.5.sp) },
-            trailingIcon = {
-                if (query.isNotEmpty()) {
-                    Text(
-                        "清除", color = Gold, fontSize = 12.sp,
-                        modifier = Modifier.padding(end = 8.dp).clickable { state.query = "" }
-                    )
-                }
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-        )
+        SearchField(query, { state.query = it }, "搜敌人 / LA / 掉落 / 迷宫")
 
         Row(
             modifier = Modifier
@@ -102,28 +87,28 @@ fun EnemyScreen(
         Text(
             text = "${shown.size} 只 · 黄色名字＝有 LA 掉落 · 中文名为直译参考",
             color = InkFaint,
-            fontSize = 11.sp,
+            fontSize = 12.sp,
             modifier = Modifier.padding(start = 16.dp, bottom = 2.dp)
         )
         Text(
             text = "掉落配色：赤 / 青 / 绿 / 无色 / 素材＝物品符文色（可凑技能），金色＝消耗品 / 素材，⚔ 粗体＝武器",
             color = InkFaint,
-            fontSize = 11.sp,
-            lineHeight = 16.sp,
+            fontSize = 12.sp,
+            lineHeight = 18.sp,
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 4.dp)
         )
 
         LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth()) {
             if (shown.isEmpty()) item { EmptyState("没有符合条件的敌人") }
-            items(shown, key = { it.name }) { e -> EnemyCard(e, items, onItem) }
+            items(shown, key = { it.name }) { e -> EnemyCard(e, items, onItem, onEnemy) }
 
             item {
                 Text(
                     text = "※ 稀有标记敌人只在指定标记处战斗时低概率出现；" +
                         "出现率在切换地图那一刻就定了，跑了十几次都没出就换张图再回来。",
-                    color = InkFaint.copy(alpha = 0.85f),
-                    fontSize = 11.sp,
-                    lineHeight = 15.sp,
+                    color = InkDim,
+                    fontSize = 12.sp,
+                    lineHeight = 18.sp,
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)
                 )
             }
@@ -133,68 +118,66 @@ fun EnemyScreen(
 }
 
 @Composable
-private fun EnemyCard(e: Enemy, items: Map<String, ItemEntry>, onItem: (ItemEntry) -> Unit) {
-    Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 3.dp)) {
-        Panel(accent = if (e.la.isNotBlank()) Gold.copy(alpha = 0.45f) else Line) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = e.nameCn.ifBlank { e.name },
-                        color = if (e.la.isNotBlank()) Gold else InkMain,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-                Text("HP ", color = InkFaint, fontSize = 11.sp)
-                Text(e.hp, color = InkDim, fontSize = 11.5.sp)
-            }
-
-            Row(modifier = Modifier.padding(top = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("弱点 ", color = InkFaint, fontSize = 11.sp)
+private fun EnemyCard(e: Enemy, items: Map<String, ItemEntry>, onItem: (ItemEntry) -> Unit, onEnemy: (Enemy) -> Unit) {
+    ListCard(accent = if (e.la.isNotBlank()) Gold.copy(alpha = 0.45f) else Line, onClick = { onEnemy(e) }) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = if (e.weak == "-") "无" else e.weak,
-                    color = if (e.weak == "-") InkFaint else elementColor(e.weak.take(1).toString()),
-                    fontSize = 11.5.sp
-                )
-                if (e.exp.isNotBlank()) {
-                    Spacer(modifier = Modifier.width(10.dp))
-                    Text("EXP ${e.exp}", color = InkFaint, fontSize = 11.sp)
-                }
-                if (e.oth.isNotBlank()) {
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("OTH ${othNum(e.oth)}", color = InkFaint, fontSize = 11.sp)
-                }
-            }
-
-            if (e.la.isNotBlank()) {
-                Row(modifier = Modifier.padding(top = 4.dp)) {
-                    Text("LA ", color = Gold.copy(alpha = 0.92f), fontSize = 11.5.sp, lineHeight = 16.sp)
-                    LinkedItemText(
-                        text = e.laCn.ifBlank { e.la },
-                        items = items, color = Gold.copy(alpha = 0.92f),
-                        fontSize = 11.5.sp, lineHeight = 16.sp, onItem = onItem
-                    )
-                }
-            }
-            if (e.drop.isNotBlank()) {
-                Row(modifier = Modifier.padding(top = 2.dp)) {
-                    Text("掉落 ", color = InkFaint, fontSize = 11.5.sp, lineHeight = 15.sp)
-                    LinkedItemText(
-                        text = e.dropCn.ifBlank { e.drop },
-                        items = items, color = InkFaint,
-                        fontSize = 11.5.sp, lineHeight = 15.sp, onItem = onItem
-                    )
-                }
-            }
-            if (e.dungeons.isNotEmpty()) {
-                Text(
-                    text = "出没 " + e.dungeons.joinToString("／"),
-                    color = InkDim,
-                    fontSize = 11.sp,
-                    lineHeight = 16.sp,
-                    modifier = Modifier.padding(top = 4.dp)
+                    text = e.nameCn.ifBlank { e.name },
+                    color = if (e.la.isNotBlank()) Gold else InkMain,
+                    style = MaterialTheme.typography.titleMedium
                 )
             }
+            Text("HP ", color = InkDim, fontSize = 12.sp)
+            Text(e.hp, color = InkSub, fontSize = 13.sp)
+            DetailArrow()
+        }
+
+        Row(modifier = Modifier.padding(top = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("弱点 ", color = InkDim, fontSize = 12.sp)
+            Text(
+                text = if (e.weak == "-") "无" else e.weak,
+                color = if (e.weak == "-") InkDim else elementColor(e.weak.take(1).toString()),
+                fontSize = 13.sp
+            )
+            if (e.exp.isNotBlank()) {
+                Spacer(modifier = Modifier.width(10.dp))
+                Text("EXP ${e.exp}", color = InkDim, fontSize = 12.sp)
+            }
+            if (e.oth.isNotBlank()) {
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("OTH ${othNum(e.oth)}", color = InkDim, fontSize = 12.sp)
+            }
+        }
+
+        if (e.la.isNotBlank()) {
+            Row(modifier = Modifier.padding(top = 5.dp)) {
+                Text("LA ", color = Gold, fontSize = 13.sp, lineHeight = 21.sp)
+                LinkedItemText(
+                    text = e.laCn.ifBlank { e.la },
+                    items = items, color = Gold,
+                    fontSize = 14.sp, lineHeight = 21.sp, onItem = onItem
+                )
+            }
+        }
+        if (e.drop.isNotBlank()) {
+            Row(modifier = Modifier.padding(top = 3.dp)) {
+                Text("掉落 ", color = InkDim, fontSize = 13.sp, lineHeight = 21.sp)
+                LinkedItemText(
+                    text = e.dropCn.ifBlank { e.drop },
+                    items = items, color = InkSub,
+                    fontSize = 14.sp, lineHeight = 21.sp, onItem = onItem
+                )
+            }
+        }
+        if (e.dungeons.isNotEmpty()) {
+            Text(
+                text = "出没 " + e.dungeons.joinToString("／"),
+                color = InkDim,
+                fontSize = 12.sp,
+                lineHeight = 18.sp,
+                modifier = Modifier.padding(top = 5.dp)
+            )
         }
     }
 }

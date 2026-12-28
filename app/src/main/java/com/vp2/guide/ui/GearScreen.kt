@@ -31,15 +31,15 @@ fun GearScreen(
     stoneState: StoneState = remember { StoneState() }
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
-        ScreenHeader("装备", "EQUIPMENT · ${equip.items.size} 件 / 技能 ${skills.skills.size} / 封印石 ${stones.stones.size}")
-        Row(modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 2.dp)) {
-            Chip(text = "装备 ${equip.items.size}", selected = tab == 0) { onTab(0) }
-            Chip(text = "技能 ${skills.skills.size}", selected = tab == 1) { onTab(1) }
-            Chip(text = "封印石 ${stones.stones.size}", selected = tab == 2) { onTab(2) }
-        }
+        ScreenHeader("装备", "装备、技能与封印石的符文资料")
+        SectionTabs(
+            labels = listOf("装备 ${equip.items.size}", "技能 ${skills.skills.size}", "封印石 ${stones.stones.size}"),
+            selected = tab,
+            onSelect = onTab
+        )
         Box(modifier = Modifier.weight(1f)) {
             when (tab) {
-                0 -> EquipScreen(equip, embedded = true, state = equipState, enemies = enemies, onEnemy = onEnemy)
+                0 -> EquipScreen(equip, embedded = true, state = equipState, enemies = enemies, onEnemy = onEnemy, onItem = onItem)
                 1 -> SkillScreen(skills, equip = equip, embedded = true, state = skillState, onItem = onItem)
                 else -> StoneScreen(stones, embedded = true, state = stoneState)
             }

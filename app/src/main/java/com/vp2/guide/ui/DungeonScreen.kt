@@ -104,24 +104,7 @@ fun DungeonScreen(
     Column(modifier = Modifier.fillMaxSize()) {
         ScreenHeader("迷宫清单", "DUNGEON ${doc.dungeons.count { it.kind == "dg" }} · TOWN ${doc.dungeons.count { it.kind == "town" }}")
 
-        // 搜索
-        OutlinedTextField(
-            value = query,
-            onValueChange = { state.query = it },
-            singleLine = true,
-            placeholder = { Text("搜地点 / Boss / 宝箱 / 敌人 / 英灵", fontSize = 12.5.sp) },
-            trailingIcon = {
-                if (query.isNotEmpty()) {
-                    Text(
-                        "清除", color = Gold, fontSize = 12.sp,
-                        modifier = Modifier.padding(end = 8.dp).clickable { state.query = "" }
-                    )
-                }
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-        )
+        SearchField(query, { state.query = it }, "搜地点 / Boss / 宝箱 / 敌人 / 英灵")
 
         // 类型筛选：城镇 / 迷宫 / 隐藏迷宫 分开列
         Row(
@@ -159,7 +142,7 @@ fun DungeonScreen(
         Text(
             text = "共 ${shown.size} 处地点 · 点卡片进入详情",
             color = InkFaint,
-            fontSize = 11.sp,
+            fontSize = 12.sp,
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 4.dp)
         )
 
@@ -201,46 +184,23 @@ fun DungeonScreen(
 @Composable
 private fun DungeonCard(d: Dungeon, onOpen: () -> Unit) {
     val accent = chapterColor(d.ch)
-    Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp)) {
-        Panel(accent = Line) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { onOpen() }
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Pill(text = if (d.ch == 0) "SG" else "CH${d.ch}", color = accent)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(d.cn, color = InkMain, fontSize = 15.5.sp, fontWeight = FontWeight.Bold)
-                    Spacer(modifier = Modifier.weight(1f))
-                    Text(
-                        text = "详情 ›",
-                        color = Gold.copy(alpha = 0.85f),
-                        fontSize = 11.sp
-                    )
-                }
-                // 只显示中文，不再显示地点的日文原名；「城镇 / 隐藏迷宫」「有商店」标签保留
-                val tags = ArrayList<String>(2)
-                if (d.kind != "dg") tags.add(kindLabel(d.kind))
-                if (d.shop) tags.add("有商店")
-                if (tags.isNotEmpty()) {
-                    Text(
-                        text = tags.joinToString(" · "),
-                        color = InkDim,
-                        fontSize = 11.5.sp,
-                        modifier = Modifier.padding(top = 2.dp)
-                    )
-                }
-                val bits = summaryBits(d)
-                if (bits.isNotEmpty()) {
-                    Text(
-                        text = bits.joinToString("　"),
-                        color = InkDim,
-                        fontSize = 11.5.sp,
-                        modifier = Modifier.padding(top = 5.dp)
-                    )
-                }
-            }
+    ListCard(onClick = onOpen) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Pill(text = if (d.ch == 0) "SG" else "CH${d.ch}", color = accent)
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(d.cn, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            DetailArrow()
+        }
+        // 只显示中文；「城镇 / 隐藏迷宫」「有商店」标签保留
+        val tags = ArrayList<String>(2)
+        if (d.kind != "dg") tags.add(kindLabel(d.kind))
+        if (d.shop) tags.add("有商店")
+        if (tags.isNotEmpty()) {
+            Text(tags.joinToString(" · "), color = InkDim, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
+        }
+        val bits = summaryBits(d)
+        if (bits.isNotEmpty()) {
+            Text(bits.joinToString(" · "), color = InkSub, fontSize = 13.sp, lineHeight = 20.sp, modifier = Modifier.padding(top = 6.dp))
         }
     }
 }
@@ -333,7 +293,7 @@ fun DungeonDetailScreen(
                 Text(
                     text = tags.joinToString(" · "),
                     color = InkDim,
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     modifier = Modifier.padding(top = 3.dp)
                 )
             }
@@ -342,7 +302,7 @@ fun DungeonDetailScreen(
                 Text(
                     text = bits.joinToString("　"),
                     color = InkFaint,
-                    fontSize = 11.5.sp,
+                    fontSize = 12.sp,
                     modifier = Modifier.padding(top = 2.dp)
                 )
             }
@@ -375,10 +335,10 @@ fun DungeonDetailScreen(
                 SectionTitle("关键宝箱 / 道具", "ITEMS")
                 for (c in d.chestsCn) {
                     Row(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-                        Text("·", color = accent.copy(alpha = 0.8f), fontSize = 12.5.sp, modifier = Modifier.width(10.dp))
+                        Text("·", color = accent.copy(alpha = 0.8f), fontSize = 13.sp, modifier = Modifier.width(10.dp))
                         LinkedItemText(
                             text = c, items = items, color = InkSub,
-                            fontSize = 12.5.sp, lineHeight = 18.sp, onItem = onItem
+                            fontSize = 13.sp, lineHeight = 18.sp, onItem = onItem
                         )
                     }
                 }
@@ -389,8 +349,8 @@ fun DungeonDetailScreen(
                 Text(
                     "掉落配色：赤 / 青 / 绿 / 无色 ＝符文色，金色＝消耗品 / 素材，⚔ 粗体＝武器",
                     color = InkFaint,
-                    fontSize = 11.sp,
-                    lineHeight = 16.sp,
+                    fontSize = 12.sp,
+                    lineHeight = 18.sp,
                     modifier = Modifier.padding(bottom = 4.dp)
                 )
                 EnemyHeader()
@@ -411,11 +371,11 @@ fun DungeonDetailScreen(
                         Text(
                             text = s.cn,
                             color = Gold,
-                            fontSize = 12.5.sp,
+                            fontSize = 13.sp,
                             textDecoration = TextDecoration.Underline,
                             modifier = Modifier.weight(1f)
                         )
-                        Text("COST ${s.cost}", color = Gold.copy(alpha = 0.8f), fontSize = 11.5.sp)
+                        Text("COST ${s.cost}", color = Gold.copy(alpha = 0.8f), fontSize = 12.sp)
                         Spacer(Modifier.width(4.dp))
                         Text("详情 ›", color = InkFaint, fontSize = 10.5.sp)
                     }
@@ -432,20 +392,20 @@ fun DungeonDetailScreen(
                         Text(
                             text = e.cn,
                             color = classColor(e.cls),
-                            fontSize = 12.5.sp,
+                            fontSize = 13.sp,
                             fontWeight = FontWeight.Medium,
                             modifier = Modifier.width(96.dp)
                         )
                         Text(
                             text = e.cls,
                             color = InkFaint,
-                            fontSize = 11.sp,
+                            fontSize = 12.sp,
                             modifier = Modifier.width(62.dp)
                         )
                         Text(
                             text = e.relic,
                             color = InkDim,
-                            fontSize = 11.5.sp,
+                            fontSize = 12.sp,
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -470,8 +430,8 @@ fun DungeonDetailScreen(
 @Composable
 private fun BulletLine(text: String, accent: Color) {
     Row(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-        Text("·", color = accent.copy(alpha = 0.8f), fontSize = 12.5.sp, modifier = Modifier.width(10.dp))
-        Text(text, color = InkSub, fontSize = 12.5.sp, lineHeight = 18.sp)
+        Text("·", color = accent.copy(alpha = 0.8f), fontSize = 13.sp, modifier = Modifier.width(10.dp))
+        Text(text, color = InkSub, fontSize = 13.sp, lineHeight = 18.sp)
     }
 }
 
@@ -502,33 +462,33 @@ private fun BossGuideCard(
                 }
                 // 血量 / 弱点 / 耐性
                 Row(modifier = Modifier.padding(top = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("HP ${g.hp}", color = InkDim, fontSize = 11.sp)
+                    Text("HP ${g.hp}", color = InkDim, fontSize = 12.sp)
                     if (g.weak.isNotBlank()) {
                         Spacer(Modifier.width(10.dp))
-                        Text("弱点 ${g.weak}", color = accent, fontSize = 11.sp)
+                        Text("弱点 ${g.weak}", color = accent, fontSize = 12.sp)
                     }
                 }
                 if (g.resist.isNotBlank()) {
-                    Text("耐性 ${g.resist}", color = InkDim, fontSize = 11.5.sp, modifier = Modifier.padding(top = 1.dp))
+                    Text("耐性 ${g.resist}", color = InkDim, fontSize = 12.sp, modifier = Modifier.padding(top = 1.dp))
                 }
                 if (g.drops.isNotBlank()) {
-                    Text("掉落 ${g.drops}", color = InkFaint, fontSize = 11.5.sp, lineHeight = 15.sp,
+                    Text("掉落 ${g.drops}", color = InkFaint, fontSize = 12.sp, lineHeight = 18.sp,
                         modifier = Modifier.padding(top = 2.dp))
                 }
                 if (g.phases.isNotEmpty()) {
-                    Text("血量 / 阶段", color = Gold.copy(alpha = 0.9f), fontSize = 11.5.sp, fontWeight = FontWeight.Bold,
+                    Text("血量 / 阶段", color = Gold.copy(alpha = 0.9f), fontSize = 12.sp, fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(top = 5.dp))
-                    for (p in g.phases) Text("· $p", color = InkSub, fontSize = 11.5.sp, lineHeight = 17.sp)
+                    for (p in g.phases) Text("· $p", color = InkSub, fontSize = 12.sp, lineHeight = 18.sp)
                 }
                 if (g.tips.isNotEmpty()) {
-                    Text("打法", color = Gold.copy(alpha = 0.9f), fontSize = 11.5.sp, fontWeight = FontWeight.Bold,
+                    Text("打法", color = Gold.copy(alpha = 0.9f), fontSize = 12.sp, fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(top = 5.dp))
-                    for (t in g.tips) Text("· $t", color = InkSub, fontSize = 11.5.sp, lineHeight = 17.sp)
+                    for (t in g.tips) Text("· $t", color = InkSub, fontSize = 12.sp, lineHeight = 18.sp)
                 }
                 if (g.notes.isNotEmpty()) {
-                    Text("坑 / 备注", color = Gold.copy(alpha = 0.9f), fontSize = 11.5.sp, fontWeight = FontWeight.Bold,
+                    Text("坑 / 备注", color = Gold.copy(alpha = 0.9f), fontSize = 12.sp, fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(top = 5.dp))
-                    for (n in g.notes) Text("· $n", color = InkDim, fontSize = 11.sp, lineHeight = 16.sp)
+                    for (n in g.notes) Text("· $n", color = InkDim, fontSize = 12.sp, lineHeight = 18.sp)
                 }
             }
         }
@@ -538,9 +498,9 @@ private fun BossGuideCard(
 @Composable
 private fun EnemyHeader() {
     Row(modifier = Modifier.fillMaxWidth().padding(bottom = 3.dp)) {
-        Text("名称", color = InkFaint, fontSize = 11.sp, modifier = Modifier.weight(1f))
-        Text("HP", color = InkFaint, fontSize = 11.sp, modifier = Modifier.width(54.dp))
-        Text("弱点", color = InkFaint, fontSize = 11.sp, modifier = Modifier.width(58.dp))
+        Text("名称", color = InkFaint, fontSize = 12.sp, modifier = Modifier.weight(1f))
+        Text("HP", color = InkFaint, fontSize = 12.sp, modifier = Modifier.width(54.dp))
+        Text("弱点", color = InkFaint, fontSize = 12.sp, modifier = Modifier.width(58.dp))
     }
     Column(
         modifier = Modifier
@@ -578,7 +538,7 @@ private fun BossRow(boss: String, enemies: Map<String, Enemy>, onEnemy: (Enemy) 
     }
     androidx.compose.foundation.text.ClickableText(
         text = annotated,
-        style = androidx.compose.ui.text.TextStyle(color = InkSub, fontSize = 12.5.sp, lineHeight = 18.sp),
+        style = androidx.compose.ui.text.TextStyle(color = InkSub, fontSize = 13.sp, lineHeight = 18.sp),
         onClick = { offset ->
             val anns = annotated.getStringAnnotations("enemy", offset, offset)
             anns.firstOrNull()?.let { a -> enemies[a.item]?.let(onEnemy) }
@@ -611,37 +571,37 @@ private fun EnemyRow(
                     textDecoration = if (target != null) TextDecoration.Underline else null
                 )
             }
-            Text(e.hp, color = InkDim, fontSize = 11.sp, modifier = Modifier.width(54.dp))
+            Text(e.hp, color = InkDim, fontSize = 12.sp, modifier = Modifier.width(54.dp))
             Text(
                 text = e.weak,
                 color = if (e.weak == "-") InkFaint else accent,
-                fontSize = 11.sp,
+                fontSize = 12.sp,
                 modifier = Modifier.width(58.dp)
             )
         }
         if (e.la.isNotBlank()) {
             Row(modifier = Modifier.padding(top = 1.dp)) {
-                Text("LA ", color = Gold.copy(alpha = 0.9f), fontSize = 11.5.sp, lineHeight = 15.sp)
+                Text("LA ", color = Gold.copy(alpha = 0.9f), fontSize = 12.sp, lineHeight = 18.sp)
                 LinkedItemText(
                     text = e.laCn, items = items, color = Gold.copy(alpha = 0.9f),
-                    fontSize = 11.5.sp, lineHeight = 15.sp, onItem = onItem
+                    fontSize = 12.sp, lineHeight = 18.sp, onItem = onItem
                 )
             }
         }
         if (e.drop.isNotBlank()) {
             Row {
-                Text("掉落 ", color = InkFaint, fontSize = 11.5.sp, lineHeight = 15.sp)
+                Text("掉落 ", color = InkFaint, fontSize = 12.sp, lineHeight = 18.sp)
                 LinkedItemText(
                     text = e.dropCn, items = items, color = InkFaint,
-                    fontSize = 11.5.sp, lineHeight = 15.sp, onItem = onItem
+                    fontSize = 12.sp, lineHeight = 18.sp, onItem = onItem
                 )
             }
         }
         if (e.exp.isNotBlank() || e.oth.isNotBlank()) {
             Text(
                 text = "EXP " + e.exp + "　OTH " + othNum(e.oth),
-                color = InkFaint.copy(alpha = 0.75f),
-                fontSize = 11.sp
+                color = InkDim,
+                fontSize = 12.sp
             )
         }
     }
@@ -670,15 +630,15 @@ private fun MerchantLinkRow(
                         "交易品 ${shop.goods.size} 件 · 可合成 ${shop.recipes.size} 条" +
                             (if (towns.isNotEmpty()) "　·　出现于 " + towns.joinToString(" / ") else ""),
                         color = InkDim,
-                        fontSize = 11.5.sp,
-                        lineHeight = 17.sp,
+                        fontSize = 12.sp,
+                        lineHeight = 18.sp,
                         modifier = Modifier.padding(top = 3.dp)
                     )
                     Text(
                         "与另一处的行商人是同一份货单，点这里看完整商店",
                         color = InkFaint,
-                        fontSize = 11.sp,
-                        lineHeight = 16.sp,
+                        fontSize = 12.sp,
+                        lineHeight = 18.sp,
                         modifier = Modifier.padding(top = 2.dp)
                     )
                 }
@@ -737,11 +697,11 @@ private fun ShopGoodRow(g: ShopGood, items: Map<String, ItemEntry>, onItem: (Ite
     ) {
         LinkedItemText(
             text = g.cn, items = items, color = InkSub,
-            fontSize = 12.5.sp, lineHeight = 18.sp, onItem = onItem,
+            fontSize = 13.sp, lineHeight = 18.sp, onItem = onItem,
             modifier = Modifier.weight(1f)
         )
         if (g.price.isNotBlank()) {
-            Text("${g.price} OTH", color = InkFaint, fontSize = 11.5.sp)
+            Text("${g.price} OTH", color = InkFaint, fontSize = 12.sp)
         }
     }
 }
@@ -752,19 +712,19 @@ private fun ShopRecipeRow(r: ShopRecipe, items: Map<String, ItemEntry>, onItem: 
         Row(verticalAlignment = Alignment.CenterVertically) {
             LinkedItemText(
                 text = r.cn, items = items, color = InkSub,
-                fontSize = 12.5.sp, lineHeight = 18.sp, onItem = onItem,
+                fontSize = 13.sp, lineHeight = 18.sp, onItem = onItem,
                 modifier = Modifier.weight(1f)
             )
             if (r.price.isNotBlank()) {
-                Text("${r.price} OTH", color = InkFaint, fontSize = 11.5.sp)
+                Text("${r.price} OTH", color = InkFaint, fontSize = 12.sp)
             }
         }
         if (r.mats.isNotEmpty()) {
             Row(modifier = Modifier.padding(top = 1.dp)) {
-                Text("材料 ", color = InkFaint, fontSize = 11.sp, modifier = Modifier.padding(end = 4.dp))
+                Text("材料 ", color = InkFaint, fontSize = 12.sp, modifier = Modifier.padding(end = 4.dp))
                 LinkedItemText(
                     text = r.mats.joinToString("、"), items = items, color = InkDim,
-                    fontSize = 11.5.sp, lineHeight = 15.sp, onItem = onItem,
+                    fontSize = 12.sp, lineHeight = 18.sp, onItem = onItem,
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -790,14 +750,14 @@ fun MerchantShopScreen(
                 "交易品 ${shop.goods.size} 件 · 可合成 ${shop.recipes.size} 条" +
                     (if (towns.isNotEmpty()) "　·　出现于 " + towns.joinToString(" / ") else ""),
                 color = InkDim,
-                fontSize = 11.5.sp,
+                fontSize = 12.sp,
                 modifier = Modifier.padding(top = 3.dp)
             )
             Text(
                 "柯里安托鲁村与维尔诺亚的行商人货单完全相同，这里合并列出一次。",
                 color = InkFaint,
-                fontSize = 11.sp,
-                lineHeight = 16.sp,
+                fontSize = 12.sp,
+                lineHeight = 18.sp,
                 modifier = Modifier.padding(top = 2.dp)
             )
             SectionTitle("商店", "SHOP")

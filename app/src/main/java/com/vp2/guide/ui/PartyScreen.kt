@@ -43,16 +43,8 @@ fun PartyListScreen(
         }
         items(members) { m ->
             val c = classColor(m.cls)
-            Surface(
-                shape = RoundedCornerShape(10.dp),
-                color = PanelBg.copy(alpha = 0.6f),
-                border = BorderStroke(1.dp, Line),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 4.dp)
-                    .clickable { onSelect(m) }
-            ) {
-                Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.Top) {
+            ListCard(onClick = { onSelect(m) }) {
+                Row(verticalAlignment = Alignment.Top) {
                     Box(
                         modifier = Modifier
                             .width(3.dp)
@@ -63,11 +55,11 @@ fun PartyListScreen(
                     // 左列放名字、职业标签和英文名；右列是整句的离队说明。
                     // 两列按固定比例分宽度，名字不再和右列抢空间，也就不会被挤成两三行。
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(m.cn, color = InkMain, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                        Text(m.cn, color = InkMain, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(4.dp))
                         Pill(m.cls, c)
                         Spacer(Modifier.height(3.dp))
-                        Text(m.en, color = InkFaint, fontSize = 11.5.sp)
+                        Text(m.en, color = InkFaint, fontSize = 12.sp)
                     }
                     Spacer(Modifier.width(10.dp))
                     // 右列比左列窄：最长的离队说明约 21 个字，这样分行后两行放得下。
@@ -80,8 +72,8 @@ fun PartyListScreen(
                         Text(
                             text = m.leave,
                             color = InkDim,
-                            fontSize = 11.sp,
-                            lineHeight = 16.sp,
+                            fontSize = 12.sp,
+                            lineHeight = 18.sp,
                             textAlign = TextAlign.End
                         )
                         if (m.rewards.isNotEmpty()) {
@@ -89,10 +81,11 @@ fun PartyListScreen(
                             Text(
                                 "Lv" + m.rewards.first().lv.filter { it.isDigit() } + " 奖励",
                                 color = Gold.copy(alpha = 0.85f),
-                                fontSize = 11.sp
+                                fontSize = 12.sp
                             )
                         }
                     }
+                    DetailArrow()
                 }
             }
         }
@@ -109,12 +102,12 @@ fun PartyDetailScreen(m: PartyMember, onBack: () -> Unit) {
 
         Column(modifier = Modifier.padding(horizontal = 16.dp)) {
             Text(m.cn, color = InkMain, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-            Text(m.en, color = InkFaint, fontSize = 11.5.sp)
+            Text(m.en, color = InkFaint, fontSize = 12.sp)
             if (m.aka.isNotEmpty()) {
                 Text(
                     "又名 " + m.aka.joinToString("／"),
                     color = InkDim,
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     modifier = Modifier.padding(top = 2.dp)
                 )
             }
@@ -129,7 +122,7 @@ fun PartyDetailScreen(m: PartyMember, onBack: () -> Unit) {
                 InfoRow("初始技能", m.skill, 66)
                 InfoRow("决之技", m.sc, 66)
             }
-            Text(m.note, color = InkSub, fontSize = 12.5.sp, lineHeight = 19.sp,
+            Text(m.note, color = InkSub, fontSize = 13.sp, lineHeight = 19.sp,
                 modifier = Modifier.padding(top = 12.dp))
 
             if (m.rewards.isNotEmpty()) {
@@ -144,13 +137,13 @@ fun PartyDetailScreen(m: PartyMember, onBack: () -> Unit) {
                             Spacer(Modifier.width(8.dp))
                             Text(r.item, color = InkMain, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                             Spacer(Modifier.weight(1f))
-                            Text(r.whenText, color = InkFaint, fontSize = 11.5.sp)
+                            Text(r.whenText, color = InkFaint, fontSize = 12.sp)
                         }
                         Text(
                             r.spec,
                             color = InkDim,
-                            fontSize = 11.5.sp,
-                            lineHeight = 16.sp,
+                            fontSize = 12.sp,
+                            lineHeight = 18.sp,
                             modifier = Modifier.padding(top = 4.dp)
                         )
                     }
@@ -158,7 +151,7 @@ fun PartyDetailScreen(m: PartyMember, onBack: () -> Unit) {
                 Text(
                     "二周目门槛 +5 级；练到门槛再放走，装备才拿得到。",
                     color = InkFaint,
-                    fontSize = 11.5.sp,
+                    fontSize = 12.sp,
                     modifier = Modifier.padding(top = 4.dp)
                 )
             }
@@ -170,8 +163,8 @@ fun PartyDetailScreen(m: PartyMember, onBack: () -> Unit) {
                     "「SG」＝红莲迷宫（炽天使之门）宝箱技；热量＝决之技槽增加量，" +
                         "合计越高越早能开决之技。",
                     color = InkFaint,
-                    fontSize = 11.5.sp,
-                    lineHeight = 15.sp,
+                    fontSize = 12.sp,
+                    lineHeight = 18.sp,
                     modifier = Modifier.padding(top = 2.dp)
                 )
                 m.moves.forEach { mv -> MoveCard(mv, c) }
@@ -183,7 +176,7 @@ fun PartyDetailScreen(m: PartyMember, onBack: () -> Unit) {
                     Text(
                         m.altNote,
                         color = InkDim,
-                        fontSize = 11.5.sp,
+                        fontSize = 12.sp,
                         lineHeight = 18.sp,
                         modifier = Modifier.padding(bottom = 4.dp)
                     )
@@ -216,27 +209,27 @@ private fun MoveCard(mv: Move, accent: androidx.compose.ui.graphics.Color) {
         // 日文原名与英文名并列在一行：中文为主，细节可回溯原文
         val aliases = listOf(mv.jp, mv.en).filter { it.isNotEmpty() && it != "—" && it != mv.cn }
         if (aliases.isNotEmpty()) {
-            Text(aliases.joinToString("　·　"), color = InkFaint, fontSize = 11.sp)
+            Text(aliases.joinToString("　·　"), color = InkFaint, fontSize = 12.sp)
         }
         Row(modifier = Modifier.padding(top = 5.dp)) {
             if (mv.spec.isNotEmpty() && mv.spec != "—") {
-                Text("热量×段数 ${mv.spec}", color = InkDim, fontSize = 11.5.sp)
+                Text("热量×段数 ${mv.spec}", color = InkDim, fontSize = 12.sp)
                 Spacer(Modifier.width(12.dp))
             }
             if (mv.elem.isNotEmpty() && mv.elem != "—") {
-                Text(mv.elem + "属性", color = elementTint(mv.elem), fontSize = 11.5.sp)
+                Text(mv.elem + "属性", color = elementTint(mv.elem), fontSize = 12.sp)
                 Spacer(Modifier.width(12.dp))
             }
             if (mv.eff.isNotEmpty() && mv.eff != "—") {
-                Text(mv.eff, color = InkSub, fontSize = 11.5.sp)
+                Text(mv.eff, color = InkSub, fontSize = 12.sp)
             }
         }
         if (mv.extra.isNotEmpty() && mv.extra != "—") {
-            Text(mv.extra, color = Gold.copy(alpha = 0.85f), fontSize = 11.5.sp,
+            Text(mv.extra, color = Gold.copy(alpha = 0.85f), fontSize = 12.sp,
                 modifier = Modifier.padding(top = 3.dp))
         }
         if (mv.note.isNotEmpty() && mv.note != "—") {
-            Text(mv.note, color = InkDim, fontSize = 11.5.sp, lineHeight = 17.sp,
+            Text(mv.note, color = InkDim, fontSize = 12.sp, lineHeight = 18.sp,
                 modifier = Modifier.padding(top = 3.dp))
         }
     }

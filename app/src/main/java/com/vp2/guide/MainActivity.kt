@@ -7,8 +7,17 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.Map
+import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,8 +26,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vp2.guide.data.Dungeon
@@ -62,7 +71,13 @@ class MainActivity : ComponentActivity() {
 
 // 封印石并入「装备」页的第三个子 Tab，底部导航从 6 个收敛为 5 个
 private val TAB_LABELS = listOf("角色", "装备", "迷宫", "敌人", "指南")
-private val TAB_BADGES = listOf("角", "装", "迷", "敌", "指")
+private val TAB_ICONS = listOf(
+    Icons.Default.Groups,
+    Icons.Default.Shield,
+    Icons.Default.Map,
+    Icons.Default.AutoAwesome,
+    Icons.Default.MenuBook
+)
 
 /** 详情页栈里的一层：迷宫（按中文名）、物品（按中文名）或敌人（按中文名） */
 private sealed class Crumb {
@@ -158,13 +173,19 @@ private fun AppRoot() {
                             crumbs = emptyList()
                         },
                         icon = {
-                            Text(
-                                TAB_BADGES[i],
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.Bold
+                            Icon(
+                                imageVector = TAB_ICONS[i],
+                                contentDescription = TAB_LABELS[i]
                             )
                         },
-                        label = { Text(TAB_LABELS[i], fontSize = 10.sp, maxLines = 1) }
+                        label = { Text(TAB_LABELS[i], fontSize = 12.sp, maxLines = 1) },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = Color(0xFF1A1408),
+                            selectedTextColor = com.vp2.guide.ui.Gold,
+                            unselectedIconColor = com.vp2.guide.ui.InkDim,
+                            unselectedTextColor = com.vp2.guide.ui.InkDim,
+                            indicatorColor = com.vp2.guide.ui.Gold
+                        )
                     )
                 }
             }
@@ -237,6 +258,7 @@ private fun AppRoot() {
                 tab == 3 -> EnemyScreen(
                     doc = enemyDoc, items = itemMap,
                     onItem = { openItem(it.cn) },
+                    onEnemy = { openEnemy(it) },
                     state = enemyState
                 )
                 else -> GuideScreen(

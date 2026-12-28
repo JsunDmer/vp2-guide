@@ -16,7 +16,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -50,7 +50,8 @@ fun EquipScreen(
     embedded: Boolean = false,
     state: EquipState = remember { EquipState() },
     enemies: List<Enemy> = emptyList(),
-    onEnemy: (Enemy) -> Unit = {}
+    onEnemy: (Enemy) -> Unit = {},
+    onItem: (EquipItem) -> Unit = {}
 ) {
     val query = state.query
     val cat = state.cat
@@ -79,21 +80,7 @@ fun EquipScreen(
     Column(modifier = Modifier.fillMaxSize()) {
         if (!embedded) ScreenHeader("装备图鉴", "EQUIPMENT · ${shown.size} / ${doc.items.size}")
 
-        OutlinedTextField(
-            value = query,
-            onValueChange = { state.query = it },
-            singleLine = true,
-            placeholder = { Text("搜索名称 / 效果 / 入手地点", fontSize = 13.sp, color = InkFaint) },
-            trailingIcon = {
-                if (query.isNotEmpty()) {
-                    Text(
-                        "清除", color = Gold, fontSize = 12.sp,
-                        modifier = Modifier.padding(end = 8.dp).clickable { state.query = "" }
-                    )
-                }
-            },
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
-        )
+        SearchField(query, { state.query = it }, "搜索名称 / 效果 / 入手地点")
 
         Row(
             modifier = Modifier
@@ -124,13 +111,13 @@ fun EquipScreen(
                 Text(
                     text = if (shapeFiltered) "形态：${shapeLabel(shape)}" else "形态筛选",
                     color = if (shapeFiltered) Gold else InkDim,
-                    fontSize = 11.5.sp,
+                    fontSize = 12.sp,
                     modifier = Modifier.weight(1f)
                 )
                 Text(
                     text = if (state.more) "收起 ▴" else "展开 ${shapeCounts.size} 种 ▾",
                     color = InkDim,
-                    fontSize = 11.5.sp,
+                    fontSize = 12.sp,
                     modifier = Modifier.clickable { state.more = !state.more }
                 )
             }
@@ -158,13 +145,13 @@ fun EquipScreen(
                 if (cur.note.isNotEmpty()) append("　·　${cur.note}")
             }
             Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 6.dp)) {
-                Text(extra, color = InkFaint, fontSize = 11.5.sp)
+                Text(extra, color = InkFaint, fontSize = 12.sp)
                 // 这一分类的固定符文也用带形状的胶囊画出来（如 剑 = 斩·红）
                 // 注：Kotlin 的 `!in` 右边要接集合，不能写成括号元组；这里逐个比较
                 if (cur.rune.isNotEmpty() && cur.rune != "任意色" && cur.rune != "无色" && cur.rune != "素材") {
                     Spacer(Modifier.height(3.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("符文 ", color = InkFaint, fontSize = 11.sp)
+                        Text("符文 ", color = InkFaint, fontSize = 12.sp)
                         RuneRow(runes = cur.rune, accent = runeColor(cur.rune), iconSize = 22.dp)
                     }
                 }
@@ -176,93 +163,61 @@ fun EquipScreen(
                 androidx.compose.material3.Text(
                     "${shown.size} / ${doc.items.size} 件",
                     color = InkFaint,
-                    fontSize = 11.5.sp
+                    fontSize = 12.sp
                 )
             }
         }
 
         LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth()) {
             if (shown.isEmpty()) item { EmptyState("没有符合条件的装备") }
-            items(shown) { e -> EquipCard(e, enemies, onEnemy) }
+            items(shown) { e -> EquipCard(e, enemies, onEnemy, onItem) }
             item { Spacer(Modifier.height(20.dp)) }
         }
     }
 }
 
 @Composable
-private fun EquipCard(e: EquipItem, enemies: List<Enemy>, onEnemy: (Enemy) -> Unit) {
+private fun EquipCard(e: EquipItem, enemies: List<Enemy>, onEnemy: (Enemy) -> Unit, onItem: (EquipItem) -> Unit) {
     val c = runeColor(e.rune)
-    Surface(
-        shape = RoundedCornerShape(10.dp),
-        color = PanelBg.copy(alpha = 0.6f),
-        border = BorderStroke(1.dp, Line),
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 3.dp)
-    ) {
-        Column(modifier = Modifier.padding(11.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                // 实物形状图标：饰品不再只是一个名字（戒指 / 宝珠 / 鳞甲 / 牙角爪…各有轮廓）
+    ListCard(onClick = { onItem(e) }) {
+        Column {
+            Row(verticalAlignment = Alignment.Top) {
+                // 图形与名称占据第一层级；符文移到独立一行，不与名称和日文抢宽度。
                 ShapeIcon(shape = e.shape, tint = c, size = 38.dp)
-                Spacer(Modifier.width(10.dp))
-                Box(modifier = Modifier.weight(1f)) {
-                    Column {
-                        Text(e.cn, color = InkMain, fontSize = 14.5.sp, fontWeight = FontWeight.Bold)
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                shapeLabel(e.shape),
-                                color = c.copy(alpha = 0.9f),
-                                fontSize = 11.sp
-                            )
-                            if (e.jp.isNotEmpty()) {
-                                Text("  ${e.jp}", color = InkFaint, fontSize = 11.sp)
-                            }
-                        }
-                        if (e.soulCrush.isNotEmpty()) {
-                            Row(
-                                modifier = Modifier.padding(top = 3.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Pill(
-                                    "决之技 ${e.soulCrush}",
-                                    if (e.soulCrush == "可") Color(0xFFA9E08A) else Color(0xFFE07A6B)
-                                )
-                                if (e.attacks.isNotEmpty()) {
-                                    Spacer(Modifier.width(5.dp))
-                                    Pill("攻击 ${e.attacks} 回", InkDim)
-                                }
+                Spacer(Modifier.width(12.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(e.cn, style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        listOf(shapeLabel(e.shape), e.jp).filter { it.isNotEmpty() }.joinToString(" · "),
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(top = 2.dp)
+                    )
+                    if (e.soulCrush.isNotEmpty()) {
+                        Row(modifier = Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Pill("决之技 ${e.soulCrush}", if (e.soulCrush == "可") Color(0xFFA9E08A) else Color(0xFFE07A6B))
+                            if (e.attacks.isNotEmpty()) {
+                                Spacer(Modifier.width(6.dp))
+                                Pill("攻击 ${e.attacks} 回", InkDim)
                             }
                         }
                     }
                 }
-                if (e.rune.isNotEmpty()) {
-                    // 符文：颜色 / 种类各带一个形状图标（斩＝弯刀弧、穿＝箭穿、治＝十字…）
-                    RuneRow(runes = e.rune, accent = c, iconSize = 28.dp)
-                }
+                DetailArrow()
+            }
+            if (e.rune.isNotEmpty()) {
+                RuneRow(runes = e.rune, accent = c, iconSize = 28.dp, modifier = Modifier.padding(top = 8.dp))
             }
             if (e.stats.isNotEmpty()) {
-                Text(
-                    e.stats,
-                    color = InkSub,
-                    fontSize = 11.5.sp,
-                    modifier = Modifier.padding(top = 4.dp)
-                )
+                Text(e.stats, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp))
             }
             if (e.eff.isNotEmpty() && e.eff != "—") {
-                Text(
-                    e.eff,
-                    color = Gold.copy(alpha = 0.9f),
-                    fontSize = 11.5.sp,
-                    lineHeight = 17.sp,
-                    modifier = Modifier.padding(top = 3.dp)
-                )
+                Text(e.eff, color = Gold, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp))
             }
             if (e.get.isNotEmpty()) {
-                // 入手途径里的怪物名可点，直接跳到敌人详情
                 LinkedGetText(
                     text = e.get, enemies = enemies, color = InkDim,
-                    fontSize = 11.5.sp, lineHeight = 16.sp, onEnemy = onEnemy,
-                    modifier = Modifier.padding(top = 3.dp)
+                    fontSize = 13.sp, lineHeight = 20.sp, onEnemy = onEnemy,
+                    modifier = Modifier.padding(top = 4.dp)
                 )
             }
         }

@@ -86,7 +86,7 @@ fun CharSkillLibrary(
             Text(
                 text = "共 ${shown.size} 个英灵初始技能 · 主角团初始技能见主角团详情",
                 color = InkFaint,
-                fontSize = 11.sp,
+                fontSize = 12.sp,
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 6.dp)
             )
         }
@@ -113,9 +113,9 @@ private fun CharSkillCard(r: CharSkillRow) {
         Panel(accent = Line) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(s.cn, color = InkMain, fontSize = 14.5.sp, fontWeight = FontWeight.Bold)
+                    Text(s.cn, color = InkMain, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     if (s.jp.isNotEmpty()) {
-                        Text(s.jp, color = InkFaint, fontSize = 11.sp)
+                        Text(s.jp, color = InkFaint, fontSize = 12.sp)
                     }
                 }
                 Pill("CP ${s.cp}", Gold)
@@ -127,16 +127,16 @@ private fun CharSkillCard(r: CharSkillRow) {
                     RuneRow(runes = s.runes, accent = runeColor(s.color), iconSize = 20.dp)
                 }
             }
-            Text(s.eff, color = InkSub, fontSize = 12.sp, lineHeight = 18.sp,
+            Text(s.eff, color = InkSub, fontSize = 14.sp, lineHeight = 21.sp,
                 modifier = Modifier.padding(top = 4.dp))
             if (s.tip.isNotEmpty()) {
-                Text(s.tip, color = Gold.copy(alpha = 0.85f), fontSize = 11.sp, lineHeight = 16.sp,
+                Text(s.tip, color = Gold.copy(alpha = 0.85f), fontSize = 12.sp, lineHeight = 18.sp,
                     modifier = Modifier.padding(top = 2.dp))
             }
             if (r.eins.isNotEmpty()) {
                 Text(
                     "英灵：${r.eins.joinToString("、")}",
-                    color = InkDim, fontSize = 11.5.sp, lineHeight = 17.sp,
+                    color = InkDim, fontSize = 12.sp, lineHeight = 18.sp,
                     modifier = Modifier.padding(top = 5.dp)
                 )
             }
@@ -182,21 +182,7 @@ fun MagicLibrary(
 
     LazyColumn(modifier = Modifier.fillMaxWidth()) {
         item {
-            OutlinedTextField(
-                value = query,
-                onValueChange = { state.query = it },
-                singleLine = true,
-                placeholder = { Text("搜魔法名 / 效果 / 英灵（如 治愈之泉、米特拉）", fontSize = 12.5.sp) },
-                trailingIcon = {
-                    if (query.isNotEmpty()) {
-                        Text(
-                            "清除", color = Gold, fontSize = 12.sp,
-                            modifier = Modifier.padding(end = 8.dp).clickable { state.query = "" }
-                        )
-                    }
-                },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
-            )
+            SearchField(query, { state.query = it }, "搜魔法名 / 效果 / 英灵")
         }
         item {
             Row(modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 4.dp)) {
@@ -212,10 +198,10 @@ fun MagicLibrary(
             items(shownGm, key = { it.key }) { (name, holders) ->
                 Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 3.dp)) {
                     Panel(accent = Line) {
-                        Text(name, color = InkMain, fontSize = 14.5.sp, fontWeight = FontWeight.Bold)
+                        Text(name, color = InkMain, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                         Text(
                             "持有：" + holders.joinToString("、"),
-                            color = InkDim, fontSize = 12.sp, lineHeight = 17.sp,
+                            color = InkDim, fontSize = 12.sp, lineHeight = 18.sp,
                             modifier = Modifier.padding(top = 4.dp)
                         )
                     }
@@ -228,7 +214,7 @@ fun MagicLibrary(
                     "菜单魔法只有魔术师英灵会（主角团魔法在主角团详情里）；Lv 为习得等级。"
                 else
                     "大魔法是魔术师英灵的决之技（Soul Crush），同种大魔法多人共用。",
-                color = InkFaint, fontSize = 11.sp, lineHeight = 16.sp,
+                color = InkFaint, fontSize = 12.sp, lineHeight = 18.sp,
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp)
             )
         }
@@ -242,9 +228,9 @@ private fun MenuMagicCard(r: MagicRow) {
         Panel(accent = Line) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(r.cn, color = InkMain, fontSize = 14.5.sp, fontWeight = FontWeight.Bold)
+                    Text(r.cn, color = InkMain, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     Text(listOf(r.jp, r.en).filter { it.isNotBlank() }.joinToString("　·　"),
-                        color = InkFaint, fontSize = 11.sp)
+                        color = InkFaint, fontSize = 12.sp)
                 }
                 if (r.elem.isNotBlank()) {
                     Pill(r.elem, elementTone(r.elem))
@@ -252,7 +238,7 @@ private fun MenuMagicCard(r: MagicRow) {
                 }
                 Pill("AP ${r.ap}", Gold)
             }
-            Text(r.eff, color = InkSub, fontSize = 12.sp, lineHeight = 18.sp,
+            Text(r.eff, color = InkSub, fontSize = 14.sp, lineHeight = 21.sp,
                 modifier = Modifier.padding(top = 4.dp))
             // 习得者：角色 + Lv（最多列 8 个，其余省略）
             val sorted = r.learners.sortedBy { it.second.toIntOrNull() ?: 999 }
@@ -260,7 +246,7 @@ private fun MenuMagicCard(r: MagicRow) {
                 if (sorted.size > 8) " 等 ${sorted.size} 人" else ""
             Text(
                 "习得：$text",
-                color = InkDim, fontSize = 11.5.sp, lineHeight = 17.sp,
+                color = InkDim, fontSize = 12.sp, lineHeight = 18.sp,
                 modifier = Modifier.padding(top = 5.dp)
             )
         }

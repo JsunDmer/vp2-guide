@@ -74,26 +74,26 @@ fun EnemyDetailScreen(
                     }
                 }
                 if (g.resist.isNotBlank()) {
-                    Text("耐性 ${g.resist}", color = InkDim, fontSize = 11.sp, modifier = Modifier.padding(top = 1.dp))
+                    Text("耐性 ${g.resist}", color = InkDim, fontSize = 12.sp, modifier = Modifier.padding(top = 1.dp))
                 }
                 if (g.drops.isNotBlank()) {
-                    Text("掉落 ${g.drops}", color = InkFaint, fontSize = 11.sp, lineHeight = 16.sp,
+                    Text("掉落 ${g.drops}", color = InkFaint, fontSize = 12.sp, lineHeight = 18.sp,
                         modifier = Modifier.padding(top = 2.dp))
                 }
                 if (g.phases.isNotEmpty()) {
-                    Text("血量 / 阶段", color = Gold.copy(alpha = 0.9f), fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                    Text("血量 / 阶段", color = Gold.copy(alpha = 0.9f), fontSize = 12.sp, fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(top = 6.dp))
                     for (p in g.phases) Text("· $p", color = InkSub, fontSize = 12.sp, lineHeight = 18.sp)
                 }
                 if (g.tips.isNotEmpty()) {
-                    Text("打法", color = Gold.copy(alpha = 0.9f), fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                    Text("打法", color = Gold.copy(alpha = 0.9f), fontSize = 12.sp, fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(top = 6.dp))
                     for (t in g.tips) Text("· $t", color = InkSub, fontSize = 12.sp, lineHeight = 18.sp)
                 }
                 if (g.notes.isNotEmpty()) {
-                    Text("坑 / 备注", color = Gold.copy(alpha = 0.9f), fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                    Text("坑 / 备注", color = Gold.copy(alpha = 0.9f), fontSize = 12.sp, fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(top = 6.dp))
-                    for (n in g.notes) Text("· $n", color = InkDim, fontSize = 11.5.sp, lineHeight = 17.sp)
+                    for (n in g.notes) Text("· $n", color = InkDim, fontSize = 12.sp, lineHeight = 18.sp)
                 }
             }
             Spacer(Modifier.height(28.dp))

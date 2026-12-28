@@ -17,6 +17,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -64,14 +68,7 @@ fun SkillScreen(
 
         // ── 视图切换：技能图鉴 / 技能系统（把系统说明与 CP 表从列表页挪走，和封印石页一致）──
         item {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)
-            ) {
-                Chip(text = "技能 ${doc.skills.size}", selected = state.view == 0) { state.view = 0 }
-                Chip(text = "技能系统", selected = state.view == 1) { state.view = 1 }
-            }
+            SectionTabs(listOf("技能 ${doc.skills.size}", "技能系统"), state.view) { state.view = it }
         }
 
         if (state.view == 1) {
@@ -81,7 +78,7 @@ fun SkillScreen(
                     SectionTitle("技能系统", "HOW IT WORKS")
                     doc.system.forEach { p ->
                         Panel(modifier = Modifier.padding(bottom = 8.dp)) {
-                            Text(p.first, color = Gold, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
+                            Text(p.first, color = Gold, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                             Text(
                                 p.second,
                                 color = InkSub,
@@ -127,8 +124,8 @@ fun SkillScreen(
                         "共 ${shown.size} 个技能　·　学会后还要用 CP 装上才生效　·　点符文可查对应饰品"
                     },
                     color = InkFaint,
-                    fontSize = 11.sp,
-                    lineHeight = 15.sp,
+                    fontSize = 12.sp,
+                    lineHeight = 18.sp,
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 6.dp)
                 )
             }
@@ -211,8 +208,9 @@ private fun RuneMatchDialog(
                     Spacer(Modifier.width(8.dp))
                     Text(title, color = Gold, fontSize = 15.sp, fontWeight = FontWeight.Bold,
                         modifier = Modifier.weight(1f))
-                    Text("关闭", color = InkDim, fontSize = 12.sp,
-                        modifier = Modifier.clickable { onDismiss() })
+                    IconButton(onClick = onDismiss) {
+                        Icon(Icons.Default.Close, contentDescription = "关闭", tint = InkDim)
+                    }
                 }
                 Text(
                     if (armorCat != null && accessories.isEmpty()) {
@@ -220,11 +218,11 @@ private fun RuneMatchDialog(
                     } else {
                         "按符文的颜色与类目匹配，点击列表外可关闭"
                     },
-                    color = InkFaint, fontSize = 11.5.sp, modifier = Modifier.padding(top = 3.dp, bottom = 6.dp)
+                    color = InkFaint, fontSize = 12.sp, modifier = Modifier.padding(top = 3.dp, bottom = 6.dp)
                 )
                 val list = accessories + armor
                 if (list.isEmpty()) {
-                    Text("没有找到对应装备", color = InkDim, fontSize = 12.5.sp,
+                    Text("没有找到对应装备", color = InkDim, fontSize = 13.sp,
                         modifier = Modifier.padding(vertical = 16.dp))
                 } else {
                     LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp)) {
@@ -251,37 +249,30 @@ private fun RuneMatchRow(e: EquipItem, accent: Color, onItem: (EquipItem) -> Uni
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(e.cn, color = InkMain, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.width(5.dp))
-                Text("${shapeLabel(e.shape)}　${e.rune}", color = InkFaint, fontSize = 11.sp)
+                Text("${shapeLabel(e.shape)}　${e.rune}", color = InkFaint, fontSize = 12.sp)
             }
             if (e.eff.isNotEmpty() && e.eff != "—") {
-                Text(e.eff, color = Gold.copy(alpha = 0.9f), fontSize = 11.sp, lineHeight = 16.sp)
+                Text(e.eff, color = Gold.copy(alpha = 0.9f), fontSize = 12.sp, lineHeight = 18.sp)
             }
             if (e.get.isNotEmpty()) {
-                Text(e.get, color = InkDim, fontSize = 11.sp, lineHeight = 15.sp)
+                Text(e.get, color = InkDim, fontSize = 12.sp, lineHeight = 18.sp)
             }
         }
-        Text("详情 ›", color = InkFaint, fontSize = 11.5.sp)
+        Text("详情 ›", color = InkFaint, fontSize = 12.sp)
     }
 }
 
 @Composable
 private fun SkillCard(s: Skill, typeName: String, onRune: ((String) -> Unit)? = null) {
     val c = typeColor(s.type)
-    Surface(
-        shape = RoundedCornerShape(10.dp),
-        color = PanelBg.copy(alpha = 0.6f),
-        border = BorderStroke(1.dp, Line),
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 3.dp)
-    ) {
-        Column(modifier = Modifier.padding(11.dp)) {
+    ListCard {
+        Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(modifier = Modifier.weight(1f)) {
                     Column {
-                        Text(s.cn, color = InkMain, fontSize = 14.5.sp, fontWeight = FontWeight.Bold)
+                        Text(s.cn, color = InkMain, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                         if (s.jp.isNotEmpty()) {
-                            Text(s.jp, color = InkFaint, fontSize = 11.sp)
+                            Text(s.jp, color = InkFaint, fontSize = 12.sp)
                         }
                     }
                 }
@@ -297,23 +288,23 @@ private fun SkillCard(s: Skill, typeName: String, onRune: ((String) -> Unit)? = 
                 Text(
                     "${runeDisplayName(s.color)}色・第 ${s.ch} 章起" +
                         if (onRune != null) "　·　点符文查对应饰品 / 防具" else "",
-                    color = InkFaint, fontSize = 11.5.sp
+                    color = InkFaint, fontSize = 12.sp
                 )
             }
 
             Text(
                 s.eff,
                 color = InkSub,
-                fontSize = 12.sp,
-                lineHeight = 18.sp,
+                fontSize = 14.sp,
+                lineHeight = 21.sp,
                 modifier = Modifier.padding(top = 5.dp)
             )
             if (s.tip.isNotEmpty()) {
                 Text(
                     s.tip,
                     color = Gold.copy(alpha = 0.85f),
-                    fontSize = 11.sp,
-                    lineHeight = 16.sp,
+                    fontSize = 12.sp,
+                    lineHeight = 18.sp,
                     modifier = Modifier.padding(top = 3.dp)
                 )
             }

@@ -46,20 +46,12 @@ fun RoleScreen(
     } ?: 0
     val magicTotal = einherjar.sumOf { it.spells.size } + einherjar.count { it.gm.isNotBlank() && it.gm != "—" }
     Column(modifier = Modifier.fillMaxWidth()) {
-        ScreenHeader(
-            "角色",
-            "ROLE · 英灵 ${einherjar.size} / 主角 ${party.size} / 招式 $atkTotal"
+        ScreenHeader("角色", "英灵、主角团与战斗技能")
+        SectionTabs(
+            labels = listOf("英灵 ${einherjar.size}", "技能 $skillTotal", "主角团 ${party.size}"),
+            selected = tab,
+            onSelect = onTab
         )
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
-                .padding(start = 16.dp, end = 16.dp, bottom = 2.dp)
-        ) {
-            Chip(text = "英灵 ${einherjar.size}", selected = tab == 0) { onTab(0) }
-            Chip(text = "技能 $skillTotal", selected = tab == 1) { onTab(1) }
-            Chip(text = "主角团 ${party.size}", selected = tab == 2) { onTab(2) }
-        }
         // 招式和魔法是英灵的资料子视图，不与「技能」「主角团」并列为一级入口。
         if (tab == 0) {
             Row(
@@ -105,20 +97,11 @@ private fun EinherjarMoveLibrary(einherjar: List<Einherjar>, state: MoveState) {
 
     LazyColumn(modifier = Modifier.fillMaxWidth()) {
         item {
-            OutlinedTextField(
-                value = query,
-                onValueChange = { state.query = it },
-                singleLine = true,
-                placeholder = { Text("搜招式名 / 效果 / 角色（如 Nibelung、暴击、米特拉）", fontSize = 12.5.sp) },
-                trailingIcon = {
-                    if (query.isNotEmpty()) {
-                        Text(
-                            "清除", color = Gold, fontSize = 12.sp,
-                            modifier = Modifier.padding(end = 8.dp).clickable { state.query = "" }
-                        )
-                    }
-                },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
+            SearchField(
+                query = query,
+                onQuery = { state.query = it },
+                placeholder = "搜招式名 / 效果 / 角色",
+                modifier = Modifier.padding(vertical = 4.dp)
             )
         }
         item {
@@ -130,7 +113,7 @@ private fun EinherjarMoveLibrary(einherjar: List<Einherjar>, state: MoveState) {
                 Text(
                     "英灵通常技 · $atkTotal 条",
                     color = InkFaint,
-                    fontSize = 11.5.sp,
+                    fontSize = 12.sp,
                     modifier = Modifier.padding(end = 8.dp, top = 6.dp)
                 )
                 for (c in CLASSES) {
@@ -155,7 +138,7 @@ private fun EinherjarMoveLibrary(einherjar: List<Einherjar>, state: MoveState) {
             Text(
                 "通常技按职业通用，只有习得等级因人而异；决之技同职业全员共用。",
                 color = InkFaint,
-                fontSize = 11.5.sp,
+                fontSize = 12.sp,
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 6.dp)
             )
         }
@@ -187,7 +170,7 @@ private fun EinherjarMoveLibrary(einherjar: List<Einherjar>, state: MoveState) {
                     Text(
                         "没有匹配的招式。",
                         color = InkFaint,
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
                         modifier = Modifier.padding(16.dp)
                     )
                 }
@@ -204,7 +187,7 @@ private fun EinherjarMoveLibrary(einherjar: List<Einherjar>, state: MoveState) {
                     Text(
                         "同职业其他人的通常技相同，只是习得等级不同；点「全部」可看本职业总表。",
                         color = InkFaint,
-                        fontSize = 11.5.sp,
+                        fontSize = 12.sp,
                         modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)
                     )
                 }
@@ -236,7 +219,7 @@ private fun AtkMoveRow(m: AtkMove, accent: androidx.compose.ui.graphics.Color, l
             Text(
                 text = m.en.ifBlank { m.jp },
                 color = InkMain,
-                fontSize = 12.5.sp,
+                fontSize = 13.sp,
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier.weight(1f)
             )
@@ -244,21 +227,21 @@ private fun AtkMoveRow(m: AtkMove, accent: androidx.compose.ui.graphics.Color, l
                 Pill(m.elem, accent)
                 Spacer(modifier = Modifier.width(6.dp))
             }
-            Text("AP ${m.ap}", color = Gold.copy(alpha = 0.85f), fontSize = 11.5.sp)
+            Text("AP ${m.ap}", color = Gold.copy(alpha = 0.85f), fontSize = 12.sp)
             Spacer(modifier = Modifier.width(8.dp))
-            Text(m.gauge, color = accent, fontSize = 11.5.sp)
+            Text(m.gauge, color = accent, fontSize = 12.sp)
         }
         Text(
             text = m.jp + "　直译 " + m.cn + "　" + lvText,
             color = InkFaint,
-            fontSize = 11.sp,
-            lineHeight = 16.sp
+            fontSize = 12.sp,
+            lineHeight = 18.sp
         )
         if (m.desc.isNotBlank()) {
-            Text(m.desc, color = InkSub, fontSize = 11.sp, lineHeight = 15.sp)
+            Text(m.desc, color = InkSub, fontSize = 12.sp, lineHeight = 18.sp)
         }
         if (m.note.isNotBlank()) {
-            Text(m.note, color = InkDim, fontSize = 11.5.sp, lineHeight = 15.sp)
+            Text(m.note, color = InkDim, fontSize = 12.sp, lineHeight = 18.sp)
         }
     }
 }

@@ -66,9 +66,9 @@ fun ItemDetailScreen(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(entry.cn, color = InkMain, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                     if (entry.jp.isNotEmpty()) {
-                        Text(entry.jp, color = InkFaint, fontSize = 11.sp)
+                        Text(entry.jp, color = InkFaint, fontSize = 12.sp)
                     }
-                    Row(modifier = Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(modifier = Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Pill(shapeLabel(entry.shape), tint)
                         Spacer(Modifier.width(6.dp))
                         Pill(if (entry.kind == "装备") catName(entry.cat) else entry.cat, InkDim)
@@ -79,10 +79,11 @@ fun ItemDetailScreen(
                                 if (entry.soulCrush == "可") Color(0xFFA9E08A) else Color(0xFFE07A6B)
                             )
                         }
-                        if (entry.kind == "装备" && entry.rune.isNotEmpty()) {
-                            Spacer(Modifier.width(6.dp))
-                            RuneRow(runes = entry.rune, accent = runeColor(entry.rune))
-                        }
+                    }
+                    // 符文独立占一行，窄屏下不再与名称、分类和决之技标签争夺宽度。
+                    if (entry.kind == "装备" && entry.rune.isNotEmpty()) {
+                        RuneRow(runes = entry.rune, accent = runeColor(entry.rune), iconSize = 28.dp,
+                            modifier = Modifier.padding(top = 8.dp))
                     }
                 }
             }
@@ -101,7 +102,7 @@ fun ItemDetailScreen(
                 // 「落：怪物（迷宫）」里的怪物名可点，跳到敌人详情；对不上敌人图鉴的保持纯文本
                 LinkedGetText(
                     text = entry.get, enemies = enemies, color = InkSub,
-                    fontSize = 12.5.sp, lineHeight = 19.sp, onEnemy = onEnemy
+                    fontSize = 13.sp, lineHeight = 19.sp, onEnemy = onEnemy
                 )
             }
             if (entry.kind != "装备" && !hasEff && entry.get.isEmpty()) {
@@ -124,18 +125,10 @@ fun ItemDetailScreen(
                             .padding(vertical = 5.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            e.nameCn,
-                            color = if (e.la.isNotBlank()) Gold else InkMain,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Medium,
-                            modifier = Modifier.weight(1f)
-                        )
-                        Text(
-                            e.dungeons.joinToString("／"),
-                            color = InkFaint,
-                            fontSize = 11.5.sp
-                        )
+                        Text(e.nameCn, color = if (e.la.isNotBlank()) Gold else InkMain,
+                    fontSize = 14.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+                Text(e.dungeons.joinToString("／"), color = InkDim, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                DetailArrow()
                     }
                 }
             }
@@ -150,18 +143,10 @@ fun ItemDetailScreen(
                             .padding(vertical = 5.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            e.nameCn,
-                            color = if (e.la.isNotBlank()) Gold else InkMain,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Medium,
-                            modifier = Modifier.weight(1f)
-                        )
-                        Text(
-                            e.dungeons.joinToString("／"),
-                            color = InkFaint,
-                            fontSize = 11.5.sp
-                        )
+                        Text(e.nameCn, color = if (e.la.isNotBlank()) Gold else InkMain,
+                    fontSize = 14.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+                Text(e.dungeons.joinToString("／"), color = InkDim, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                DetailArrow()
                     }
                 }
             }

@@ -67,10 +67,7 @@ fun StoneScreen(
         if (!embedded) item { ScreenHeader("封印石", "SEALSTONE · ${doc.stones.size}") }
 
         item {
-            Row(modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 4.dp)) {
-                Chip(text = "图鉴 ${doc.stones.size}", selected = view == 0) { state.view = 0 }
-                Chip(text = "机制", selected = view == 1) { state.view = 1 }
-            }
+            SectionTabs(listOf("图鉴 ${doc.stones.size}", "机制"), view) { state.view = it }
         }
 
         if (view == 1) {
@@ -79,7 +76,7 @@ fun StoneScreen(
                     SectionTitle("封印石怎么用", "HOW IT WORKS")
                     doc.system.forEach { p ->
                         Panel(modifier = Modifier.padding(bottom = 8.dp)) {
-                            Text(p.first, color = Gold, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
+                            Text(p.first, color = Gold, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                             Text(
                                 p.second,
                                 color = InkSub,
@@ -94,21 +91,7 @@ fun StoneScreen(
             }
         } else {
             item {
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { state.query = it },
-                    singleLine = true,
-                    placeholder = { Text("搜索名称 / 效果", fontSize = 13.sp, color = InkFaint) },
-                    trailingIcon = {
-                        if (query.isNotEmpty()) {
-                            Text(
-                                "清除", color = Gold, fontSize = 12.sp,
-                                modifier = Modifier.padding(end = 8.dp).clickable { state.query = "" }
-                            )
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
-                )
+                SearchField(query, { state.query = it }, "搜索名称 / 效果")
             }
 
             // 原产地有 14 个，先显示常用（全部 + 前 6 个），其余收在「更多」里，避免一排 Chip 占满屏
@@ -136,7 +119,7 @@ fun StoneScreen(
                     if (origin == "all") "共 ${shown.size} 颗　·　有利石自己背，不利石放台座给敌人"
                     else "「$origin」共 ${shown.size} 颗",
                     color = InkFaint,
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 6.dp)
                 )
             }
@@ -150,21 +133,14 @@ fun StoneScreen(
 
 @Composable
 private fun StoneCard(s: SealStone) {
-    Surface(
-        shape = RoundedCornerShape(10.dp),
-        color = PanelBg.copy(alpha = 0.6f),
-        border = BorderStroke(1.dp, Line),
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 3.dp)
-    ) {
-        Column(modifier = Modifier.padding(11.dp)) {
+    ListCard {
+        Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(modifier = Modifier.weight(1f)) {
                     Column {
-                        Text(s.cn, color = InkMain, fontSize = 14.5.sp, fontWeight = FontWeight.Bold)
+                        Text(s.cn, color = InkMain, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                         if (s.jp.isNotEmpty()) {
-                            Text(s.jp, color = InkFaint, fontSize = 11.sp)
+                            Text(s.jp, color = InkFaint, fontSize = 12.sp)
                         }
                     }
                 }
@@ -172,17 +148,17 @@ private fun StoneCard(s: SealStone) {
             }
 
             Row(modifier = Modifier.padding(top = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(s.tag, color = Gold, fontSize = 11.5.sp)
+                Text(s.tag, color = Gold, fontSize = 12.sp)
                 Spacer(Modifier.width(8.dp))
-                Text(s.origin, color = InkFaint, fontSize = 11.5.sp)
+                Text(s.origin, color = InkFaint, fontSize = 12.sp)
             }
 
             if (s.eff.isNotEmpty()) {
                 Text(
                     s.eff,
                     color = InkSub,
-                    fontSize = 12.sp,
-                    lineHeight = 18.sp,
+                    fontSize = 14.sp,
+                    lineHeight = 21.sp,
                     modifier = Modifier.padding(top = 4.dp)
                 )
             }
@@ -190,8 +166,8 @@ private fun StoneCard(s: SealStone) {
                 Text(
                     s.tip,
                     color = Gold.copy(alpha = 0.85f),
-                    fontSize = 11.sp,
-                    lineHeight = 16.sp,
+                    fontSize = 12.sp,
+                    lineHeight = 18.sp,
                     modifier = Modifier.padding(top = 3.dp)
                 )
             }
@@ -209,7 +185,7 @@ fun StoneDetailScreen(s: SealStone, onBack: () -> Unit) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(s.cn, color = InkMain, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                     if (s.jp.isNotEmpty()) {
-                        Text(s.jp, color = InkFaint, fontSize = 11.sp)
+                        Text(s.jp, color = InkFaint, fontSize = 12.sp)
                     }
                 }
                 Pill("COST ${s.cost}", costColor(s.cost))
@@ -217,7 +193,7 @@ fun StoneDetailScreen(s: SealStone, onBack: () -> Unit) {
             Row(modifier = Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(s.tag, color = Gold, fontSize = 13.sp)
                 Spacer(Modifier.width(8.dp))
-                Text("原产地 " + s.origin, color = InkFaint, fontSize = 11.5.sp)
+                Text("原产地 " + s.origin, color = InkFaint, fontSize = 12.sp)
             }
             if (s.eff.isNotEmpty()) {
                 SectionTitle("效果", "EFFECT")
@@ -225,7 +201,7 @@ fun StoneDetailScreen(s: SealStone, onBack: () -> Unit) {
             }
             if (s.tip.isNotEmpty()) {
                 SectionTitle("实战建议", "TIP")
-                Text(s.tip, color = Gold.copy(alpha = 0.9f), fontSize = 12.5.sp, lineHeight = 19.sp)
+                Text(s.tip, color = Gold.copy(alpha = 0.9f), fontSize = 13.sp, lineHeight = 19.sp)
             }
             Spacer(Modifier.height(28.dp))
         }

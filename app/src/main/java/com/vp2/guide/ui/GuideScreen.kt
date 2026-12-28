@@ -30,11 +30,7 @@ fun GuideScreen(
         item { ScreenHeader(title, sub) }
         if (tabs.isNotEmpty() && onTab != null) {
             item {
-                Row(modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 4.dp)) {
-                    tabs.forEachIndexed { i, t ->
-                        Chip(text = t, selected = tabIndex == i) { onTab?.invoke(i) }
-                    }
-                }
+                SectionTabs(tabs, tabIndex) { onTab(it) }
             }
         }
         sections.forEach { s ->
@@ -56,8 +52,8 @@ private fun RenderBlock(b: Block) {
             Text(
                 b.text,
                 color = InkSub,
-                fontSize = 12.5.sp,
-                lineHeight = 19.sp,
+                fontSize = 14.sp,
+                lineHeight = 22.sp,
                 modifier = Modifier.padding(bottom = 8.dp)
             )
         }
@@ -65,8 +61,8 @@ private fun RenderBlock(b: Block) {
         is Block.Bullets -> {
             b.items.forEach { t ->
                 Row(modifier = Modifier.padding(bottom = 6.dp)) {
-                    Text("•", color = Gold, fontSize = 12.5.sp, modifier = Modifier.width(12.dp))
-                    Text(t, color = InkSub, fontSize = 12.5.sp, lineHeight = 19.sp)
+                    Text("•", color = Gold, fontSize = 14.sp, modifier = Modifier.width(14.dp))
+                    Text(t, color = InkSub, fontSize = 14.sp, lineHeight = 22.sp)
                 }
             }
             Spacer(Modifier.height(4.dp))
@@ -75,12 +71,12 @@ private fun RenderBlock(b: Block) {
         is Block.Kv -> {
             b.items.forEach { p ->
                 Panel(modifier = Modifier.padding(bottom = 8.dp)) {
-                    Text(p.first, color = Gold, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
+                    Text(p.first, color = Gold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                     Text(
                         p.second,
                         color = InkSub,
-                        fontSize = 12.sp,
-                        lineHeight = 18.sp,
+                        fontSize = 14.sp,
+                        lineHeight = 22.sp,
                         modifier = Modifier.padding(top = 4.dp)
                     )
                 }
