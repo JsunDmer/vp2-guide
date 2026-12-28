@@ -235,6 +235,37 @@ if isinstance(docs.get("einherjar.json"), list):
     if _sp_all < 100:
         err(f"[数据] 英灵菜单魔法条目仅 {_sp_all} 条，疑似没导出")
 
+# 装备 / 技能 / 封印石 / 指南的显示字段里不许残留日文假名（jp 原名除外）
+import re as _re
+_KANA = _re.compile(r"[\u3040-\u309f\u30a0-\u30fa\u30fc-\u30ff]")  # 不含间隔号 ・(U+30FB)
+_display_kana = []
+for _it in docs.get("equipment.json", {}).get("items", []):
+    for _f in ("cn", "stats", "eff", "get"):
+        _v = _it.get(_f, "") or ""
+        if _KANA.search(_v):
+            _display_kana.append("装备「%s」%s: %s" % (_it.get("cn"), _f, _v[:20]))
+for _sk2 in docs.get("skills.json", {}).get("skills", []):
+    for _f in ("cn", "eff", "tip"):
+        _v = _sk2.get(_f, "") or ""
+        if _KANA.search(_v):
+            _display_kana.append("技能「%s」%s: %s" % (_sk2.get("cn"), _f, _v[:20]))
+for _st2 in docs.get("sealstones.json", {}).get("stones", []):
+    for _f in ("cn", "tag", "eff", "tip", "origin"):
+        _v = _st2.get(_f, "") or ""
+        if _KANA.search(_v):
+            _display_kana.append("封印石「%s」%s: %s" % (_st2.get("cn"), _f, _v[:20]))
+for _sh2 in docs.get("dungeons.json", {}).get("dungeons", []):
+    for _e2 in _sh2.get("shops", []):
+        for _g2 in _e2.get("goods", []):
+            if _KANA.search(_g2.get("cn", "")):
+                _display_kana.append("商店 %s: %s" % (_sh2.get("cn"), _g2.get("cn")))
+        for _r2 in _e2.get("recipes", []):
+            for _m2 in [_r2.get("cn", "")] + _r2.get("mats", []):
+                if _KANA.search(_m2):
+                    _display_kana.append("合成 %s: %s" % (_sh2.get("cn"), _m2))
+if _display_kana:
+    err(f"[译名] {len(_display_kana)} 处显示字段含日文假名：{'；'.join(_display_kana[:6])}")
+
 # ── 2. Kotlin 静态检查 ───────────────────────────────────
 files = sorted(glob.glob(os.path.join(KT, "**/*.kt"), recursive=True))
 if not files:

@@ -252,6 +252,7 @@ fun DungeonDetailScreen(
     enemies: Map<String, Enemy>,
     onEnemy: (Enemy) -> Unit,
     onItem: (ItemEntry) -> Unit,
+    onStone: (String) -> Unit = {},
     onBack: () -> Unit
 ) {
     val accent = chapterColor(d.ch)
@@ -390,17 +391,23 @@ fun DungeonDetailScreen(
                 SectionTitle("本迷宫封印石", "SEALSTONE")
                 for (s in d.stones) {
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 2.5.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onStone(s.cn) }
+                            .padding(vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        // 只显示中文名；日文原名不显示（封印石页也以中文为主）
+                        // 只显示中文名；日文原名不显示（封印石页也以中文为主）；点名字进封印石详情
                         Text(
                             text = s.cn,
-                            color = InkSub,
+                            color = Gold,
                             fontSize = 12.5.sp,
+                            textDecoration = TextDecoration.Underline,
                             modifier = Modifier.weight(1f)
                         )
                         Text("COST ${s.cost}", color = Gold.copy(alpha = 0.8f), fontSize = 11.5.sp)
+                        Spacer(Modifier.width(4.dp))
+                        Text("详情 ›", color = InkFaint, fontSize = 10.5.sp)
                     }
                 }
             }

@@ -22,15 +22,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vp2.guide.data.Einherjar
-import com.vp2.guide.data.PartyMember
 import com.vp2.guide.data.Skill
 import com.vp2.guide.data.SkillDoc
 
-/** 技能栏的一条：技能表里的技能 + 哪些角色初始就会（英灵 / 主角团） */
+/** 技能栏的一条：技能表里的技能 + 哪些英灵初始就会 */
 private data class CharSkillRow(
     val skill: Skill,
-    val eins: List<String>,
-    val party: List<String>
+    val eins: List<String>
 )
 
 /** 魔法栏的一条：同一条魔法被哪些角色习得（角色 + 习得 Lv） */
@@ -45,36 +43,31 @@ private data class MagicRow(
 )
 
 /**
- * 「角色 → 技能」：把英灵与主角团的初始技能按技能表汇总，显示每个技能的效果、符文、CP 与持有者。
- * 数据来自 einherjar.json / party.json 的 skillRefs（技能表 skills.json 的日文名）。
+ * 「角色 → 技能」：把英灵的初始技能按技能表汇总，显示每个技能的效果、符文、CP 与持有的英灵。
+ * 数据来自 einherjar.json 的 skillRefs（技能表 skills.json 的日文名）。
  */
 @Composable
 fun CharSkillLibrary(
     skills: SkillDoc,
     einherjar: List<Einherjar>,
-    party: List<PartyMember>,
     state: CharSkillState
 ) {
     val rows = ArrayList<CharSkillRow>()
     for (s in skills.skills) {
         val eins = einherjar.filter { s.jp in it.skillRefs }.map { it.cn }
-        val ps = party.filter { s.jp in it.skillRefs }.map { it.cn.split("／").first() }
-        if (eins.isNotEmpty() || ps.isNotEmpty()) {
-            rows.add(CharSkillRow(s, eins, ps))
+        if (eins.isNotEmpty()) {
+            rows.add(CharSkillRow(s, eins))
         }
     }
 
     val query = state.query
-    val who = state.who
     val shown = rows.filter { r ->
-        (who == "all" || (who == "ein" && r.eins.isNotEmpty()) || (who == "party" && r.party.isNotEmpty())) &&
-            (query.isBlank() ||
-                r.skill.cn.contains(query) ||
-                r.skill.jp.contains(query) ||
-                r.skill.eff.contains(query) ||
-                r.skill.tip.contains(query) ||
-                r.eins.any { it.contains(query) } ||
-                r.party.any { it.contains(query) })
+        query.isBlank() ||
+            r.skill.cn.contains(query) ||
+            r.skill.jp.contains(query) ||
+            r.skill.eff.contains(query) ||
+            r.skill.tip.contains(query) ||
+            r.eins.any { it.contains(query) }
     }
 
     LazyColumn(modifier = Modifier.fillMaxWidth()) {
@@ -96,26 +89,8 @@ fun CharSkillLibrary(
             )
         }
         item {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(start = 16.dp, end = 16.dp, bottom = 4.dp)
-            ) {
-                Chip(text = "全部 ${rows.size}", selected = who == "all") { state.who = "all" }
-                Chip(
-                    text = "英灵 ${rows.count { it.eins.isNotEmpty() }}",
-                    selected = who == "ein"
-                ) { state.who = "ein" }
-                Chip(
-                    text = "主角团 ${rows.count { it.party.isNotEmpty() }}",
-                    selected = who == "party"
-                ) { state.who = "party" }
-            }
-        }
-        item {
             Text(
-                text = "共 ${shown.size} 个技能初始就会 · 点卡片上的符文可查对应饰品",
+                text = "共 ${shown.size} 个英灵初始技能 · 主角团初始技能见主角团详情",
                 color = InkFaint,
                 fontSize = 11.sp,
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 6.dp)
@@ -169,13 +144,6 @@ private fun CharSkillCard(r: CharSkillRow) {
                     modifier = Modifier.padding(top = 5.dp)
                 )
             }
-            if (r.party.isNotEmpty()) {
-                Text(
-                    "主角团：${r.party.joinToString("、")}",
-                    color = InkDim, fontSize = 11.5.sp, lineHeight = 17.sp,
-                    modifier = Modifier.padding(top = 2.dp)
-                )
-            }
         }
     }
 }
@@ -184,7 +152,6 @@ private fun CharSkillCard(r: CharSkillRow) {
 @Composable
 fun MagicLibrary(
     einherjar: List<Einherjar>,
-    party: List<PartyMember>,
     state: MagicState
 ) {
     val menu = LinkedHashMap<String, MagicRow>()
@@ -193,11 +160,6 @@ fun MagicLibrary(
             MagicRow(cn, jp, en, ap, elem, eff, ArrayList())
         }
         row.learners.add(who to lv)
-    }
-    for (m in party) {
-        for (s in m.spells) {
-            addMenu(s.cn, s.jp, s.en, s.ap, s.elem, s.eff, m.cn.split("／").first(), s.lv)
-        }
     }
     for (e in einherjar) {
         for (s in e.spells) {
@@ -228,7 +190,7 @@ fun MagicLibrary(
                 value = query,
                 onValueChange = { state.query = it },
                 singleLine = true,
-                placeholder = { Text("搜魔法名 / 效果 / 角色（如 治愈之泉、米特拉）", fontSize = 12.5.sp) },
+                placeholder = { Text("搜魔法名 / 效果 / 英灵（如 治愈之泉、米特拉）", fontSize = 12.5.sp) },
                 trailingIcon = {
                     if (query.isNotEmpty()) {
                         Text(
@@ -267,9 +229,9 @@ fun MagicLibrary(
         item {
             Text(
                 text = if (mode == 0)
-                    "菜单魔法只有主角团（阿莉夏 / 鲁法斯 / 雷扎德 / 蕾娜丝）与魔术师英灵会；Lv 为各人习得等级。"
+                    "菜单魔法只有魔术师英灵会（主角团魔法在主角团详情里）；Lv 为习得等级。"
                 else
-                    "大魔法是魔术师英灵与雷扎德·瓦雷斯的决之技（Soul Crush），同种大魔法多人共用。",
+                    "大魔法是魔术师英灵的决之技（Soul Crush），同种大魔法多人共用。",
                 color = InkFaint, fontSize = 11.sp, lineHeight = 16.sp,
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp)
             )

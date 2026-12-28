@@ -55,16 +55,12 @@ class EinherjarState {
 
 class MoveState {
     var query by mutableStateOf("")
-    var mode by mutableStateOf(0)
-    var who by mutableStateOf("全部")
     var cls by mutableStateOf("轻战士")
     var whoE by mutableStateOf("全部")
 }
 
 class CharSkillState {
     var query by mutableStateOf("")
-    /** all / ein（英灵）/ party（主角团） */
-    var who by mutableStateOf("all")
 }
 
 class MagicState {

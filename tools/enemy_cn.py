@@ -146,10 +146,26 @@ ENEMY_CN = {
     "マンイーター": "巨大步行花",
     "アーマービートル": "装甲甲虫",
     "マイカリティストーカー": "四手巨人",
-    # 入手途径里出现、但敌人图鉴/掉落表没收录的写法
+    # 入手途径里出现、但敌人图鉴/掉落表没收录的写法（含站点拼写差异）
     "マスカリティストーカー": "四手巨人",
     "エヴォルブ": "进化体",
     "コボルトキング": "皮皮熊王",
+    "コボルドウォーリアー": "皮皮熊战士",
+    "ギカントドラゴン": "巨龙",
+    "アーマービードル": "装甲甲虫",
+    "アンデットマスター": "不死者大师",
+    "アンクリーンギャザリング": "触手树妖",
+    "ゴースト・イン・ザ・ミラー": "镜中之鬼",
+    "ミスティカルサウリアン": "神秘蜥蜴",
+    "ギガントワスプ": "巨型胡蜂",
+    "ビーストフォート": "兽堡",
+    "リザードナイト": "蜥蜴骑士",
+    "フライングキラー": "飞行杀手",
+    "ギガントマイマイ": "巨型蜗牛",
+    "スカルドラゴン": "骷髅龙",
+    "メテオリックスォーム": "陨石虫",
+    "ファントムフレイム": "幻影火焰",
+    "ザンデ": "赞德",
     "イーガネスチェイサー": "穷追者",
     "クラーケン": "克拉肯",
     "ハイランダー": "高地人",
@@ -556,23 +572,45 @@ def get_cn(get):
     """
     if not get:
         return get
+    LABELS = ("店：", "宝：", "得：", "EV：", "◇")
     out = []
+    in_drop = False
     for seg in _split_keep_top("／/", get):
-        if seg in ("／", "/") or not seg.startswith("落："):
+        if seg in ("／", "/"):
             out.append(seg)
             continue
-        body = seg[2:]
-        inner = []
-        for tok in _split_keep_top("／/", body):
-            if tok in ("／", "/") or not tok.strip():
-                inner.append(tok)
-                continue
-            m = re.match(r"^(.*?)(（.*）)$", tok)
-            name, suffix = (m.group(1), m.group(2)) if m else (tok, "")
-            cn = enemy_cn(name.strip())
-            inner.append((cn or name) + suffix)
-        out.append("落：" + "".join(inner))
-    return "".join(out)
+        starts = [(lbl, seg.startswith(lbl)) for lbl in LABELS]
+        if seg.startswith("落："):
+            in_drop = True
+            out.append("落：")
+            body = seg[2:]
+        elif any(ok for _, ok in starts) or seg.startswith("◇"):
+            in_drop = False
+            if seg.startswith("EV："):
+                # EV 段里的日文人名（如「EV：ザンデ解放」）也换成中文
+                body = seg[3:]
+                for k in sorted(ENEMY_CN, key=len, reverse=True):
+                    if k in body:
+                        body = body.replace(k, ENEMY_CN[k])
+                out.append("EV：" + body)
+            else:
+                out.append(seg)
+            continue
+        elif in_drop:
+            body = seg
+        else:
+            out.append(seg)
+            continue
+        m = re.match(r"^(.*?)(（.*）)$", body)
+        name, suffix = (m.group(1), m.group(2)) if m else (body, "")
+        cn = enemy_cn(name.strip()) or item_cn(name.strip())
+        out.append((cn or name) + suffix)
+    # 「得：维尔诺亚（白花弁×2+コアルビー+魔眼宝珠）」里的素材名也换成中文
+    res = "".join(out)
+    res = re.sub(r"白花弁", "白色花瓣", res)
+    res = re.sub(r"コアルビー", "红宝石核", res)
+    res = re.sub(r"魔眼宝珠", "魔眼宝珠", res)
+    return res
 
 
 def drop_cn(s):

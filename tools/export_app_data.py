@@ -214,7 +214,7 @@ guide = {"sections": [
         {"type": "bullets", "items": [
             "Break Mode：破坏敌人部位会累计发动概率，装 Break Up 技能提升明显，迪兰的 High End Spark 破部位额外 +40%。发动后 AP 无限、时间变慢。注意敌人 HP < 50%、或剩余部位不足 75% 时无法发动，所以要先在杂兵战把概率攒起来。",
             "武器「攻击回数」是硬上限：回数 1 的角色一次最多 1 招，回数 3 才有 3 招。",
-            "后期道具「时渡りの神器」可让角色在耗尽攻击回数后继续出招（AP 消耗递增）。",
+            "后期道具「渡时神器」可让角色在耗尽攻击回数后继续出招（AP 消耗递增）。",
             "技能搭配：Heat Up（热量增长）、Spirit Control（紫炎石增量）、Double Edge／Triple Edge（增加判定次数）、Feint（以 ATK+MAG 计算）。",
             "站位：背击 1.5 倍且无视力场；正面打会被格挡掉 3/4。开打前先冲刺绕到背后，是提升伤害最便宜的办法。",
             "AP 见底不等于不能行动，只是打不出招——留着 AP 给关键那一发，比乱按更有效。",
@@ -378,11 +378,11 @@ for cat, jp, cn, stats, eff, get in WEAPONS:
 for cat, jp, cn, color, stats, eff, get in ARMOR:
     items.append({"cat": cat, "jp": jp, "cn": cn, "rune": color,
                   "shape": _ishape.shape_of(cat, jp, cn),
-                  "stats": stats, "eff": eff, "get": get})
+                  "stats": stats, "eff": eff, "get": _ecn_get.get_cn(get)})
 for jp, cn, rune, eff, get in ACCESSORIES:
     items.append({"cat": "acc", "jp": jp, "cn": cn, "rune": rune,
                   "shape": _ishape.shape_of("acc", jp, cn),
-                  "stats": "", "eff": eff, "get": get})
+                  "stats": "", "eff": eff, "get": _ecn_get.get_cn(get)})
 
 cats = [{"key": k, "name": n, "sub": s, "note": who, "rune": rune}
         for k, n, s, who, rune in WEAPON_CATS]

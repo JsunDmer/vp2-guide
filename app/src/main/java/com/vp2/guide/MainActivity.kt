@@ -44,6 +44,7 @@ import com.vp2.guide.ui.PartyDetailScreen
 import com.vp2.guide.ui.RoleState
 import com.vp2.guide.ui.RoleScreen
 import com.vp2.guide.ui.SkillState
+import com.vp2.guide.ui.StoneDetailScreen
 import com.vp2.guide.ui.StoneState
 import com.vp2.guide.ui.Vp2Theme
 
@@ -67,6 +68,7 @@ private sealed class Crumb {
     data class Dun(val cn: String) : Crumb()
     data class Item(val cn: String) : Crumb()
     data class Mob(val name: String) : Crumb()
+    data class Stone(val cn: String) : Crumb()
 }
 
 @Composable
@@ -111,6 +113,10 @@ private fun AppRoot() {
     }
     fun openEnemy(e: Enemy) {
         if (enemyByName[e.nameCn] != null) crumbs = crumbs + Crumb.Mob(e.nameCn)
+    }
+    val stoneByCn = remember(stoneDoc) { stoneDoc.stones.associateBy { it.cn } }
+    fun openStone(cn: String) {
+        if (stoneByCn[cn] != null) crumbs = crumbs + Crumb.Stone(cn)
     }
     fun goBack() {
         crumbs = crumbs.dropLast(1)
@@ -159,6 +165,7 @@ private fun AppRoot() {
             val topDun = (top as? Crumb.Dun)?.let { dungeonByCn[it.cn] }
             val topItem = (top as? Crumb.Item)?.let { itemMap[it.cn] }
             val topMob = (top as? Crumb.Mob)?.let { enemyByName[it.name] }
+            val topStone = (top as? Crumb.Stone)?.let { stoneByCn[it.cn] }
             when {
                 ed != null -> EinherjarDetailScreen(ed) { einDetail = null }
                 pd != null -> PartyDetailScreen(pd) { partyDetail = null }
@@ -166,8 +173,10 @@ private fun AppRoot() {
                     d = topDun, items = itemMap, enemies = enemyByName,
                     onEnemy = { openEnemy(it) },
                     onItem = { openItem(it.cn) },
+                    onStone = { openStone(it) },
                     onBack = { goBack() }
                 )
+                topStone != null -> StoneDetailScreen(topStone) { goBack() }
                 topItem != null -> ItemDetailScreen(
                     entry = topItem, enemies = enemyDoc.enemies, items = itemMap,
                     onEnemy = { openEnemy(it) },

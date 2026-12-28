@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -194,6 +195,39 @@ private fun StoneCard(s: SealStone) {
                     modifier = Modifier.padding(top = 3.dp)
                 )
             }
+        }
+    }
+}
+
+/** 封印石详情：从迷宫详情的「本迷宫封印石」点名字进来 */
+@Composable
+fun StoneDetailScreen(s: SealStone, onBack: () -> Unit) {
+    Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        BackBar("返回", onBack)
+        Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(s.cn, color = InkMain, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    if (s.jp.isNotEmpty()) {
+                        Text(s.jp, color = InkFaint, fontSize = 11.sp)
+                    }
+                }
+                Pill("COST ${s.cost}", costColor(s.cost))
+            }
+            Row(modifier = Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(s.tag, color = Gold, fontSize = 13.sp)
+                Spacer(Modifier.width(8.dp))
+                Text("原产地 " + s.origin, color = InkFaint, fontSize = 11.5.sp)
+            }
+            if (s.eff.isNotEmpty()) {
+                SectionTitle("效果", "EFFECT")
+                Text(s.eff, color = InkSub, fontSize = 13.sp, lineHeight = 19.sp)
+            }
+            if (s.tip.isNotEmpty()) {
+                SectionTitle("实战建议", "TIP")
+                Text(s.tip, color = Gold.copy(alpha = 0.9f), fontSize = 12.5.sp, lineHeight = 19.sp)
+            }
+            Spacer(Modifier.height(28.dp))
         }
     }
 }

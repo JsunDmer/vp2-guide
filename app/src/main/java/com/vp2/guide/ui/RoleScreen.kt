@@ -24,12 +24,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vp2.guide.data.AtkMove
 import com.vp2.guide.data.Einherjar
-import com.vp2.guide.data.Move
 import com.vp2.guide.data.PartyMember
 import com.vp2.guide.data.SkillDoc
 import com.vp2.guide.ui.Pill
 
-/** 角色：英灵 / 主角团 / 招式 / 技能 / 魔法 五个视图合在一个 Tab 里 */
+/** 角色：英灵 / 招式 / 魔法 / 技能 / 主角团 五个视图合在一个 Tab 里 */
 @Composable
 fun RoleScreen(
     tab: Int,
@@ -41,16 +40,15 @@ fun RoleScreen(
     onSelectParty: (PartyMember) -> Unit,
     state: RoleState = remember { RoleState() }
 ) {
-    val moveTotal = party.sumOf { it.moves.size + it.spells.size + it.altMoves.size }
     val atkTotal = einherjar.sumOf { it.moves.size }
     val skillTotal = skills?.skills?.count { s ->
-        einherjar.any { s.jp in it.skillRefs } || party.any { s.jp in it.skillRefs }
+        einherjar.any { s.jp in it.skillRefs }
     } ?: 0
-    val magicTotal = party.sumOf { it.spells.size } + einherjar.sumOf { it.spells.size }
+    val magicTotal = einherjar.sumOf { it.spells.size } + einherjar.count { it.gm.isNotBlank() && it.gm != "—" }
     Column(modifier = Modifier.fillMaxWidth()) {
         ScreenHeader(
             "角色",
-            "ROLE · 英灵 ${einherjar.size} / 主角 ${party.size} / 招式 $moveTotal+$atkTotal"
+            "ROLE · 英灵 ${einherjar.size} / 主角 ${party.size} / 招式 $atkTotal"
         )
         Row(
             modifier = Modifier
@@ -59,41 +57,35 @@ fun RoleScreen(
                 .padding(start = 16.dp, end = 16.dp, bottom = 2.dp)
         ) {
             Chip(text = "英灵 ${einherjar.size}", selected = tab == 0) { onTab(0) }
-            Chip(text = "主角团 ${party.size}", selected = tab == 1) { onTab(1) }
-            Chip(text = "招式 ${moveTotal + atkTotal}", selected = tab == 2) { onTab(2) }
+            Chip(text = "招式 $atkTotal", selected = tab == 1) { onTab(1) }
+            Chip(text = "魔法 $magicTotal", selected = tab == 2) { onTab(2) }
             Chip(text = "技能 $skillTotal", selected = tab == 3) { onTab(3) }
-            Chip(text = "魔法 $magicTotal", selected = tab == 4) { onTab(4) }
+            Chip(text = "主角团 ${party.size}", selected = tab == 4) { onTab(4) }
         }
         Box(modifier = Modifier.weight(1f)) {
             when (tab) {
                 0 -> EinherjarListScreen(einherjar, onSelectEin, embedded = true, state = state.ein)
-                1 -> PartyListScreen(party, onSelectParty, embedded = true)
-                2 -> MoveLibraryScreen(party, einherjar, state.move)
+                1 -> EinherjarMoveLibrary(einherjar, state.move)
+                2 -> MagicLibrary(einherjar = einherjar, state = state.magic)
                 3 -> CharSkillLibrary(
                     skills = skills ?: SkillDoc(),
                     einherjar = einherjar,
-                    party = party,
                     state = state.charSkill
                 )
-                else -> MagicLibrary(party = party, einherjar = einherjar, state = state.magic)
+                else -> PartyListScreen(party, onSelectParty, embedded = true)
             }
         }
     }
 }
 
 /**
- * 招式总表：把所有人的通常技摊平，可搜索、可按角色筛选；
- * 英灵大魔法与初始技能见「魔法」「技能」栏，这里不再重复列。
+ * 英灵通常技总表（职业 → 角色 → 招式）；主角团招式已在「主角团」里各人详情中，不再重复。
  */
 @Composable
-private fun MoveLibraryScreen(party: List<PartyMember>, einherjar: List<Einherjar>, state: MoveState) {
+private fun EinherjarMoveLibrary(einherjar: List<Einherjar>, state: MoveState) {
     val query = state.query
-    val mode = state.mode                          // 0 主角团 / 1 英灵通常技
-    val who = state.who                            // 主角团：按角色筛
     val cls = state.cls                            // 英灵：按职业筛
     val whoE = state.whoE                          // 英灵：按角色筛
-
-    val moveTotal = party.sumOf { it.moves.size }
     val atkTotal = einherjar.sumOf { it.moves.size }
     val matches = { text: String -> query.isBlank() || text.contains(query, ignoreCase = true) }
     val hit = { m: AtkMove ->
@@ -106,7 +98,7 @@ private fun MoveLibraryScreen(party: List<PartyMember>, einherjar: List<Einherja
                 value = query,
                 onValueChange = { state.query = it },
                 singleLine = true,
-                placeholder = { Text("搜招式名 / 效果 / 角色（如 Nibelung、暴击、迪兰）", fontSize = 12.5.sp) },
+                placeholder = { Text("搜招式名 / 效果 / 角色（如 Nibelung、暴击、米特拉）", fontSize = 12.5.sp) },
                 trailingIcon = {
                     if (query.isNotEmpty()) {
                         Text(
@@ -118,137 +110,92 @@ private fun MoveLibraryScreen(party: List<PartyMember>, einherjar: List<Einherja
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
             )
         }
-
-        // ── 两套招式表：主角团（每人专属）／英灵（按职业通用）──
         item {
-            Row(modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 2.dp)) {
-                Chip(text = "主角团 $moveTotal", selected = mode == 0) { state.mode = 0 }
-                Chip(text = "英灵通常技 $atkTotal", selected = mode == 1) { state.mode = 1 }
-            }
-        }
-
-        if (mode == 0) {
-            item {
-                Row(
-                    modifier = Modifier
-                        .horizontalScroll(rememberScrollState())
-                        .padding(start = 16.dp, end = 16.dp, bottom = 2.dp)
-                ) {
-                    Chip(text = "全部", selected = who == "全部") { state.who = "全部" }
-                    for (m in party) {
-                        val short = m.cn.split("／")[0]
-                        Chip(text = "$short ${m.moves.size + m.altMoves.size}", selected = who == short) { state.who = short }
-                    }
-                }
-            }
-
-            // ── 主角团招式（按角色分段，每人专属 Soul Crush）──
-            val chars = party.filter { who == "全部" || it.cn.startsWith(who) }
-            for (m in chars) {
-                // 招式表只列通常技与变身形态；菜单魔法另在「魔法」栏汇总，避免同一页滚太久
-                val all = m.moves + m.altMoves
-                val mv = all.filter {
-                    matches(it.cn) || matches(it.jp) || matches(it.en) || matches(it.eff) ||
-                        matches(it.extra) || matches(it.note) || matches(it.elem) || matches(m.cn)
-                }
-                if (mv.isEmpty()) continue
-                item(key = "h_" + m.cn) {
-                    val c = classColor(m.cls)
-                    SectionTitle(
-                        m.cn.split("／")[0] + "　" + m.cls,
-                        "SOUL CRUSH · " + m.sc + "　·　通常技 ${m.moves.size}" +
-                            (if (m.altMoves.isEmpty()) "" else " ＋变身 ${m.altMoves.size}") +
-                            (if (m.spells.isEmpty()) "" else " ／魔法 ${m.spells.size} 见「魔法」栏")
-                    )
-                    Column(modifier = Modifier.padding(horizontal = 14.dp)) {
-                        for (x in mv) MoveRow(x, c)
-                    }
-                }
-            }
-
-        } else {
-            // ── 英灵通常技：职业 → 角色 → 招式 ──
-            item {
-                Row(
-                    modifier = Modifier
-                        .horizontalScroll(rememberScrollState())
-                        .padding(start = 16.dp, end = 16.dp, bottom = 2.dp)
-                ) {
-                    for (c in CLASSES) {
-                        Chip(text = c, selected = cls == c) { state.cls = c; state.whoE = "全部" }
-                    }
-                }
-            }
-            val classChars = einherjar.filter { it.cls == cls }.sortedBy { it.id }
-            item {
-                Row(
-                    modifier = Modifier
-                        .horizontalScroll(rememberScrollState())
-                        .padding(start = 16.dp, end = 16.dp, bottom = 2.dp)
-                ) {
-                    Chip(text = "全部 ${classChars.size}", selected = whoE == "全部") { state.whoE = "全部" }
-                    for (e in classChars) {
-                        Chip(text = e.cn, selected = whoE == e.cn) { state.whoE = e.cn }
-                    }
-                }
-            }
-            item {
+            Row(
+                modifier = Modifier
+                    .horizontalScroll(rememberScrollState())
+                    .padding(start = 16.dp, end = 16.dp, bottom = 2.dp)
+            ) {
                 Text(
-                    "通常技按职业通用，只有习得等级因人而异；决之技同职业全员共用。",
+                    "英灵通常技 · $atkTotal 条",
                     color = InkFaint,
                     fontSize = 11.5.sp,
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 6.dp)
+                    modifier = Modifier.padding(end = 8.dp, top = 6.dp)
                 )
+                for (c in CLASSES) {
+                    Chip(text = c, selected = cls == c) { state.cls = c; state.whoE = "全部" }
+                }
             }
+        }
+        val classChars = einherjar.filter { it.cls == cls }.sortedBy { it.id }
+        item {
+            Row(
+                modifier = Modifier
+                    .horizontalScroll(rememberScrollState())
+                    .padding(start = 16.dp, end = 16.dp, bottom = 2.dp)
+            ) {
+                Chip(text = "全部 ${classChars.size}", selected = whoE == "全部") { state.whoE = "全部" }
+                for (e in classChars) {
+                    Chip(text = e.cn, selected = whoE == e.cn) { state.whoE = e.cn }
+                }
+            }
+        }
+        item {
+            Text(
+                "通常技按职业通用，只有习得等级因人而异；决之技同职业全员共用。",
+                color = InkFaint,
+                fontSize = 11.5.sp,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 6.dp)
+            )
+        }
 
-            val accent = classColor(cls)
-            if (whoE == "全部") {
-                // 职业总表：合并本职业所有人的习得情况
-                val order = LinkedHashMap<String, MutableList<Pair<String, String>>>()
-                for (e in classChars) for (m in e.moves) {
-                    val key = m.jp
-                    val list = order.getOrPut(key) { ArrayList() }
-                    list.add(Pair(e.cn, m.lv))
-                }
-                for ((jp, learners) in order) {
-                    val sample = classChars.firstOrNull { e -> e.moves.any { it.jp == jp } }
-                        ?.moves?.first { it.jp == jp } ?: continue
-                    if (!hit(sample) && !learners.any { matches(it.first) }) continue
-                    item(key = "a_" + jp) {
-                        Column(modifier = Modifier.padding(horizontal = 14.dp)) {
-                            AtkMoveRow(sample, accent, lvText = lrnSummary(learners))
-                        }
+        val accent = classColor(cls)
+        if (whoE == "全部") {
+            // 职业总表：合并本职业所有人的习得情况
+            val order = LinkedHashMap<String, MutableList<Pair<String, String>>>()
+            for (e in classChars) for (m in e.moves) {
+                val key = m.jp
+                val list = order.getOrPut(key) { ArrayList() }
+                list.add(Pair(e.cn, m.lv))
+            }
+            for ((jp, learners) in order) {
+                val sample = classChars.firstOrNull { e -> e.moves.any { it.jp == jp } }
+                    ?.moves?.first { it.jp == jp } ?: continue
+                if (!hit(sample) && !learners.any { matches(it.first) }) continue
+                item(key = "a_" + jp) {
+                    Column(modifier = Modifier.padding(horizontal = 14.dp)) {
+                        AtkMoveRow(sample, accent, lvText = lrnSummary(learners))
                     }
                 }
-            } else {
-                val me = classChars.firstOrNull { it.cn == whoE }
-                val mv = me?.moves?.filter { hit(it) } ?: emptyList()
-                if (mv.isEmpty()) {
-                    item {
-                        Text(
-                            "没有匹配的招式。",
-                            color = InkFaint,
-                            fontSize = 11.sp,
-                            modifier = Modifier.padding(16.dp)
-                        )
+            }
+        } else {
+            val me = classChars.firstOrNull { it.cn == whoE }
+            val mv = me?.moves?.filter { hit(it) } ?: emptyList()
+            if (mv.isEmpty()) {
+                item {
+                    Text(
+                        "没有匹配的招式。",
+                        color = InkFaint,
+                        fontSize = 11.sp,
+                        modifier = Modifier.padding(16.dp)
+                    )
+                }
+            }
+            for (m in mv) {
+                item(key = "a_" + whoE + "_" + m.jp) {
+                    Column(modifier = Modifier.padding(horizontal = 14.dp)) {
+                        AtkMoveRow(m, accent, lvText = "习得 Lv " + m.lv)
                     }
                 }
-                for (m in mv) {
-                    item(key = "a_" + whoE + "_" + m.jp) {
-                        Column(modifier = Modifier.padding(horizontal = 14.dp)) {
-                            AtkMoveRow(m, accent, lvText = "习得 Lv " + m.lv)
-                        }
-                    }
-                }
-                if (me != null) {
-                    item(key = "a_hint") {
-                        Text(
-                            "同职业其他人的通常技相同，只是习得等级不同；点「全部」可看本职业总表。",
-                            color = InkFaint,
-                            fontSize = 11.5.sp,
-                            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)
-                        )
-                    }
+            }
+            if (me != null) {
+                item(key = "a_hint") {
+                    Text(
+                        "同职业其他人的通常技相同，只是习得等级不同；点「全部」可看本职业总表。",
+                        color = InkFaint,
+                        fontSize = 11.5.sp,
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)
+                    )
                 }
             }
         }
@@ -307,54 +254,3 @@ private fun AtkMoveRow(m: AtkMove, accent: androidx.compose.ui.graphics.Color, l
 
 private val CLASSES = listOf("轻战士", "重战士", "弓战士", "魔术师")
 
-@Composable
-private fun MoveRow(mv: Move, accent: androidx.compose.ui.graphics.Color) {
-    Column(modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = mv.cn.ifBlank { mv.en },
-                        color = InkMain,
-                        fontSize = 12.5.sp,
-                        fontWeight = FontWeight.Medium
-                    )
-                    if (mv.kind.isNotBlank() && mv.kind != "通常技") {
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Pill(mv.kind, InkDim)
-                    }
-                }
-                // 日文原名 / 英文名并列：中文为主，细节可回溯原文
-                val sub = listOf(mv.jp, mv.en).filter { it.isNotBlank() && it != "—" && it != mv.cn }
-                if (sub.isNotEmpty()) {
-                    Text(sub.joinToString("　·　"), color = InkFaint, fontSize = 11.sp)
-                }
-            }
-            if (mv.lv.isNotBlank() && mv.lv != "—") {
-                Text(if (mv.lv == "SG") "SG" else "Lv ${mv.lv}",
-                    color = InkDim, fontSize = 11.sp)
-                Spacer(modifier = Modifier.width(8.dp))
-            }
-            if (mv.ap.isNotBlank() && mv.ap != "—") {
-                Text("AP ${mv.ap}", color = Gold.copy(alpha = 0.85f), fontSize = 11.5.sp)
-                Spacer(modifier = Modifier.width(8.dp))
-            }
-            if (mv.spec.isNotBlank() && mv.spec != "—") {
-                Text(mv.spec, color = accent, fontSize = 11.5.sp)
-            }
-            if (mv.heat.isNotBlank() && mv.heat != "—") {
-                Spacer(modifier = Modifier.width(8.dp))
-                Text("热量 ${mv.heat}", color = InkFaint, fontSize = 11.sp)
-            }
-        }
-        if (mv.eff.isNotBlank() && mv.eff != "—") {
-            Text(mv.eff, color = InkSub, fontSize = 11.sp, lineHeight = 15.sp)
-        }
-        if (mv.extra.isNotBlank() && mv.extra != "—") {
-            Text(mv.extra, color = InkDim, fontSize = 11.5.sp, lineHeight = 15.sp)
-        }
-        if (mv.note.isNotBlank() && mv.note != "—") {
-            Text(mv.note, color = InkFaint, fontSize = 11.5.sp, lineHeight = 15.sp)
-        }
-    }
-}
