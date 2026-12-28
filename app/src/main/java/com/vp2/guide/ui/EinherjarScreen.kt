@@ -1,8 +1,6 @@
 package com.vp2.guide.ui
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,8 +17,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -95,10 +92,12 @@ private fun EinherjarCard(e: Einherjar, onClick: () -> Unit) {
                 Text(e.cls, color = c, style = MaterialTheme.typography.bodySmall)
                 Text("${e.en}／${e.jp}", color = InkDim, style = MaterialTheme.typography.bodySmall)
             }
-            Column(horizontalAlignment = Alignment.End) {
+            Column(horizontalAlignment = Alignment.End, modifier = Modifier.weight(0.65f)) {
                 Text(e.prob, color = Gold, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                Text(e.dungeon, color = InkDim, fontSize = 12.sp)
+                Text(e.dungeon, color = InkDim, fontSize = 12.sp, lineHeight = 18.sp,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.End)
             }
+            Spacer(Modifier.width(4.dp))
             DetailArrow()
         }
     }

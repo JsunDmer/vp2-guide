@@ -3,7 +3,6 @@ package com.vp2.guide.ui
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -14,7 +13,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -35,8 +33,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -142,7 +138,7 @@ fun Chip(text: String, selected: Boolean, accent: Color = Gold, onClick: () -> U
         shape = RoundedCornerShape(50),
         color = if (selected) accent else PanelBg.copy(alpha = 0.35f),
         border = BorderStroke(1.dp, if (selected) accent else Line),
-        modifier = Modifier.padding(end = 8.dp).heightIn(min = 40.dp).clickable { onClick() }
+        modifier = Modifier.padding(end = 8.dp).heightIn(min = 48.dp).clickable { onClick() }
     ) {
         Text(
             text = text,
@@ -235,7 +231,7 @@ fun BackBar(text: String, onBack: () -> Unit) {
         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { onBack() }.padding(horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        IconButton(onClick = onBack, modifier = Modifier.size(40.dp)) {
+        IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = text, tint = Gold)
         }
         Text(text = text, color = Gold, style = MaterialTheme.typography.bodyMedium)

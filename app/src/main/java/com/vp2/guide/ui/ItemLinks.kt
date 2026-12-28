@@ -12,7 +12,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.TextUnit
-import androidx.compose.ui.unit.sp
 import com.vp2.guide.data.ItemEntry
 
 /** 文本里的一段：item 非空表示这一段是可点击的物品名（值为 items 里的中文名） */

@@ -15,7 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
@@ -364,7 +364,7 @@ fun DungeonDetailScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable { onStone(s.cn) }
-                            .padding(vertical = 4.dp),
+                            .padding(vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         // 只显示中文名；日文原名不显示（封印石页也以中文为主）；点名字进封印石详情
@@ -377,7 +377,7 @@ fun DungeonDetailScreen(
                         )
                         Text("COST ${s.cost}", color = Gold.copy(alpha = 0.8f), fontSize = 12.sp)
                         Spacer(Modifier.width(4.dp))
-                        Text("详情 ›", color = InkFaint, fontSize = 10.5.sp)
+                        DetailArrow()
                     }
                 }
             }

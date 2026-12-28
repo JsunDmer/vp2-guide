@@ -8,14 +8,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Groups
-import androidx.compose.material.icons.filled.Map
-import androidx.compose.material.icons.filled.MenuBook
-import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
@@ -72,17 +71,18 @@ class MainActivity : ComponentActivity() {
 // 封印石并入「装备」页的第三个子 Tab，底部导航从 6 个收敛为 5 个
 private val TAB_LABELS = listOf("角色", "装备", "迷宫", "敌人", "指南")
 private val TAB_ICONS = listOf(
-    Icons.Default.Groups,
-    Icons.Default.Shield,
-    Icons.Default.Map,
-    Icons.Default.AutoAwesome,
-    Icons.Default.MenuBook
+    Icons.Default.Person,
+    Icons.Default.Build,
+    Icons.Default.Place,
+    Icons.Default.Star,
+    Icons.AutoMirrored.Filled.List
 )
 
 /** 详情页栈里的一层：迷宫（按中文名）、物品（按中文名）或敌人（按中文名） */
 private sealed class Crumb {
     data class Dun(val cn: String) : Crumb()
     data class Item(val cn: String) : Crumb()
+    /** 敌人中文名会重复，详情栈必须用唯一的日文原名定位，避免跳成同名的另一只。 */
     data class Mob(val name: String) : Crumb()
     data class Stone(val cn: String) : Crumb()
     data class ShopPage(val name: String) : Crumb()
@@ -116,7 +116,7 @@ private fun AppRoot() {
     val enemyDoc = remember { Repo.enemyDex(ctx) }
     val itemList = remember { Repo.items(ctx) }
     val itemMap = remember(itemList) { itemList.associateBy { it.cn } }
-    val enemyByName = remember(enemyDoc) { enemyDoc.enemies.associateBy { it.nameCn } }
+    val enemyByName = remember(enemyDoc) { enemyDoc.enemies.associateBy { it.name } }
     val dungeonByCn = remember(dungeonDoc) { dungeonDoc.dungeons.associateBy { it.cn } }
     val allBossGuides = remember(dungeonDoc) { dungeonDoc.dungeons.flatMap { it.bossGuide } }
     // 迷宫 / 敌人页的点击详情：物品详情与敌人详情可互相跳转，栈为空时回到标签页
@@ -129,7 +129,7 @@ private fun AppRoot() {
         if (itemMap[cn] != null) crumbs = crumbs + Crumb.Item(cn)
     }
     fun openEnemy(e: Enemy) {
-        if (enemyByName[e.nameCn] != null) crumbs = crumbs + Crumb.Mob(e.nameCn)
+        if (enemyByName[e.name] != null) crumbs = crumbs + Crumb.Mob(e.name)
     }
     val stoneByCn = remember(stoneDoc) { stoneDoc.stones.associateBy { it.cn } }
     fun openStone(cn: String) {

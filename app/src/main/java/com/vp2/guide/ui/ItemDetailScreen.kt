@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -64,45 +65,45 @@ fun ItemDetailScreen(
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(entry.cn, color = InkMain, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    Text(entry.cn, style = MaterialTheme.typography.displaySmall)
                     if (entry.jp.isNotEmpty()) {
                         Text(entry.jp, color = InkFaint, fontSize = 12.sp)
                     }
-                    Row(modifier = Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Pill(shapeLabel(entry.shape), tint)
-                        Spacer(Modifier.width(6.dp))
-                        Pill(if (entry.kind == "装备") catName(entry.cat) else entry.cat, InkDim)
-                        if (entry.soulCrush.isNotEmpty()) {
-                            Spacer(Modifier.width(6.dp))
-                            Pill(
-                                "决之技 ${entry.soulCrush}",
-                                if (entry.soulCrush == "可") Color(0xFFA9E08A) else Color(0xFFE07A6B)
-                            )
-                        }
-                    }
-                    // 符文独立占一行，窄屏下不再与名称、分类和决之技标签争夺宽度。
-                    if (entry.kind == "装备" && entry.rune.isNotEmpty()) {
-                        RuneRow(runes = entry.rune, accent = runeColor(entry.rune), iconSize = 28.dp,
-                            modifier = Modifier.padding(top = 8.dp))
-                    }
                 }
+            }
+            Row(modifier = Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Pill(shapeLabel(entry.shape), tint)
+                Spacer(Modifier.width(6.dp))
+                Pill(if (entry.kind == "装备") catName(entry.cat) else entry.cat, InkDim)
+                if (entry.soulCrush.isNotEmpty()) {
+                    Spacer(Modifier.width(6.dp))
+                    Pill(
+                        "决之技 ${entry.soulCrush}",
+                        if (entry.soulCrush == "可") Color(0xFFA9E08A) else Color(0xFFE07A6B)
+                    )
+                }
+            }
+            // 符文与分类各占一行，360dp 屏上也不挤压装备标题。
+            if (entry.kind == "装备" && entry.rune.isNotEmpty()) {
+                RuneRow(runes = entry.rune, accent = runeColor(entry.rune), iconSize = 28.dp,
+                    modifier = Modifier.padding(top = 8.dp))
             }
 
             if (entry.stats.isNotEmpty()) {
                 SectionTitle("面板", "STATS")
-                Text(entry.stats, color = InkSub, fontSize = 13.sp, lineHeight = 19.sp)
+                Text(entry.stats, color = InkSub, fontSize = 14.sp, lineHeight = 21.sp)
             }
             val hasEff = entry.eff.isNotBlank() && entry.eff != "—"
             if (hasEff) {
                 SectionTitle("效果", "EFFECT")
-                Text(entry.eff, color = Gold, fontSize = 13.sp, lineHeight = 19.sp)
+                Text(entry.eff, color = Gold, fontSize = 14.sp, lineHeight = 21.sp)
             }
             if (entry.get.isNotEmpty()) {
                 SectionTitle("入手途径", "HOW TO GET")
                 // 「落：怪物（迷宫）」里的怪物名可点，跳到敌人详情；对不上敌人图鉴的保持纯文本
                 LinkedGetText(
                     text = entry.get, enemies = enemies, color = InkSub,
-                    fontSize = 13.sp, lineHeight = 19.sp, onEnemy = onEnemy
+                    fontSize = 14.sp, lineHeight = 21.sp, onEnemy = onEnemy
                 )
             }
             if (entry.kind != "装备" && !hasEff && entry.get.isEmpty()) {
@@ -122,13 +123,23 @@ fun ItemDetailScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable { onEnemy(e) }
-                            .padding(vertical = 5.dp),
+                            .padding(vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(e.nameCn, color = if (e.la.isNotBlank()) Gold else InkMain,
-                    fontSize = 14.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
-                Text(e.dungeons.joinToString("／"), color = InkDim, fontSize = 12.sp, modifier = Modifier.weight(1f))
-                DetailArrow()
+                        Text(
+                            e.nameCn,
+                            color = if (e.la.isNotBlank()) Gold else InkMain,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Text(
+                            e.dungeons.joinToString("／"),
+                            color = InkDim,
+                            fontSize = 12.sp,
+                            modifier = Modifier.weight(1f)
+                        )
+                        DetailArrow()
                     }
                 }
             }
@@ -140,13 +151,23 @@ fun ItemDetailScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable { onEnemy(e) }
-                            .padding(vertical = 5.dp),
+                            .padding(vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(e.nameCn, color = if (e.la.isNotBlank()) Gold else InkMain,
-                    fontSize = 14.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
-                Text(e.dungeons.joinToString("／"), color = InkDim, fontSize = 12.sp, modifier = Modifier.weight(1f))
-                DetailArrow()
+                        Text(
+                            e.nameCn,
+                            color = if (e.la.isNotBlank()) Gold else InkMain,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Text(
+                            e.dungeons.joinToString("／"),
+                            color = InkDim,
+                            fontSize = 12.sp,
+                            modifier = Modifier.weight(1f)
+                        )
+                        DetailArrow()
                     }
                 }
             }

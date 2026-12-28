@@ -15,8 +15,8 @@ android {
         applicationId = "com.vp2.guide"
         minSdk = 24
         targetSdk = 34
-        versionCode = 41
-        versionName = "1.29.4"
+        versionCode = 42
+        versionName = "1.30.0"
     }
 
     signingConfigs {
@@ -70,4 +70,5 @@ dependencies {
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")
+    // 使用 Material3 自带的核心图标，避免完整扩展图标包显著增大离线 APK。
 }

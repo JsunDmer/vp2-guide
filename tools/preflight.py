@@ -400,7 +400,7 @@ for f in ["EquipScreen.kt", "SkillScreen.kt", "StoneScreen.kt"]:
     used = set(re.findall(r"\b([A-Z]\w+)\s*\(", s))
     known = widgets | {"Text", "Row", "Column", "Box", "Spacer", "Surface", "LazyColumn",
                        "OutlinedTextField", "Scaffold", "RoundedCornerShape", "BorderStroke",
-                       "Color", "FontWeight", "Modifier", "Alignment", "Dialog"}
+                       "Color", "FontWeight", "Modifier", "Alignment", "Dialog", "Icon", "IconButton"}
     unknown = {
         u for u in used - known
         if not re.search(rf"(?:data )?class {u}\b", all_src) and not re.search(rf"fun {u}\s*\(", all_src)

@@ -4,6 +4,7 @@ import android.graphics.BitmapFactory
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
@@ -189,7 +190,7 @@ fun RuneChip(
         shape = RoundedCornerShape(50),
         color = t.copy(alpha = 0.12f),
         border = BorderStroke(1.dp, t.copy(alpha = 0.45f)),
-        modifier = if (onClick != null) modifier.clickable { onClick() } else modifier
+        modifier = if (onClick != null) modifier.heightIn(min = 48.dp).clickable { onClick() } else modifier
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 3.dp, vertical = 2.dp),
