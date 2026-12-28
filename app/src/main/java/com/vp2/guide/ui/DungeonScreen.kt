@@ -253,6 +253,8 @@ fun DungeonDetailScreen(
     onEnemy: (Enemy) -> Unit,
     onItem: (ItemEntry) -> Unit,
     onStone: (String) -> Unit = {},
+    onShop: (String) -> Unit = {},
+    merchantTowns: List<String> = emptyList(),
     onBack: () -> Unit
 ) {
     val accent = chapterColor(d.ch)
@@ -358,7 +360,14 @@ fun DungeonDetailScreen(
 
             if (d.shops.isNotEmpty()) {
                 SectionTitle("商店", "SHOP")
-                for (sh in d.shops) ShopCard(sh, accent, items, onItem)
+                for (sh in d.shops) {
+                    // 行商人货单在柯里安托鲁村 / 维尔诺亚完全相同：城镇里只放入口，点开看独立商店页
+                    if (sh.name == "行商人") {
+                        MerchantLinkRow(sh, merchantTowns, accent) { onShop(sh.name) }
+                    } else {
+                        ShopCard(sh, accent, items, onItem)
+                    }
+                }
             }
 
             if (d.chests.isNotEmpty()) {
@@ -638,6 +647,46 @@ private fun EnemyRow(
 }
 
 
+/** 城镇里的「行商人」入口：货单与另一处完全相同，点开进入共享的行商人商店页 */
+@Composable
+private fun MerchantLinkRow(
+    shop: Shop,
+    towns: List<String>,
+    accent: Color,
+    onOpen: () -> Unit
+) {
+    Column(modifier = Modifier.padding(vertical = 4.dp)) {
+        Panel(accent = accent.copy(alpha = 0.45f)) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onOpen() },
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("行商人", color = Gold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Text(
+                        "交易品 ${shop.goods.size} 件 · 可合成 ${shop.recipes.size} 条" +
+                            (if (towns.isNotEmpty()) "　·　出现于 " + towns.joinToString(" / ") else ""),
+                        color = InkDim,
+                        fontSize = 11.5.sp,
+                        lineHeight = 17.sp,
+                        modifier = Modifier.padding(top = 3.dp)
+                    )
+                    Text(
+                        "与另一处的行商人是同一份货单，点这里看完整商店",
+                        color = InkFaint,
+                        fontSize = 11.sp,
+                        lineHeight = 16.sp,
+                        modifier = Modifier.padding(top = 2.dp)
+                    )
+                }
+                Text("查看 ›", color = Gold.copy(alpha = 0.9f), fontSize = 12.sp)
+            }
+        }
+    }
+}
+
 /** 城镇商店卡片：交易品（按 武器/防具/饰品/消耗品 分组）+ 可合成的成品与材料 */
 @Composable
 private fun ShopCard(
@@ -717,6 +766,41 @@ private fun ShopRecipeRow(r: ShopRecipe, items: Map<String, ItemEntry>, onItem: 
                     modifier = Modifier.weight(1f)
                 )
             }
+        }
+    }
+}
+
+/** 共享的行商人商店页：柯里安托鲁村与维尔诺亚卖的是同一份货单，城镇详情里点入口进这里 */
+@Composable
+fun MerchantShopScreen(
+    shop: Shop,
+    towns: List<String>,
+    items: Map<String, ItemEntry>,
+    onItem: (ItemEntry) -> Unit,
+    onBack: () -> Unit
+) {
+    val accent = chapterColor(3)
+    Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        BackBar("返回城镇", onBack)
+        Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+            Text("行商人", color = InkMain, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Text(
+                "交易品 ${shop.goods.size} 件 · 可合成 ${shop.recipes.size} 条" +
+                    (if (towns.isNotEmpty()) "　·　出现于 " + towns.joinToString(" / ") else ""),
+                color = InkDim,
+                fontSize = 11.5.sp,
+                modifier = Modifier.padding(top = 3.dp)
+            )
+            Text(
+                "柯里安托鲁村与维尔诺亚的行商人货单完全相同，这里合并列出一次。",
+                color = InkFaint,
+                fontSize = 11.sp,
+                lineHeight = 16.sp,
+                modifier = Modifier.padding(top = 2.dp)
+            )
+            SectionTitle("商店", "SHOP")
+            ShopCard(shop, accent, items, onItem)
+            Spacer(Modifier.height(28.dp))
         }
     }
 }

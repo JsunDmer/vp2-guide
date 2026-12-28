@@ -39,6 +39,7 @@ import com.vp2.guide.ui.EquipState
 import com.vp2.guide.ui.GearScreen
 import com.vp2.guide.ui.GuideScreen
 import com.vp2.guide.ui.ItemDetailScreen
+import com.vp2.guide.ui.MerchantShopScreen
 import com.vp2.guide.ui.PanelBg
 import com.vp2.guide.ui.PartyDetailScreen
 import com.vp2.guide.ui.RoleState
@@ -69,6 +70,7 @@ private sealed class Crumb {
     data class Item(val cn: String) : Crumb()
     data class Mob(val name: String) : Crumb()
     data class Stone(val cn: String) : Crumb()
+    data class ShopPage(val name: String) : Crumb()
 }
 
 @Composable
@@ -118,6 +120,16 @@ private fun AppRoot() {
     fun openStone(cn: String) {
         if (stoneByCn[cn] != null) crumbs = crumbs + Crumb.Stone(cn)
     }
+    // 行商人货单在多个城镇重复，合并成一份；列出出现过的城镇
+    val merchantTowns = remember(dungeonDoc) {
+        dungeonDoc.dungeons.filter { d -> d.shops.any { it.name == "行商人" } }.map { it.cn }
+    }
+    val merchantShop = remember(dungeonDoc) {
+        dungeonDoc.dungeons.flatMap { it.shops }.firstOrNull { it.name == "行商人" }
+    }
+    fun openShop(name: String) {
+        if (name == "行商人" && merchantShop != null) crumbs = crumbs + Crumb.ShopPage(name)
+    }
     fun goBack() {
         crumbs = crumbs.dropLast(1)
     }
@@ -166,6 +178,7 @@ private fun AppRoot() {
             val topItem = (top as? Crumb.Item)?.let { itemMap[it.cn] }
             val topMob = (top as? Crumb.Mob)?.let { enemyByName[it.name] }
             val topStone = (top as? Crumb.Stone)?.let { stoneByCn[it.cn] }
+            val topShop = (top as? Crumb.ShopPage)?.takeIf { it.name == "行商人" }?.let { merchantShop }
             when {
                 ed != null -> EinherjarDetailScreen(ed) { einDetail = null }
                 pd != null -> PartyDetailScreen(pd) { partyDetail = null }
@@ -174,7 +187,13 @@ private fun AppRoot() {
                     onEnemy = { openEnemy(it) },
                     onItem = { openItem(it.cn) },
                     onStone = { openStone(it) },
+                    onShop = { openShop(it) },
+                    merchantTowns = merchantTowns,
                     onBack = { goBack() }
+                )
+                topShop != null -> MerchantShopScreen(
+                    shop = topShop, towns = merchantTowns, items = itemMap,
+                    onItem = { openItem(it.cn) }, onBack = { goBack() }
                 )
                 topStone != null -> StoneDetailScreen(topStone) { goBack() }
                 topItem != null -> ItemDetailScreen(
