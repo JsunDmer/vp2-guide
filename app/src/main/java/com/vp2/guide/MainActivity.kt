@@ -38,6 +38,7 @@ import com.vp2.guide.data.Repo
 import com.vp2.guide.ui.Bg
 import com.vp2.guide.ui.DungeonDetailScreen
 import com.vp2.guide.ui.DungeonListState
+import com.vp2.guide.ui.DungeonRunes
 import com.vp2.guide.ui.DungeonScreen
 import com.vp2.guide.ui.EinherjarDetailScreen
 import com.vp2.guide.ui.EnemyDetailScreen
@@ -116,6 +117,10 @@ private fun AppRoot() {
     val enemyDoc = remember { Repo.enemyDex(ctx) }
     val itemList = remember { Repo.items(ctx) }
     val itemMap = remember(itemList) { itemList.associateBy { it.cn } }
+    // 按流程顺序计算每个迷宫的符文（包含该迷宫新增符文）
+    val runesByDungeon = remember(dungeonDoc, itemMap) {
+        DungeonRunes.compute(dungeonDoc.dungeons, itemMap)
+    }
     val enemyByName = remember(enemyDoc) { enemyDoc.enemies.associateBy { it.name } }
     val dungeonByCn = remember(dungeonDoc) { dungeonDoc.dungeons.associateBy { it.cn } }
     val allBossGuides = remember(dungeonDoc) { dungeonDoc.dungeons.flatMap { it.bossGuide } }
@@ -252,7 +257,8 @@ private fun AppRoot() {
                 tab == 2 -> DungeonScreen(
                     doc = dungeonDoc,
                     onDungeon = { openDungeon(it) },
-                    state = dungeonState
+                    state = dungeonState,
+                    runesByDungeon = runesByDungeon
                 )
                 tab == 3 -> EnemyScreen(
                     doc = enemyDoc, items = itemMap,

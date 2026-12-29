@@ -74,7 +74,8 @@ private fun summaryBits(d: Dungeon): List<String> {
 fun DungeonScreen(
     doc: DungeonDoc,
     onDungeon: (Dungeon) -> Unit = {},
-    state: DungeonListState = remember { DungeonListState() }
+    state: DungeonListState = remember { DungeonListState() },
+    runesByDungeon: Map<String, DungeonRunes.RuneInfo> = emptyMap()
 ) {
     val chFilter = state.ch                            // -1 = 全部
     val kind = state.kind                              // all / dg / town / sg
@@ -168,12 +169,12 @@ fun DungeonScreen(
                         )
                     }
                     items(itemsIn, key = { it.cn }) { d ->
-                        DungeonCard(d) { onDungeon(d) }
+                        DungeonCard(d, runesByDungeon) { onDungeon(d) }
                     }
                 }
             } else {
                 items(shown, key = { it.cn }) { d ->
-                    DungeonCard(d) { onDungeon(d) }
+                    DungeonCard(d, runesByDungeon) { onDungeon(d) }
                 }
             }
             item { Spacer(modifier = Modifier.height(24.dp)) }
@@ -182,8 +183,9 @@ fun DungeonScreen(
 }
 
 @Composable
-private fun DungeonCard(d: Dungeon, onOpen: () -> Unit) {
+private fun DungeonCard(d: Dungeon, runesByDungeon: Map<String, DungeonRunes.RuneInfo>, onOpen: () -> Unit) {
     val accent = chapterColor(d.ch)
+    val runeInfo = runesByDungeon[d.cn]
     ListCard(onClick = onOpen) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Pill(text = if (d.ch == 0) "SG" else "CH${d.ch}", color = accent)
@@ -197,6 +199,25 @@ private fun DungeonCard(d: Dungeon, onOpen: () -> Unit) {
         if (d.shop) tags.add("有商店")
         if (tags.isNotEmpty()) {
             Text(tags.joinToString(" · "), color = InkDim, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
+        }
+        // 新增符文
+        if (runeInfo != null && runeInfo.new.isNotEmpty()) {
+            Row(
+                modifier = Modifier.padding(top = 6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                val sorted = runeInfo.new.sorted()
+                sorted.forEachIndexed { idx, r ->
+                    if (idx > 0) Spacer(Modifier.width(2.dp))
+                    // r 是 "赤·斩" 格式，拆成颜色+类别分别传给 RuneChip
+                    val parts = r.split("·")
+                    if (parts.size == 2) {
+                        RuneChip(parts[1], accent = accent, iconSize = 18.dp, contextColor = parts[0])
+                    } else {
+                        RuneChip(r, accent = accent, iconSize = 18.dp)
+                    }
+                }
+            }
         }
         val bits = summaryBits(d)
         if (bits.isNotEmpty()) {
@@ -655,7 +676,8 @@ private fun MerchantLinkRow(
     }
 }
 
-/** 城镇商店：物品按武器/防具/饰品/消耗品分 Tab，合成品另列一个 Tab。 */
+/** 城镇商店：物品按武器/防具/饰品/消耗品分 Tab，合成品另列一个 Tab。
+ * 可合成的物品只出现在「可合成」Tab 下，不会混在其他分类里。 */
 @Composable
 private fun ShopCard(
     shop: Shop,
@@ -666,7 +688,7 @@ private fun ShopCard(
     val tabs = listOf("武器", "防具", "饰品", "消耗品", "可合成").filter {
         if (it == "可合成") shop.recipes.isNotEmpty() else shop.goods.any { g -> g.cat == it }
     }
-    // 用店名作 key，行商人详情与不同城镇不会串分类。
+    val recipeNames = remember(shop.recipes) { shop.recipes.map { it.cn }.toSet() }
     val tab = remember(shop.name) { mutableStateOf(tabs.firstOrNull() ?: "可合成") }
     val selected = tab.value.takeIf { it in tabs } ?: tabs.firstOrNull() ?: return
     Column(modifier = Modifier.padding(vertical = 4.dp)) {
@@ -680,7 +702,8 @@ private fun ShopCard(
                         .padding(top = 6.dp, bottom = 4.dp)
                 ) {
                     for (name in tabs) {
-                        val count = if (name == "可合成") shop.recipes.size else shop.goods.count { it.cat == name }
+                        val count = if (name == "可合成") shop.recipes.size
+                            else shop.goods.count { it.cat == name && it.cn !in recipeNames }
                         Chip(text = "$name $count", selected = selected == name, accent = accent) {
                             tab.value = name
                         }
@@ -689,7 +712,7 @@ private fun ShopCard(
                 if (selected == "可合成") {
                     for (r in shop.recipes) ShopRecipeRow(r, items, onItem)
                 } else {
-                    for (g in shop.goods.filter { it.cat == selected }) ShopGoodRow(g, items, onItem)
+                    for (g in shop.goods.filter { it.cat == selected && it.cn !in recipeNames }) ShopGoodRow(g, items, onItem)
                 }
             }
         }

@@ -139,13 +139,13 @@ fun Chip(text: String, selected: Boolean, accent: Color = Gold, onClick: () -> U
         // 选中态不用整块金色，未选中也不描边；避免筛选控件变成一排药丸。
         color = if (selected) Gold.copy(alpha = 0.16f) else Color.Transparent,
         border = null,
-        modifier = Modifier.padding(end = 4.dp).heightIn(min = 48.dp).clickable { onClick() }
+        modifier = Modifier.padding(end = 4.dp).clickable { onClick() }
     ) {
         Text(
             text = text,
             color = if (selected) Gold else InkSub,
             style = MaterialTheme.typography.labelMedium,
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp)
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
         )
     }
 }
