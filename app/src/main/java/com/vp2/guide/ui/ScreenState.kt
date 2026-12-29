@@ -56,7 +56,6 @@ class EinherjarState {
 class MoveState {
     var query by mutableStateOf("")
     var cls by mutableStateOf("轻战士")
-    var whoE by mutableStateOf("全部")
 }
 
 class MagicState {

@@ -72,18 +72,20 @@ fun RoleScreen(
 }
 
 /**
- * 英灵通常技总表（职业 → 角色 → 招式）；主角团招式已在「主角团」里各人详情中，不再重复。
+ * 英灵通常技总表：只保留职业筛选，按职业合并显示习得情况。
+ * 角色筛选已在图鉴里提供，不在这里重复。
  */
 @Composable
 private fun EinherjarMoveLibrary(einherjar: List<Einherjar>, state: MoveState) {
     val query = state.query
-    val cls = state.cls                            // 英灵：按职业筛
-    val whoE = state.whoE                          // 英灵：按角色筛
+    val cls = state.cls
     val atkTotal = einherjar.sumOf { it.moves.size }
     val matches = { text: String -> query.isBlank() || text.contains(query, ignoreCase = true) }
     val hit = { m: AtkMove ->
         matches(m.en) || matches(m.jp) || matches(m.cn) || matches(m.desc) || matches(m.note) || matches(m.elem)
     }
+    val classChars = einherjar.filter { it.cls == cls }.sortedBy { it.id }
+    val accent = classColor(cls)
 
     LazyColumn(modifier = Modifier.fillMaxWidth()) {
         item {
@@ -107,84 +109,36 @@ private fun EinherjarMoveLibrary(einherjar: List<Einherjar>, state: MoveState) {
                     modifier = Modifier.padding(end = 8.dp, top = 6.dp)
                 )
                 for (c in CLASSES) {
-                    Chip(text = c, selected = cls == c) { state.cls = c; state.whoE = "全部" }
-                }
-            }
-        }
-        val classChars = einherjar.filter { it.cls == cls }.sortedBy { it.id }
-        item {
-            Row(
-                modifier = Modifier
-                    .horizontalScroll(rememberScrollState())
-                    .padding(start = 16.dp, end = 16.dp, bottom = 2.dp)
-            ) {
-                Chip(text = "全部 ${classChars.size}", selected = whoE == "全部") { state.whoE = "全部" }
-                for (e in classChars) {
-                    Chip(text = e.cn, selected = whoE == e.cn) { state.whoE = e.cn }
+                    Chip(text = c, selected = cls == c) { state.cls = c }
                 }
             }
         }
         item {
             Text(
-                "通常技按职业通用，只有习得等级因人而异；决之技同职业全员共用。",
+                "通常技按职业通用，只有习得等级因人而异；角色筛选请回图鉴。",
                 color = InkFaint,
                 fontSize = 12.sp,
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 6.dp)
             )
         }
 
-        val accent = classColor(cls)
-        if (whoE == "全部") {
-            // 职业总表：合并本职业所有人的习得情况
-            val order = LinkedHashMap<String, MutableList<Pair<String, String>>>()
-            for (e in classChars) for (m in e.moves) {
-                val key = m.jp
-                val list = order.getOrPut(key) { ArrayList() }
-                list.add(Pair(e.cn, m.lv))
-            }
-            for ((jp, learners) in order) {
-                val sample = classChars.firstOrNull { e -> e.moves.any { it.jp == jp } }
-                    ?.moves?.first { it.jp == jp } ?: continue
-                if (!hit(sample) && !learners.any { matches(it.first) }) continue
-                item(key = "a_" + jp) {
-                    Column(modifier = Modifier.padding(horizontal = 14.dp)) {
-                        AtkMoveRow(sample, accent, lvText = lrnSummary(learners))
-                    }
-                }
-            }
-        } else {
-            val me = classChars.firstOrNull { it.cn == whoE }
-            val mv = me?.moves?.filter { hit(it) } ?: emptyList()
-            if (mv.isEmpty()) {
-                item {
-                    Text(
-                        "没有匹配的招式。",
-                        color = InkFaint,
-                        fontSize = 12.sp,
-                        modifier = Modifier.padding(16.dp)
-                    )
-                }
-            }
-            for (m in mv) {
-                item(key = "a_" + whoE + "_" + m.jp) {
-                    Column(modifier = Modifier.padding(horizontal = 14.dp)) {
-                        AtkMoveRow(m, accent, lvText = "习得 Lv " + m.lv)
-                    }
-                }
-            }
-            if (me != null) {
-                item(key = "a_hint") {
-                    Text(
-                        "同职业其他人的通常技相同，只是习得等级不同；点「全部」可看本职业总表。",
-                        color = InkFaint,
-                        fontSize = 12.sp,
-                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)
-                    )
+        val order = LinkedHashMap<String, MutableList<Pair<String, String>>>()
+        for (e in classChars) for (m in e.moves) {
+            val list = order.getOrPut(m.jp) { ArrayList() }
+            list.add(Pair(e.cn, m.lv))
+        }
+        for ((jp, learners) in order) {
+            val sample = classChars.firstOrNull { e -> e.moves.any { it.jp == jp } }
+                ?.moves?.first { it.jp == jp } ?: continue
+            if (!hit(sample) && !learners.any { matches(it.first) }) continue
+            item(key = "a_" + jp) {
+                Column(modifier = Modifier.padding(horizontal = 14.dp)) {
+                    AtkMoveRow(sample, accent, lvText = lrnSummary(learners))
                 }
             }
         }
-
         item { Spacer(modifier = Modifier.height(24.dp)) }
+        if (order.isEmpty()) item { EmptyState("没有匹配的招式") }
     }
 }
 
