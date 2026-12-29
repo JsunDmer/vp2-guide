@@ -126,9 +126,12 @@ private val WEAPON_CATS = setOf("sword", "great", "bow", "staff", "spear", "knuc
 /** 防具分类键：掉落里用 🛡 标出来 */
 private val ARMOR_CATS = setOf("head", "body", "arm", "leg")
 
+/** 非装备类道具（消耗品/素材/药水/书卷等）：掉落里用 🧪 标出来 */
+private val ITEM_CATS = setOf("素材", "药水", "书卷", "关键道具", "招式书")
+
 /**
  * 可点击物品名的文字：装备按符文色着色（赤 / 青 / 绿 / 无色 / 素材），消耗品与素材保持金色；
- * 武器前标 ⚔ 并加粗，防具（头/体/腕/脚）前标 🛡 并加粗。
+ * 武器前标 ⚔，防具前标 🛡，饰品前标 💍，道具/素材前标 🧪。
  */
 @Composable
 fun LinkedItemText(
@@ -147,8 +150,11 @@ fun LinkedItemText(
                 val target = p.item
                 if (target != null) {
                     val entry = items[target]
-                    val isWeapon = entry?.cat?.let { it in WEAPON_CATS } == true
-                    val isArmor = entry?.cat?.let { it in ARMOR_CATS } == true
+                    val cat = entry?.cat.orEmpty()
+                    val isWeapon = cat in WEAPON_CATS
+                    val isArmor = cat in ARMOR_CATS
+                    val isAcc = cat == "acc"
+                    val isItem = cat in ITEM_CATS
                     val rune = entry?.rune.orEmpty()
                     val itemColor = if (rune.isNotBlank()) runeColor(rune) else Gold
                     pushStringAnnotation("item", target)
@@ -160,6 +166,8 @@ fun LinkedItemText(
                     withStyle(style) {
                         if (isWeapon) append("⚔")
                         if (isArmor) append("🛡")
+                        if (isAcc) append("💍")
+                        if (isItem) append("🧪")
                         append(p.text)
                     }
                     pop()

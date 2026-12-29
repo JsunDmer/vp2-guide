@@ -368,7 +368,7 @@ fun DungeonDetailScreen(
             if (d.enemies.isNotEmpty()) {
                 SectionTitle("主要敌人", "ENEMY")
                 Text(
-                    "掉落配色：赤 / 青 / 绿 / 无色 ＝符文色，金色＝消耗品 / 素材，⚔ 粗体＝武器，🛡 粗体＝防具",
+                    "掉落配色：赤 / 青 / 绿 / 无色 ＝符文色，金色＝消耗品 / 素材，⚔武器 🛡防具 💍饰品 🧪道具",
                     color = InkFaint,
                     fontSize = 12.sp,
                     lineHeight = 18.sp,
