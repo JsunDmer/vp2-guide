@@ -26,7 +26,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -369,7 +368,7 @@ fun DungeonDetailScreen(
             if (d.enemies.isNotEmpty()) {
                 SectionTitle("主要敌人", "ENEMY")
                 Text(
-                    "掉落配色：赤 / 青 / 绿 / 无色 ＝符文色，金色＝消耗品 / 素材，⚔ 粗体＝武器",
+                    "掉落配色：赤 / 青 / 绿 / 无色 ＝符文色，金色＝消耗品 / 素材，⚔ 粗体＝武器，🛡 粗体＝防具",
                     color = InkFaint,
                     fontSize = 12.sp,
                     lineHeight = 18.sp,
@@ -393,7 +392,6 @@ fun DungeonDetailScreen(
                             text = s.cn,
                             color = Gold,
                             fontSize = 13.sp,
-                            textDecoration = TextDecoration.Underline,
                             modifier = Modifier.weight(1f)
                         )
                         Text("COST ${s.cost}", color = Gold.copy(alpha = 0.8f), fontSize = 12.sp)
@@ -474,7 +472,6 @@ private fun BossGuideCard(
                         color = if (target != null) Gold else InkMain,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
-                        textDecoration = if (target != null) TextDecoration.Underline else null,
                         modifier = Modifier
                             .weight(1f)
                             .clickable(enabled = target != null) { target?.let(onEnemy) }
@@ -547,7 +544,7 @@ private fun BossRow(boss: String, enemies: Map<String, Enemy>, onEnemy: (Enemy) 
             }
             if (hit != null) {
                 pushStringAnnotation("enemy", hit.nameCn)
-                withStyle(SpanStyle(color = Gold, textDecoration = TextDecoration.Underline)) {
+                withStyle(SpanStyle(color = Gold)) {
                     append(boss.substring(i, i + hitLen))
                 }
                 pop()
@@ -587,8 +584,7 @@ private fun EnemyRow(
                 Text(
                     text = e.nameCn,
                     color = if (e.la.isNotBlank()) Gold else InkMain,
-                    style = MaterialTheme.typography.titleMedium,
-                    textDecoration = if (target != null) TextDecoration.Underline else null
+                    style = MaterialTheme.typography.titleMedium
                 )
                 Text(
                     text = "HP ${e.hp}  ·  弱点 ${if (e.weak == "-") "无" else e.weak}",

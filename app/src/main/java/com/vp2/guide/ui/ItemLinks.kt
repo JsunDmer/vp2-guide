@@ -9,7 +9,6 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.TextUnit
 import com.vp2.guide.data.ItemEntry
@@ -124,10 +123,12 @@ object ItemLinker {
 /** 武器分类键（与 equipment.json 的 cats 对应）：掉落里用 ⚔ 标出来 */
 private val WEAPON_CATS = setOf("sword", "great", "bow", "staff", "spear", "knuckle", "ether")
 
+/** 防具分类键：掉落里用 🛡 标出来 */
+private val ARMOR_CATS = setOf("head", "body", "arm", "leg")
+
 /**
- * 可点击物品名的文字：可点的部分用下划线标出。
- * 装备按符文色着色（赤 / 青 / 绿 / 无色 / 素材），消耗品与素材保持金色；
- * 武器加粗并在前面标 ⚔，这样扫一眼掉落就能分清颜色和哪些是武器。
+ * 可点击物品名的文字：装备按符文色着色（赤 / 青 / 绿 / 无色 / 素材），消耗品与素材保持金色；
+ * 武器前标 ⚔ 并加粗，防具（头/体/腕/脚）前标 🛡 并加粗。
  */
 @Composable
 fun LinkedItemText(
@@ -147,20 +148,18 @@ fun LinkedItemText(
                 if (target != null) {
                     val entry = items[target]
                     val isWeapon = entry?.cat?.let { it in WEAPON_CATS } == true
+                    val isArmor = entry?.cat?.let { it in ARMOR_CATS } == true
                     val rune = entry?.rune.orEmpty()
                     val itemColor = if (rune.isNotBlank()) runeColor(rune) else Gold
                     pushStringAnnotation("item", target)
-                    val style = if (isWeapon) {
-                        SpanStyle(
-                            color = itemColor,
-                            textDecoration = TextDecoration.Underline,
-                            fontWeight = FontWeight.Bold
-                        )
+                    val style = if (isWeapon || isArmor) {
+                        SpanStyle(color = itemColor, fontWeight = FontWeight.Bold)
                     } else {
-                        SpanStyle(color = itemColor, textDecoration = TextDecoration.Underline)
+                        SpanStyle(color = itemColor)
                     }
                     withStyle(style) {
                         if (isWeapon) append("⚔")
+                        if (isArmor) append("🛡")
                         append(p.text)
                     }
                     pop()

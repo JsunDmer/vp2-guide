@@ -88,7 +88,7 @@ fun EnemyScreen(
             modifier = Modifier.padding(start = 16.dp, bottom = 2.dp)
         )
         Text(
-            text = "掉落配色：赤 / 青 / 绿 / 无色 / 素材＝物品符文色（可凑技能），金色＝消耗品 / 素材，⚔ 粗体＝武器",
+            text = "掉落配色：赤 / 青 / 绿 / 无色 / 素材＝物品符文色（可凑技能），金色＝消耗品 / 素材，⚔ 粗体＝武器，🛡 粗体＝防具",
             color = InkFaint,
             fontSize = 12.sp,
             lineHeight = 18.sp,
