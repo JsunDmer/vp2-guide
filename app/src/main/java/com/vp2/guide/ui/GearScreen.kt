@@ -22,6 +22,7 @@ fun GearScreen(
     tab: Int,
     onTab: (Int) -> Unit,
     onItem: (EquipItem) -> Unit = {},
+    onRune: (color: String, token: String) -> Unit = { _, _ -> },
     enemies: List<Enemy> = emptyList(),
     onEnemy: (Enemy) -> Unit = {},
     equipState: EquipState = remember { EquipState() },
@@ -31,15 +32,16 @@ fun GearScreen(
     Column(modifier = Modifier.fillMaxWidth()) {
         ScreenHeader("装备", "装备、技能与封印石的符文资料")
         SectionTabs(
-            labels = listOf("装备 ${equip.items.size}", "技能 ${skills.skills.size}", "封印石 ${stones.stones.size}"),
-            selected = tab,
+            labels = listOf("装备 ${equip.items.size}", "技能 ${skills.skills.size}", "封印石 ${stones.stones.size}", "符文"),
+            selected = tab.coerceIn(0, 3),
             onSelect = onTab
         )
         Box(modifier = Modifier.weight(1f)) {
             when (tab) {
                 0 -> EquipScreen(equip, embedded = true, state = equipState, enemies = enemies, onEnemy = onEnemy, onItem = onItem)
-                1 -> SkillScreen(skills, equip = equip, embedded = true, state = skillState, onItem = onItem)
-                else -> StoneScreen(stones, embedded = true, state = stoneState)
+                1 -> SkillScreen(skills, equip = equip, embedded = true, state = skillState, onRune = onRune)
+                2 -> StoneScreen(stones, embedded = true, state = stoneState)
+                else -> RuneLibraryScreen(equip, onRune)
             }
         }
     }

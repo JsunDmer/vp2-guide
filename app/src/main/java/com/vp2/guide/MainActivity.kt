@@ -53,6 +53,7 @@ import com.vp2.guide.ui.PanelBg
 import com.vp2.guide.ui.PartyDetailScreen
 import com.vp2.guide.ui.RoleState
 import com.vp2.guide.ui.RoleScreen
+import com.vp2.guide.ui.RuneDetailScreen
 import com.vp2.guide.ui.SkillState
 import com.vp2.guide.ui.StoneDetailScreen
 import com.vp2.guide.ui.StoneState
@@ -86,6 +87,7 @@ private sealed class Crumb {
     /** 敌人中文名会重复，详情栈必须用唯一的日文原名定位，避免跳成同名的另一只。 */
     data class Mob(val name: String) : Crumb()
     data class Stone(val cn: String) : Crumb()
+    data class Rune(val color: String, val token: String) : Crumb()
     data class ShopPage(val name: String) : Crumb()
 }
 
@@ -97,7 +99,7 @@ private fun AppRoot() {
     var partyDetail by remember { mutableStateOf<PartyMember?>(null) }
     var guideTab by remember { mutableStateOf(0) }   // 0 战斗与连段 / 1 系统机制
     var roleTab by remember { mutableStateOf(0) }    // 0 英灵 / 1 主角团 / 2 招式
-    var gearTab by remember { mutableStateOf(0) }    // 0 装备 / 1 技能 / 2 封印石
+    var gearTab by remember { mutableStateOf(0) }    // 0 装备 / 1 技能 / 2 封印石 / 3 符文
     // 各列表页的搜索与筛选状态放在这里，切 Tab 再回来时不会丢
     val roleState = remember { RoleState() }
     val equipState = remember { EquipState() }
@@ -139,6 +141,9 @@ private fun AppRoot() {
     val stoneByCn = remember(stoneDoc) { stoneDoc.stones.associateBy { it.cn } }
     fun openStone(cn: String) {
         if (stoneByCn[cn] != null) crumbs = crumbs + Crumb.Stone(cn)
+    }
+    fun openRune(color: String, token: String) {
+        crumbs = crumbs + Crumb.Rune(color, token)
     }
     // 行商人货单在多个城镇重复，合并成一份；列出出现过的城镇
     val merchantTowns = remember(dungeonDoc) {
@@ -222,6 +227,10 @@ private fun AppRoot() {
                     onItem = { openItem(it.cn) }, onBack = { goBack() }
                 )
                 topStone != null -> StoneDetailScreen(topStone) { goBack() }
+                top is Crumb.Rune -> RuneDetailScreen(
+                    color = top.color, token = top.token, equip = equipment,
+                    onItem = { openItem(it.cn) }, onBack = { goBack() }
+                )
                 topItem != null -> ItemDetailScreen(
                     entry = topItem, enemies = enemyDoc.enemies, items = itemMap,
                     onEnemy = { openEnemy(it) },
@@ -248,6 +257,7 @@ private fun AppRoot() {
                     tab = gearTab,
                     onTab = { gearTab = it },
                     onItem = { openItem(it.cn) },
+                    onRune = { color, token -> openRune(color, token) },
                     enemies = enemyDoc.enemies,
                     onEnemy = { openEnemy(it) },
                     equipState = equipState,
