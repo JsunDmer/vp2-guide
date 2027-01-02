@@ -44,7 +44,7 @@ object DungeonRunes {
             val bossNames = d.bossGuide.mapNotNull { it.enemy }.toSet()
             // 普通敌人掉落（LA + 普通）
             for (e in d.enemies) {
-                if (e.cn in bossNames) continue
+                if (e.nameCn in bossNames) continue
                 extractRunes(e.laCn, items, runes)
                 extractRunes(e.dropCn, items, runes)
             }
