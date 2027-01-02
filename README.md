@@ -219,6 +219,7 @@ git add app/src/main/assets/data && git commit -m "data: 补充 XXX" && git push
 
 ## 六、版本记录
 
+- **v1.32.2** — **迷宫新增符文排除 Boss 掉落**：`DungeonRunes` 计算每个迷宫新增符文时，按 `bossGuide` 排除 Boss 敌人行的 LA 与普通掉落（Boss 掉落不好拿），只计普通敌人掉落、宝箱与商店；版本号升至 1.32.2（versionCode 52）。
 - **v1.32.1** — **消耗品与素材补充效果说明**：`tools/export_app_data.py` 增加消耗品/关键道具说明映射（主要来自 `tools/raw/ffsky/item.htm`），导出到 `items.json` 的 `eff/get`，物品详情页现可显示炼金药、重生之羽、方位石、神馔果等道具的效果与入手提示；版本号升至 1.32.1（versionCode 51）。
 - **v1.32.0** — **符文独立页面与详情页**：装备页新增第四个「符文」子 Tab，按赤 / 青 / 绿与 20 个类目浏览；技能页点符文不再弹窗，进入独立 `RuneDetailScreen`，沿用原匹配规则展示饰品或同色防具、属性、效果和入手途径。点装备继续进物品详情，返回逐层回到符文或技能页。
 - **v1.31.5** — **迪兰和雷扎德离队时间修正**：由第 5 章改为**第 4 章末迪邦城赫尔之战后**，同步离队奖励领取时机与指南提示。修正 `tools/export_app_data.py` 数据源并重新导出，不再只改生成 JSON。

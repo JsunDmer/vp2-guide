@@ -6,6 +6,7 @@ import com.vp2.guide.data.ItemEntry
 /**
  * 按迷宫流程顺序推算每个迷宫提供的符文。
  * 新增符文 = 该迷宫可获得的符文 - 之前所有迷宫已出现过的符文。
+ * Boss 的 LA / 部位掉落不易取得，不计入推算，只算普通敌人掉落、宝箱与商店。
  */
 object DungeonRunes {
 
@@ -39,8 +40,11 @@ object DungeonRunes {
 
         for (d in dungeons) {
             val runes = LinkedHashSet<String>()
-            // 敌人掉落（LA + 普通）
+            // Boss 在本页敌人表里也有 LA / 部位掉落，但不好拿，计算新符文时排除
+            val bossNames = d.bossGuide.mapNotNull { it.enemy }.toSet()
+            // 普通敌人掉落（LA + 普通）
             for (e in d.enemies) {
+                if (e.cn in bossNames) continue
                 extractRunes(e.laCn, items, runes)
                 extractRunes(e.dropCn, items, runes)
             }
